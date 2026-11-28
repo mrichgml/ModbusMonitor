@@ -55,12 +55,12 @@
         <MenuItem Header="E_xit" Click="OnExit" />
       </MenuItem>
       <MenuItem Header="_Connection">
-        <MenuItem Header="_Connection setup…" Click="OnConnectionSetup" HotKey="F3" />
+        <MenuItem Header="_Advanced connection…" Click="OnConnectionSetup" HotKey="F3" />
         <MenuItem Header="_Connect" Command="{Binding ConnectSelectedCommand}" />
         <MenuItem Header="_Disconnect" Command="{Binding DisconnectSelectedCommand}" />
       </MenuItem>
       <MenuItem Header="_Setup">
-        <MenuItem Header="_Read/Write definition…" Click="OnPollDefinition" HotKey="F8" />
+        <MenuItem Header="_Advanced poll options…" Click="OnPollDefinition" HotKey="F8" />
         <MenuItem Header="_Read once" Command="{Binding PollOnceSelectedCommand}" HotKey="F6" />
       </MenuItem>
       <MenuItem Header="_Display">
@@ -123,8 +123,6 @@
       <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
         <Button Content="+ New tab" Command="{Binding AddDocumentCommand}" Classes="accent" />
         <Button Content="Undock" Command="{Binding UndockDocumentCommand}" ToolTip.Tip="Open the active tab as a floating window" />
-        <Button Content="Connection…" Click="OnConnectionSetup" />
-        <Button Content="Definition…" Click="OnPollDefinition" />
         <Button Content="Write…" Click="OnWriteValue" />
       </StackPanel>
 

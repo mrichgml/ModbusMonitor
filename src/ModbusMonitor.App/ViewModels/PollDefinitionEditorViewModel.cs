@@ -5,62 +5,44 @@ using ModbusMonitor.Core.Models;
 
 namespace ModbusMonitor.App.ViewModels;
 
+/// <summary>
+/// Advanced poll options only — core slave/address/scan fields live on the document panel.
+/// </summary>
 public partial class PollDefinitionEditorViewModel : ViewModelBase
 {
+    private readonly PollDefinition _baseline;
+
     public PollDefinitionEditorViewModel(PollDefinition definition)
     {
-        SlaveId = definition.SlaveId;
-        Address = definition.Address;
-        Quantity = definition.Quantity;
-        Function = definition.Function;
-        ScanRateMs = definition.ScanRateMs;
-        PollingEnabled = definition.PollingEnabled;
+        _baseline = definition.Clone();
         DisableOnError = definition.DisableOnError;
         UsePlcAddresses = definition.UsePlcAddresses;
         DefaultDisplayFormat = definition.DefaultDisplayFormat;
         Rows = definition.Rows;
     }
 
-    public IReadOnlyList<ModbusFunction> ReadFunctions { get; } =
-    [
-        ModbusFunction.ReadCoils,
-        ModbusFunction.ReadDiscreteInputs,
-        ModbusFunction.ReadHoldingRegisters,
-        ModbusFunction.ReadInputRegisters
-    ];
-
     public Array DisplayFormats { get; } = Enum.GetValues(typeof(DisplayFormat));
 
-    // NumericUpDown binds decimal/double-friendly values.
-    [ObservableProperty] private decimal _slaveId = 1;
-    [ObservableProperty] private decimal _address;
-    [ObservableProperty] private decimal _quantity = 10;
-    [ObservableProperty] private ModbusFunction _function = ModbusFunction.ReadHoldingRegisters;
-    [ObservableProperty] private decimal _scanRateMs = 1000;
-    [ObservableProperty] private bool _pollingEnabled = true;
     [ObservableProperty] private bool _disableOnError;
     [ObservableProperty] private bool _usePlcAddresses;
     [ObservableProperty] private DisplayFormat _defaultDisplayFormat = DisplayFormat.Unsigned16;
     [ObservableProperty] private decimal _rows = 10;
-    [ObservableProperty] private bool _dialogResult;
+
+    public event EventHandler<bool>? CloseRequested;
 
     [RelayCommand]
-    private void Accept() => DialogResult = true;
+    private void Accept() => CloseRequested?.Invoke(this, true);
 
     [RelayCommand]
-    private void Cancel() => DialogResult = false;
+    private void Cancel() => CloseRequested?.Invoke(this, false);
 
-    public PollDefinition ToDefinition() => new()
+    public PollDefinition ToDefinition()
     {
-        SlaveId = (byte)SlaveId,
-        Address = (ushort)Address,
-        Quantity = (ushort)Quantity,
-        Function = Function,
-        ScanRateMs = (int)ScanRateMs,
-        PollingEnabled = PollingEnabled,
-        DisableOnError = DisableOnError,
-        UsePlcAddresses = UsePlcAddresses,
-        DefaultDisplayFormat = DefaultDisplayFormat,
-        Rows = (int)Rows
-    };
+        var definition = _baseline.Clone();
+        definition.DisableOnError = DisableOnError;
+        definition.UsePlcAddresses = UsePlcAddresses;
+        definition.DefaultDisplayFormat = DefaultDisplayFormat;
+        definition.Rows = (int)Rows;
+        return definition;
+    }
 }

@@ -13,14 +13,6 @@ public partial class ConnectionEditorWindow : Window
     public ConnectionEditorWindow(ConnectionEditorViewModel viewModel) : this()
     {
         DataContext = viewModel;
-        viewModel.PropertyChanged += async (_, e) =>
-        {
-            if (e.PropertyName == nameof(ConnectionEditorViewModel.DialogResult))
-            {
-                Close(viewModel.DialogResult);
-            }
-
-            await Task.CompletedTask;
-        };
+        viewModel.CloseRequested += (_, accepted) => Close(accepted);
     }
 }

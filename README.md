@@ -45,11 +45,11 @@ dotnet test
 
 ## Quick start
 
-1. Launch the app — one poll window opens by default.
-2. **Connection…** (or F3) — choose TCP/`127.0.0.1:502` or a serial port.
-3. **Definition…** (or F8) — set slave ID, function, address, quantity, scan rate.
-4. **Connect** — periodic polling starts when enabled in the definition.
-5. **+ New window** — open another document aimed at a different host, COM port, or slave ID.
+1. Launch the app — one poll tab opens with a **CONNECTION** panel at the top.
+2. Choose transport (e.g. `TcpIp` or `SerialRtu`), set **IP/host + port** or **COM + baud**, then **Connect**.
+3. Adjust **Slave ID / function / address / quantity / scan rate** on the same panel.
+4. Use **More settings…** for serial parity, RTS/DTR, and other advanced options.
+5. **+ New tab** — open another document aimed at a different host, COM port, or slave ID.
 
 ## Licensing (paywall stub)
 

@@ -13,12 +13,6 @@ public partial class PollDefinitionEditorWindow : Window
     public PollDefinitionEditorWindow(PollDefinitionEditorViewModel viewModel) : this()
     {
         DataContext = viewModel;
-        viewModel.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PollDefinitionEditorViewModel.DialogResult))
-            {
-                Close(viewModel.DialogResult);
-            }
-        };
+        viewModel.CloseRequested += (_, accepted) => Close(accepted);
     }
 }

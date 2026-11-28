@@ -2,6 +2,29 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-28 — Dialog Cancel + less duplication
+
+### Fixed
+
+- **Cancel** now closes connection/poll dialogs (was a no-op because `DialogResult` stayed `false`)
+- Advanced dialogs only show settings **not** already on the document panel
+
+---
+
+## 2026-11-28 — Inline connection settings
+
+### Delivered
+
+- Each poll document now shows a **CONNECTION** panel with transport (Ethernet/Serial), host/IP, port or COM/baud, and timeout
+- **POLL DEFINITION** fields (slave ID, function, address, quantity, scan rate) sit on the same panel
+- Advanced dialogs remain available via **More settings…** / **More poll options…**
+
+### Verify
+
+Open a tab — IP/port controls are visible above the register grid without opening a menu.
+
+---
+
 ## 2026-11-28 — Clearer MDI tabs + undock
 
 ### Delivered

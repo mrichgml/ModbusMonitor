@@ -3,17 +3,21 @@
         x:Class="ModbusMonitor.App.Views.WriteValueWindow"
         Title="Write value"
         Width="420"
-        Height="220"
+        SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         CanResize="False">
-  <DockPanel Margin="20">
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+  <Grid Margin="20" RowDefinitions="*,Auto">
+    <StackPanel Spacing="12">
+      <TextBlock x:Name="PromptText" Text="Enter value" TextWrapping="Wrap" />
+      <TextBox x:Name="ValueBox" />
+    </StackPanel>
+    <StackPanel Grid.Row="1"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Spacing="8"
+                Margin="0,20,0,0">
       <Button Content="Cancel" Click="OnCancel" Width="100" />
       <Button Content="Write" Classes="accent" Click="OnWrite" Width="100" />
     </StackPanel>
-    <StackPanel Spacing="12">
-      <TextBlock x:Name="PromptText" Text="Enter value" />
-      <TextBox x:Name="ValueBox" />
-    </StackPanel>
-  </DockPanel>
+  </Grid>
 </Window>

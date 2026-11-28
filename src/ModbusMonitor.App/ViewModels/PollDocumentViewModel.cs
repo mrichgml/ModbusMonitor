@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO.Ports;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ModbusMonitor.Core.Enums;
@@ -13,7 +14,8 @@ namespace ModbusMonitor.App.ViewModels;
 public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
 {
     private readonly PollEngine _engine;
-    private int _documentNumber;
+    private readonly int _documentNumber;
+    private bool _syncingFromModel;
 
     public PollDocumentViewModel(IModbusSessionFactory sessionFactory, int documentNumber)
     {
@@ -30,6 +32,8 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         _engine.Configure(Connection, Definition);
         _engine.StateChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(RefreshStatus);
         _engine.CellsUpdated += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(RefreshCells);
+        RefreshSerialPorts();
+        SyncUiFromModels();
         RebuildCellVms();
         RefreshStatus();
         UpdateTitle();
@@ -37,29 +41,85 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
 
     public ObservableCollection<RegisterCellViewModel> Cells { get; } = [];
 
+    public ObservableCollection<string> SerialPorts { get; } = [];
+
+    public Array ConnectionTypes { get; } = Enum.GetValues(typeof(ConnectionType));
+
+    public IReadOnlyList<ModbusFunction> ReadFunctions { get; } =
+    [
+        ModbusFunction.ReadCoils,
+        ModbusFunction.ReadDiscreteInputs,
+        ModbusFunction.ReadHoldingRegisters,
+        ModbusFunction.ReadInputRegisters
+    ];
+
+    public int[] BaudRates { get; } = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200];
+
     [ObservableProperty] private string _title = "Poll";
-
     [ObservableProperty] private string _tabTitle = "Poll 1";
-
     [ObservableProperty] private string _statusText = "Disconnected";
-
     [ObservableProperty] private string _statsText = "Tx 0  Err 0";
-
+    [ObservableProperty] private string _connectionSummary = "TCP 127.0.0.1:502";
     [ObservableProperty] private bool _isConnected;
-
     [ObservableProperty] private bool _isPolling;
-
     [ObservableProperty] private bool _isFloating;
-
     [ObservableProperty] private string? _lastError;
-
     [ObservableProperty] private RegisterCellViewModel? _selectedCell;
+
+    // Connection fields shown inline
+    [ObservableProperty] private ConnectionType _connectionType = ConnectionType.TcpIp;
+    [ObservableProperty] private string _host = "127.0.0.1";
+    [ObservableProperty] private decimal _port = 502;
+    [ObservableProperty] private string _portName = "COM1";
+    [ObservableProperty] private int _baudRate = 9600;
+    [ObservableProperty] private decimal _responseTimeoutMs = 1000;
+
+    // Poll definition fields shown inline
+    [ObservableProperty] private decimal _slaveId = 1;
+    [ObservableProperty] private ModbusFunction _function = ModbusFunction.ReadHoldingRegisters;
+    [ObservableProperty] private decimal _address;
+    [ObservableProperty] private decimal _quantity = 10;
+    [ObservableProperty] private decimal _scanRateMs = 1000;
+    [ObservableProperty] private bool _pollingEnabled = true;
 
     public int DocumentNumber => _documentNumber;
 
     public ConnectionSettings Connection { get; private set; }
 
     public PollDefinition Definition { get; private set; }
+
+    public bool IsSerial =>
+        ConnectionType is ConnectionType.SerialRtu or ConnectionType.SerialAscii;
+
+    public bool IsEthernet => !IsSerial;
+
+    public bool CanEditConnection => !IsConnected;
+
+    /// <summary>Ask the host window to open the advanced connection dialog.</summary>
+    public event EventHandler? AdvancedConnectionRequested;
+
+    /// <summary>Ask the host window to open the full poll-definition dialog.</summary>
+    public event EventHandler? AdvancedDefinitionRequested;
+
+    partial void OnConnectionTypeChanged(ConnectionType value)
+    {
+        OnPropertyChanged(nameof(IsSerial));
+        OnPropertyChanged(nameof(IsEthernet));
+        PushConnectionFromUi();
+    }
+
+    partial void OnHostChanged(string value) => PushConnectionFromUi();
+    partial void OnPortChanged(decimal value) => PushConnectionFromUi();
+    partial void OnPortNameChanged(string value) => PushConnectionFromUi();
+    partial void OnBaudRateChanged(int value) => PushConnectionFromUi();
+    partial void OnResponseTimeoutMsChanged(decimal value) => PushConnectionFromUi();
+
+    partial void OnSlaveIdChanged(decimal value) => PushDefinitionFromUi();
+    partial void OnFunctionChanged(ModbusFunction value) => PushDefinitionFromUi();
+    partial void OnAddressChanged(decimal value) => PushDefinitionFromUi();
+    partial void OnQuantityChanged(decimal value) => PushDefinitionFromUi();
+    partial void OnScanRateMsChanged(decimal value) => PushDefinitionFromUi();
+    partial void OnPollingEnabledChanged(bool value) => PushDefinitionFromUi();
 
     public void ApplyConnection(ConnectionSettings settings)
     {
@@ -70,6 +130,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         }
 
         _engine.Configure(Connection, Definition);
+        SyncUiFromModels();
         UpdateTitle();
         RefreshStatus();
     }
@@ -78,18 +139,23 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     {
         Definition = definition.Clone();
         _engine.Configure(Connection, Definition);
+        SyncUiFromModels();
         RebuildCellVms();
         UpdateTitle();
         RefreshStatus();
     }
 
-    public WorkspaceDocument ToWorkspaceDocument() => new()
+    public WorkspaceDocument ToWorkspaceDocument()
     {
-        Title = Title,
-        Connection = Connection.Clone(),
-        Definition = Definition.Clone(),
-        CellNames = Cells.Select(c => c.Name).ToList()
-    };
+        CommitUiToModels();
+        return new WorkspaceDocument
+        {
+            Title = Title,
+            Connection = Connection.Clone(),
+            Definition = Definition.Clone(),
+            CellNames = Cells.Select(c => c.Name).ToList()
+        };
+    }
 
     public void LoadFromWorkspace(WorkspaceDocument document)
     {
@@ -97,6 +163,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         Connection = document.Connection.Clone();
         Definition = document.Definition.Clone();
         _engine.Configure(Connection, Definition);
+        SyncUiFromModels();
         RebuildCellVms();
         for (var i = 0; i < Cells.Count && i < document.CellNames.Count; i++)
         {
@@ -105,11 +172,41 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         }
 
         RefreshStatus();
+        UpdateTitle();
     }
+
+    [RelayCommand]
+    private void RefreshSerialPorts()
+    {
+        var selected = PortName;
+        SerialPorts.Clear();
+        foreach (var name in SerialPort.GetPortNames().OrderBy(n => n))
+        {
+            SerialPorts.Add(name);
+        }
+
+        if (SerialPorts.Count == 0)
+        {
+            return;
+        }
+
+        if (!SerialPorts.Contains(selected))
+        {
+            PortName = SerialPorts[0];
+        }
+    }
+
+    [RelayCommand]
+    private void OpenAdvancedConnection() => AdvancedConnectionRequested?.Invoke(this, EventArgs.Empty);
+
+    [RelayCommand]
+    private void OpenAdvancedDefinition() => AdvancedDefinitionRequested?.Invoke(this, EventArgs.Empty);
 
     [RelayCommand]
     private async Task ConnectAsync()
     {
+        CommitUiToModels();
+        _engine.Configure(Connection, Definition);
         try
         {
             await _engine.ConnectAsync();
@@ -124,6 +221,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         }
 
         RefreshStatus();
+        OnPropertyChanged(nameof(CanEditConnection));
     }
 
     [RelayCommand]
@@ -131,11 +229,14 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     {
         await _engine.DisconnectAsync();
         RefreshStatus();
+        OnPropertyChanged(nameof(CanEditConnection));
     }
 
     [RelayCommand]
     private void StartPolling()
     {
+        CommitUiToModels();
+        _engine.Configure(Connection, Definition);
         _engine.StartPolling();
         RefreshStatus();
     }
@@ -150,6 +251,8 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     [RelayCommand]
     private async Task PollOnceAsync()
     {
+        CommitUiToModels();
+        _engine.Configure(Connection, Definition);
         try
         {
             await _engine.PollOnceAsync();
@@ -191,6 +294,85 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
 
     public async ValueTask DisposeAsync() => await _engine.DisposeAsync();
 
+    private void PushConnectionFromUi()
+    {
+        if (_syncingFromModel)
+        {
+            return;
+        }
+
+        CommitUiToModels();
+        _engine.Configure(Connection, Definition);
+        UpdateTitle();
+        ConnectionSummary = Connection.Summarize();
+    }
+
+    private void PushDefinitionFromUi()
+    {
+        if (_syncingFromModel)
+        {
+            return;
+        }
+
+        var previousQuantity = Definition.Quantity;
+        CommitUiToModels();
+        _engine.Configure(Connection, Definition);
+        if (Definition.Quantity != previousQuantity)
+        {
+            RebuildCellVms();
+        }
+
+        UpdateTitle();
+    }
+
+    private void CommitUiToModels()
+    {
+        Connection.ConnectionType = ConnectionType;
+        Connection.Host = Host.Trim();
+        Connection.Port = (int)Port;
+        Connection.PortName = PortName;
+        Connection.BaudRate = BaudRate;
+        Connection.ResponseTimeoutMs = (int)ResponseTimeoutMs;
+        Connection.DisplayName = $"Conn {_documentNumber}";
+
+        Definition.SlaveId = (byte)SlaveId;
+        Definition.Function = Function;
+        Definition.Address = (ushort)Address;
+        Definition.Quantity = (ushort)Math.Clamp((int)Quantity, 1, 2000);
+        Definition.ScanRateMs = (int)ScanRateMs;
+        Definition.PollingEnabled = PollingEnabled;
+    }
+
+    private void SyncUiFromModels()
+    {
+        _syncingFromModel = true;
+        try
+        {
+            ConnectionType = Connection.ConnectionType;
+            Host = Connection.Host;
+            Port = Connection.Port;
+            PortName = Connection.PortName;
+            BaudRate = Connection.BaudRate;
+            ResponseTimeoutMs = Connection.ResponseTimeoutMs;
+
+            SlaveId = Definition.SlaveId;
+            Function = Definition.Function;
+            Address = Definition.Address;
+            Quantity = Definition.Quantity;
+            ScanRateMs = Definition.ScanRateMs;
+            PollingEnabled = Definition.PollingEnabled;
+
+            ConnectionSummary = Connection.Summarize();
+            OnPropertyChanged(nameof(IsSerial));
+            OnPropertyChanged(nameof(IsEthernet));
+            OnPropertyChanged(nameof(CanEditConnection));
+        }
+        finally
+        {
+            _syncingFromModel = false;
+        }
+    }
+
     private void RebuildCellVms()
     {
         Cells.Clear();
@@ -219,6 +401,8 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
                 ? "Polling"
                 : "Connected (idle)";
         StatsText = $"Tx {_engine.TxCount}  Err {_engine.ErrorCount}  {_engine.LastDuration.TotalMilliseconds:0} ms";
+        ConnectionSummary = Connection.Summarize();
+        OnPropertyChanged(nameof(CanEditConnection));
         UpdateTitle();
     }
 
