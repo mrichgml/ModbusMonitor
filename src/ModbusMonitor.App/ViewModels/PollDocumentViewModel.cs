@@ -39,6 +39,8 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
 
     [ObservableProperty] private string _title = "Poll";
 
+    [ObservableProperty] private string _tabTitle = "Poll 1";
+
     [ObservableProperty] private string _statusText = "Disconnected";
 
     [ObservableProperty] private string _statsText = "Tx 0  Err 0";
@@ -47,9 +49,13 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
 
     [ObservableProperty] private bool _isPolling;
 
+    [ObservableProperty] private bool _isFloating;
+
     [ObservableProperty] private string? _lastError;
 
     [ObservableProperty] private RegisterCellViewModel? _selectedCell;
+
+    public int DocumentNumber => _documentNumber;
 
     public ConnectionSettings Connection { get; private set; }
 
@@ -219,5 +225,6 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     private void UpdateTitle()
     {
         Title = $"{Connection.Summarize()} | ID {Definition.SlaveId} | FC{(byte)Definition.Function:X2} @{Definition.Address}";
+        TabTitle = $"Poll {_documentNumber} · {Connection.Summarize()} · ID {Definition.SlaveId}";
     }
 }

@@ -39,11 +39,12 @@ Swap `ILicenseService` for an online entitlement client without changing ViewMod
 
 ### App (UI)
 
-Tabbed MDI (`TabControl`) hosts `PollDocumentViewModel` instances. Each document:
+Document MDI with an explicit **DOCUMENT TABS** strip (`DockedDocuments`) plus optional **floating** owned windows:
 
-1. Owns `ConnectionSettings` + `PollDefinition`
-2. Owns a `PollEngine` / session
-3. Can target a different physical link, TCP port, or slave ID
+1. Each `PollDocumentViewModel` owns `ConnectionSettings` + `PollDefinition` + `PollEngine`
+2. Docked tabs live in the main window; **Undock** shows the same view-model in a `PollDocumentWindow` owned by `MainWindow`
+3. **Redock** returns the document to the tab strip without disposing the session
+4. Can target a different physical link, TCP port, or slave ID per document
 
 Dialogs: connection setup, read/write definition, write value.
 

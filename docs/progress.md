@@ -2,6 +2,26 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-28 — Clearer MDI tabs + undock
+
+### Delivered
+
+- Replaced ambiguous `TabControl` with a labeled **DOCUMENT TABS** strip
+- Each tab shows short title + connection status; close (✕) and undock (⧉) actions
+- **Undock** opens an owned floating window inside the app (double-click tab, toolbar, or Window menu)
+- **Redock** returns a floating document to the tab strip; title-bar close also redocks
+- Menu/toolbar commands target the **active** document (docked or floating)
+
+### Verify
+
+```bash
+dotnet run --project src/ModbusMonitor.App
+```
+
+Open two tabs, undock one, confirm both poll sessions stay independent.
+
+---
+
 ## 2026-11-28 — Initial scaffold
 
 ### Delivered

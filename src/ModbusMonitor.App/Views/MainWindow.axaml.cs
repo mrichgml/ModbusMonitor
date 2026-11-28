@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using ModbusMonitor.App.ViewModels;
@@ -8,53 +9,149 @@ namespace ModbusMonitor.App.Views;
 
 public partial class MainWindow : Window
 {
+    private readonly Dictionary<PollDocumentViewModel, PollDocumentWindow> _floatingWindows = new();
+    private MainViewModel? _subscribedVm;
+
     public MainWindow()
     {
         InitializeComponent();
+        DataContextChanged += OnDataContextChanged;
+        Closed += (_, _) => Unsubscribe();
     }
 
     private MainViewModel? Vm => DataContext as MainViewModel;
 
-    private async void OnConnectionSetup(object? sender, RoutedEventArgs e)
+    private void OnDataContextChanged(object? sender, EventArgs e)
     {
-        if (Vm?.SelectedDocument is null || Vm.IsLicenseBlocking)
+        Unsubscribe();
+        _subscribedVm = Vm;
+        if (_subscribedVm is null)
         {
             return;
         }
 
-        var editor = new ConnectionEditorViewModel(Vm.SelectedDocument.Connection);
+        _subscribedVm.UndockRequested += OnUndockRequested;
+        _subscribedVm.FloatingWindowCloseRequested += OnFloatingWindowCloseRequested;
+    }
+
+    private void Unsubscribe()
+    {
+        if (_subscribedVm is not null)
+        {
+            _subscribedVm.UndockRequested -= OnUndockRequested;
+            _subscribedVm.FloatingWindowCloseRequested -= OnFloatingWindowCloseRequested;
+            _subscribedVm = null;
+        }
+
+        foreach (var window in _floatingWindows.Values.ToList())
+        {
+            window.CloseWithoutCallback();
+        }
+
+        _floatingWindows.Clear();
+    }
+
+    private void OnUndockRequested(object? sender, PollDocumentViewModel document)
+    {
+        if (_floatingWindows.ContainsKey(document))
+        {
+            _floatingWindows[document].Activate();
+            return;
+        }
+
+        var window = new PollDocumentWindow
+        {
+            DataContext = document,
+            Title = document.Title
+        };
+
+        window.ActivatedDocument += (_, doc) =>
+        {
+            if (doc is not null)
+            {
+                Vm?.ActivateDocumentCommand.Execute(doc);
+            }
+        };
+
+        window.RedockRequested += (_, doc) => Vm?.RedockDocumentCommand.Execute(doc);
+        window.CloseDocumentRequested += async (_, doc) =>
+        {
+            if (Vm is not null)
+            {
+                await Vm.CloseDocumentCommand.ExecuteAsync(doc);
+            }
+        };
+
+        document.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(PollDocumentViewModel.Title))
+            {
+                window.Title = document.Title;
+            }
+        };
+
+        _floatingWindows[document] = window;
+        window.Show(this);
+    }
+
+    private void OnFloatingWindowCloseRequested(object? sender, PollDocumentViewModel document)
+    {
+        if (!_floatingWindows.Remove(document, out var window))
+        {
+            return;
+        }
+
+        window.CloseWithoutCallback();
+    }
+
+    private void OnDocTabDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is Control { DataContext: PollDocumentViewModel document })
+        {
+            Vm?.UndockDocumentCommand.Execute(document);
+        }
+    }
+
+    private async void OnConnectionSetup(object? sender, RoutedEventArgs e)
+    {
+        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        {
+            return;
+        }
+
+        var editor = new ConnectionEditorViewModel(Vm.ActiveDocument.Connection);
         var window = new ConnectionEditorWindow(editor);
         var result = await window.ShowDialog<bool>(this);
         if (result)
         {
-            Vm.SelectedDocument.ApplyConnection(editor.ToSettings());
+            Vm.ActiveDocument.ApplyConnection(editor.ToSettings());
         }
     }
 
     private async void OnPollDefinition(object? sender, RoutedEventArgs e)
     {
-        if (Vm?.SelectedDocument is null || Vm.IsLicenseBlocking)
+        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
         {
             return;
         }
 
-        var editor = new PollDefinitionEditorViewModel(Vm.SelectedDocument.Definition);
+        var editor = new PollDefinitionEditorViewModel(Vm.ActiveDocument.Definition);
         var window = new PollDefinitionEditorWindow(editor);
         var result = await window.ShowDialog<bool>(this);
         if (result)
         {
-            Vm.SelectedDocument.ApplyDefinition(editor.ToDefinition());
+            Vm.ActiveDocument.ApplyDefinition(editor.ToDefinition());
         }
     }
 
     private async void OnWriteValue(object? sender, RoutedEventArgs e)
     {
-        if (Vm?.SelectedDocument?.SelectedCell is null || Vm.IsLicenseBlocking)
+        if (Vm?.ActiveDocument?.SelectedCell is null || Vm.IsLicenseBlocking)
         {
             return;
         }
 
-        var cell = Vm.SelectedDocument.SelectedCell;
+        var cell = Vm.ActiveDocument.SelectedCell;
         var window = new WriteValueWindow(
             $"Write address {cell.Address} ({cell.Format})",
             cell.DisplayValue);
@@ -66,11 +163,11 @@ public partial class MainWindow : Window
 
         try
         {
-            await Vm.SelectedDocument.WriteValueAsync(window.Result);
+            await Vm.ActiveDocument.WriteValueAsync(window.Result);
         }
         catch (Exception ex)
         {
-            Vm.SelectedDocument.LastError = ex.Message;
+            Vm.ActiveDocument.LastError = ex.Message;
         }
     }
 
@@ -127,17 +224,17 @@ public partial class MainWindow : Window
     private void OnExit(object? sender, RoutedEventArgs e) => Close();
 
     private void OnFormatUnsigned(object? sender, RoutedEventArgs e) =>
-        Vm?.SelectedDocument?.SetCellFormat(DisplayFormat.Unsigned16);
+        Vm?.ActiveDocument?.SetCellFormat(DisplayFormat.Unsigned16);
 
     private void OnFormatSigned(object? sender, RoutedEventArgs e) =>
-        Vm?.SelectedDocument?.SetCellFormat(DisplayFormat.Signed16);
+        Vm?.ActiveDocument?.SetCellFormat(DisplayFormat.Signed16);
 
     private void OnFormatHex(object? sender, RoutedEventArgs e) =>
-        Vm?.SelectedDocument?.SetCellFormat(DisplayFormat.Hex16);
+        Vm?.ActiveDocument?.SetCellFormat(DisplayFormat.Hex16);
 
     private void OnFormatFloat(object? sender, RoutedEventArgs e) =>
-        Vm?.SelectedDocument?.SetCellFormat(DisplayFormat.Float32BigEndian);
+        Vm?.ActiveDocument?.SetCellFormat(DisplayFormat.Float32BigEndian);
 
     private void OnFormatInt32(object? sender, RoutedEventArgs e) =>
-        Vm?.SelectedDocument?.SetCellFormat(DisplayFormat.Int32BigEndian);
+        Vm?.ActiveDocument?.SetCellFormat(DisplayFormat.Int32BigEndian);
 }

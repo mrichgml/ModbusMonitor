@@ -12,7 +12,6 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 | I-004 | Medium | Feature | Real-time charting (up to 12 series) |
 | I-005 | Medium | Feature | Conditional colors + value names dictionaries |
 | I-006 | Medium | Feature | Mask write (FC22), read/write multiple (FC23), diagnostics (FC08), device ID (FC43) |
-| I-007 | Medium | UX | Floating undocked document windows in addition to tabs |
 | I-008 | Medium | Licensing | Replace `MM-` placeholder with signed license / purchase flow |
 | I-009 | Low | Transport | Modbus/TCP Security (TLS, port 802) |
 | I-010 | Low | UX | Context help (F1), print/export grid |
@@ -25,7 +24,7 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 
 | ID | Resolved | Notes |
 |----|----------|-------|
-| — | — | None yet (project bootstrap) |
+| I-007 | 2026-11-28 | Explicit DOCUMENT TABS strip; Undock (⧉ / double-click / Ctrl+Shift+U) opens owned floating window; Redock returns to tabs |
 
 ## Process
 

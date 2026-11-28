@@ -7,7 +7,8 @@ Inspired by [Modbus Poll](https://www.modbustools.com/mbpoll-user-manual.html), 
 
 | Area | Status |
 |------|--------|
-| Tabbed MDI poll windows | Done |
+| Document tabs (labeled MDI strip) | Done |
+| Undock / redock floating windows | Done |
 | Per-window Modbus connection | Done |
 | TCP / UDP / Serial RTU & ASCII | Done |
 | RTU/ASCII over TCP/UDP | Done |

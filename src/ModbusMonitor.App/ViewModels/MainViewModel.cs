@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -24,7 +25,8 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         _services = services;
         Traffic = _services.Traffic;
         Documents = [];
-        AddDocument();
+        DockedDocuments = [];
+        Documents.CollectionChanged += OnDocumentsChanged;
 
         _services.License.StatusChanged += (_, _) => Dispatcher.UIThread.Post(RefreshLicense);
         RefreshLicense();
@@ -40,13 +42,23 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
             }
         };
         _licenseTimer.Start();
+
+        AddDocument();
     }
 
+    /// <summary>All poll documents (docked + floating).</summary>
     public ObservableCollection<PollDocumentViewModel> Documents { get; }
+
+    /// <summary>Documents currently shown as tabs in the main window.</summary>
+    public ObservableCollection<PollDocumentViewModel> DockedDocuments { get; }
 
     public TrafficLog Traffic { get; }
 
-    [ObservableProperty] private PollDocumentViewModel? _selectedDocument;
+    /// <summary>Document that receives menu / toolbar commands (docked or floating).</summary>
+    [ObservableProperty] private PollDocumentViewModel? _activeDocument;
+
+    /// <summary>Selected tab in the main document strip.</summary>
+    [ObservableProperty] private PollDocumentViewModel? _selectedDockedDocument;
 
     [ObservableProperty] private string _licenseBanner = string.Empty;
 
@@ -57,6 +69,23 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     [ObservableProperty] private string _licenseFeedback = string.Empty;
 
     [ObservableProperty] private bool _showTraffic = true;
+
+    [ObservableProperty] private string _documentStripHint =
+        "Each tab is a separate Modbus session. Use Undock to float a window inside the app.";
+
+    /// <summary>Raised when a document should open as a floating owned window.</summary>
+    public event EventHandler<PollDocumentViewModel>? UndockRequested;
+
+    /// <summary>Raised when a floating window should be closed because the document redocked or closed.</summary>
+    public event EventHandler<PollDocumentViewModel>? FloatingWindowCloseRequested;
+
+    partial void OnSelectedDockedDocumentChanged(PollDocumentViewModel? value)
+    {
+        if (value is not null && !value.IsFloating)
+        {
+            ActiveDocument = value;
+        }
+    }
 
     [RelayCommand]
     private void AddDocument()
@@ -69,54 +98,122 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
         var doc = new PollDocumentViewModel(_services.SessionFactory, _nextDocument++);
         Documents.Add(doc);
-        SelectedDocument = doc;
+        SelectedDockedDocument = doc;
+        ActiveDocument = doc;
     }
 
     [RelayCommand]
     private async Task CloseDocumentAsync(PollDocumentViewModel? document)
     {
-        document ??= SelectedDocument;
+        document ??= ActiveDocument;
         if (document is null)
         {
             return;
         }
 
+        if (document.IsFloating)
+        {
+            FloatingWindowCloseRequested?.Invoke(this, document);
+        }
+
+        var wasSelected = SelectedDockedDocument == document;
+        var wasActive = ActiveDocument == document;
         Documents.Remove(document);
         await document.DisposeAsync();
-        SelectedDocument = Documents.LastOrDefault();
+
+        if (wasSelected)
+        {
+            SelectedDockedDocument = DockedDocuments.LastOrDefault();
+        }
+
+        if (wasActive)
+        {
+            ActiveDocument = SelectedDockedDocument ?? Documents.LastOrDefault();
+        }
+    }
+
+    [RelayCommand]
+    private void UndockDocument(PollDocumentViewModel? document)
+    {
+        document ??= SelectedDockedDocument ?? ActiveDocument;
+        if (document is null || document.IsFloating)
+        {
+            return;
+        }
+
+        document.IsFloating = true;
+        RebuildDockedDocuments();
+        if (SelectedDockedDocument == document || SelectedDockedDocument is null)
+        {
+            SelectedDockedDocument = DockedDocuments.LastOrDefault();
+        }
+
+        ActiveDocument = document;
+        UndockRequested?.Invoke(this, document);
+    }
+
+    [RelayCommand]
+    private void RedockDocument(PollDocumentViewModel? document)
+    {
+        document ??= ActiveDocument;
+        if (document is null || !document.IsFloating)
+        {
+            return;
+        }
+
+        FloatingWindowCloseRequested?.Invoke(this, document);
+        document.IsFloating = false;
+        RebuildDockedDocuments();
+        SelectedDockedDocument = document;
+        ActiveDocument = document;
+    }
+
+    [RelayCommand]
+    private void ActivateDocument(PollDocumentViewModel? document)
+    {
+        if (document is null)
+        {
+            return;
+        }
+
+        ActiveDocument = document;
+        if (!document.IsFloating)
+        {
+            SelectedDockedDocument = document;
+        }
     }
 
     [RelayCommand]
     private async Task ConnectSelectedAsync()
     {
-        if (IsLicenseBlocking || SelectedDocument is null)
+        if (IsLicenseBlocking || ActiveDocument is null)
         {
             return;
         }
 
-        await SelectedDocument.ConnectCommand.ExecuteAsync(null);
+        await ActiveDocument.ConnectCommand.ExecuteAsync(null);
     }
 
     [RelayCommand]
     private async Task DisconnectSelectedAsync()
     {
-        if (SelectedDocument is null)
+        if (ActiveDocument is null)
         {
             return;
         }
 
-        await SelectedDocument.DisconnectCommand.ExecuteAsync(null);
+        await ActiveDocument.DisconnectCommand.ExecuteAsync(null);
     }
 
     [RelayCommand]
     private async Task PollOnceSelectedAsync()
     {
-        if (IsLicenseBlocking || SelectedDocument is null)
+        if (IsLicenseBlocking || ActiveDocument is null)
         {
             return;
         }
 
-        await SelectedDocument.PollOnceCommand.ExecuteAsync(null);
+        await ActiveDocument.PollOnceCommand.ExecuteAsync(null);
     }
 
     [RelayCommand]
@@ -162,7 +259,8 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
             Documents.Add(doc);
         }
 
-        SelectedDocument = Documents.FirstOrDefault();
+        SelectedDockedDocument = DockedDocuments.FirstOrDefault();
+        ActiveDocument = SelectedDockedDocument;
     }
 
     public AppServices Services => _services;
@@ -172,10 +270,49 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         _licenseTimer.Stop();
         foreach (var doc in Documents.ToList())
         {
+            if (doc.IsFloating)
+            {
+                FloatingWindowCloseRequested?.Invoke(this, doc);
+            }
+
             await doc.DisposeAsync();
         }
 
         Documents.Clear();
+        DockedDocuments.Clear();
+    }
+
+    private void OnDocumentsChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        RebuildDockedDocuments();
+
+    private void RebuildDockedDocuments()
+    {
+        var docked = Documents.Where(d => !d.IsFloating).ToList();
+        for (var i = DockedDocuments.Count - 1; i >= 0; i--)
+        {
+            if (!docked.Contains(DockedDocuments[i]))
+            {
+                DockedDocuments.RemoveAt(i);
+            }
+        }
+
+        foreach (var doc in docked)
+        {
+            if (!DockedDocuments.Contains(doc))
+            {
+                DockedDocuments.Add(doc);
+            }
+        }
+
+        // Keep order aligned with Documents.
+        for (var i = 0; i < docked.Count; i++)
+        {
+            var currentIndex = DockedDocuments.IndexOf(docked[i]);
+            if (currentIndex >= 0 && currentIndex != i)
+            {
+                DockedDocuments.Move(currentIndex, i);
+            }
+        }
     }
 
     private async Task StopAllPollingAsync()

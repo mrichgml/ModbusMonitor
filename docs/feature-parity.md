@@ -6,7 +6,7 @@ Legend: ✅ done · 🟡 partial · ❌ not yet · 🔀 intentional difference
 
 | Modbus Poll capability | Status | Notes |
 |------------------------|--------|-------|
-| MDI multiple data windows | ✅ | Tabbed MDI |
+| MDI multiple data windows | ✅ | Labeled document tabs + undockable floating windows |
 | Shared connection for all windows | 🔀 | **Each window has its own connection** |
 | Serial RTU / ASCII | ✅ | |
 | Modbus TCP/IP | ✅ | |
