@@ -1,9 +1,12 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Text;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using ModbusMonitor.App.ViewModels;
 using ModbusMonitor.Core.Enums;
+using ModbusMonitor.Core.Export;
 
 namespace ModbusMonitor.App.Views;
 
@@ -410,6 +413,105 @@ public partial class MainWindow : Window
         {
             doc.ApplyDefinition(doc.Definition);
         }
+    }
+
+    private async void OnExportGrid(object? sender, RoutedEventArgs e)
+    {
+        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        {
+            return;
+        }
+
+        var doc = Vm.ActiveDocument;
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Export register grid",
+            SuggestedFileName = $"{SanitizeFileName(doc.DocumentName)}-grid.csv",
+            DefaultExtension = "csv",
+            FileTypeChoices =
+            [
+                new FilePickerFileType("CSV") { Patterns = ["*.csv"] },
+                new FilePickerFileType("Text") { Patterns = ["*.txt"] }
+            ]
+        });
+
+        if (file is null)
+        {
+            return;
+        }
+
+        var csv = GridExporter.ToCsv(CollectGridRows(doc), doc.DocumentName);
+        await File.WriteAllTextAsync(file.Path.LocalPath, csv, Encoding.UTF8);
+    }
+
+    private async void OnPrintGrid(object? sender, RoutedEventArgs e)
+    {
+        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        {
+            return;
+        }
+
+        var doc = Vm.ActiveDocument;
+        var html = GridExporter.ToHtml(CollectGridRows(doc), doc.DocumentName);
+        var path = Path.Combine(Path.GetTempPath(), $"modbusmonitor-print-{Guid.NewGuid():N}.html");
+        await File.WriteAllTextAsync(path, html, Encoding.UTF8);
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = path,
+            UseShellExecute = true
+        });
+    }
+
+    private async void OnHelp(object? sender, RoutedEventArgs e)
+    {
+        var window = new HelpWindow();
+        await window.ShowDialog(this);
+    }
+
+    private async void OnAbout(object? sender, RoutedEventArgs e)
+    {
+        var version = Assembly.GetExecutingAssembly()
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+            ?? Assembly.GetExecutingAssembly().GetName().Version?.ToString()
+            ?? "1.0";
+
+        var window = new Window
+        {
+            Title = "About ModbusMonitor",
+            Width = 360,
+            Height = 180,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            CanResize = false,
+            Content = new StackPanel
+            {
+                Margin = new Avalonia.Thickness(20),
+                Spacing = 8,
+                Children =
+                {
+                    new TextBlock { Text = "ModbusMonitor", FontSize = 18, FontWeight = Avalonia.Media.FontWeight.SemiBold },
+                    new TextBlock { Text = $"Version {version}" },
+                    new TextBlock { Text = "Modbus master monitor for serial and Ethernet.", TextWrapping = Avalonia.Media.TextWrapping.Wrap }
+                }
+            }
+        };
+        await window.ShowDialog(this);
+    }
+
+    private static IEnumerable<GridExporter.Row> CollectGridRows(PollDocumentViewModel doc) =>
+        doc.Cells.Select(c => new GridExporter.Row(
+            c.Address,
+            c.Name,
+            c.DisplayValue,
+            c.FormatAbbrev));
+
+    private static string SanitizeFileName(string name)
+    {
+        foreach (var c in Path.GetInvalidFileNameChars())
+        {
+            name = name.Replace(c, '_');
+        }
+
+        return string.IsNullOrWhiteSpace(name) ? "poll" : name.Trim();
     }
 
     private void OnFormatUnsigned(object? sender, RoutedEventArgs e) =>

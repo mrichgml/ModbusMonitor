@@ -60,6 +60,9 @@
         <MenuItem Header="_Save workspace…" Click="OnSaveWorkspace" />
         <MenuItem Header="_Open workspace…" Click="OnOpenWorkspace" />
         <Separator />
+        <MenuItem Header="_Export register grid…" Click="OnExportGrid" />
+        <MenuItem Header="_Print register grid…" Click="OnPrintGrid" HotKey="Ctrl+P" />
+        <Separator />
         <MenuItem Header="E_xit" Click="OnExit" />
       </MenuItem>
       <MenuItem Header="_Connection">
@@ -100,6 +103,10 @@
         <MenuItem Header="_New poll tab" Command="{Binding AddDocumentCommand}" />
         <MenuItem Header="_Undock to floating window" Command="{Binding UndockDocumentCommand}" />
         <MenuItem Header="_Redock floating window" Command="{Binding RedockDocumentCommand}" />
+      </MenuItem>
+      <MenuItem Header="_Help">
+        <MenuItem Header="_Contents…" Click="OnHelp" HotKey="F1" />
+        <MenuItem Header="_About ModbusMonitor…" Click="OnAbout" />
       </MenuItem>
     </Menu>
 

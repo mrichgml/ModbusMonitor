@@ -23,6 +23,7 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Write from value cell | ✅ | Write dialog |
 | Traffic monitoring | ✅ | Live pane + optional logfile recording |
 | Workspace save/open | ✅ | `.mmws` JSON |
+| Context help / export / print | ✅ | F1 help; CSV export; printable HTML grid |
 | Address scan | ✅ | Functions → Address scan (Alt+A) |
 | Slave scan | ✅ | Functions → Slave scan (Alt+S) |
 | Real-time charting | ✅ | Up to 12 series; Functions → Real-time chart (F12) |

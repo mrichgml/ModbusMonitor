@@ -2,6 +2,16 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-28 — Help / export / print (I-010)
+
+### Delivered
+
+- Help → Contents (F1) shortcut reference window
+- Help → About with assembly version
+- File → Export register grid… (CSV) and Print register grid… (HTML + browser print)
+
+---
+
 ## 2026-11-28 — Modbus/TCP Security (I-009)
 
 ### Delivered
