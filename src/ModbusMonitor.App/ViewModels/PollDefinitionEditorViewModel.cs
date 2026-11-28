@@ -17,14 +17,35 @@ public partial class PollDefinitionEditorViewModel : ViewModelBase
         _baseline = definition.Clone();
         DisableOnError = definition.DisableOnError;
         UsePlcAddresses = definition.UsePlcAddresses;
+        AddressMode = definition.AddressMode;
         DefaultDisplayFormat = definition.DefaultDisplayFormat;
     }
 
     public Array DisplayFormats { get; } = Enum.GetValues(typeof(DisplayFormat));
 
+    public Array AddressModes { get; } = Enum.GetValues(typeof(RegisterAddressMode));
+
     [ObservableProperty] private bool _disableOnError;
     [ObservableProperty] private bool _usePlcAddresses;
+    [ObservableProperty] private RegisterAddressMode _addressMode = RegisterAddressMode.Standard;
     [ObservableProperty] private DisplayFormat _defaultDisplayFormat = DisplayFormat.Unsigned16;
+
+    partial void OnAddressModeChanged(RegisterAddressMode value)
+    {
+        if (value != RegisterAddressMode.EnronDaniel)
+        {
+            return;
+        }
+
+        // Enron/Daniel values are 32-bit; nudge 16-bit defaults to float.
+        if (RegisterFormatterRegistersRequired(DefaultDisplayFormat) < 2)
+        {
+            DefaultDisplayFormat = DisplayFormat.Float32BigEndian;
+        }
+    }
+
+    private static int RegisterFormatterRegistersRequired(DisplayFormat format) =>
+        ModbusMonitor.Core.Formatting.RegisterFormatter.RegistersRequired(format);
 
     public event EventHandler<bool>? CloseRequested;
 
@@ -39,6 +60,7 @@ public partial class PollDefinitionEditorViewModel : ViewModelBase
         var definition = _baseline.Clone();
         definition.DisableOnError = DisableOnError;
         definition.UsePlcAddresses = UsePlcAddresses;
+        definition.AddressMode = AddressMode;
         definition.DefaultDisplayFormat = DefaultDisplayFormat;
         return definition;
     }

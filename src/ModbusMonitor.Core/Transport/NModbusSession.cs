@@ -127,8 +127,12 @@ public sealed class NModbusSession : IModbusSession
             var slave = definition.SlaveId;
             var address = definition.Address;
             var quantity = definition.Quantity;
+            var wireQuantity = definition.WireQuantity;
 
-            Log("TX", $"FC{(byte)definition.Function:X2} slave={slave} addr={address} qty={quantity}", false);
+            var qtyLabel = wireQuantity == quantity
+                ? $"qty={quantity}"
+                : $"qty={quantity} wire={wireQuantity} (Enron/Daniel)";
+            Log("TX", $"FC{(byte)definition.Function:X2} slave={slave} addr={address} {qtyLabel}", false);
 
             PollResult result = definition.Function switch
             {
@@ -139,10 +143,10 @@ public sealed class NModbusSession : IModbusSession
                     await Task.Run(() => master.ReadInputs(slave, address, quantity), cancellationToken).ConfigureAwait(false),
                     sw.Elapsed),
                 ModbusFunction.ReadHoldingRegisters => PollResult.Ok(
-                    await Task.Run(() => master.ReadHoldingRegisters(slave, address, quantity), cancellationToken).ConfigureAwait(false),
+                    await Task.Run(() => master.ReadHoldingRegisters(slave, address, wireQuantity), cancellationToken).ConfigureAwait(false),
                     sw.Elapsed),
                 ModbusFunction.ReadInputRegisters => PollResult.Ok(
-                    await Task.Run(() => master.ReadInputRegisters(slave, address, quantity), cancellationToken).ConfigureAwait(false),
+                    await Task.Run(() => master.ReadInputRegisters(slave, address, wireQuantity), cancellationToken).ConfigureAwait(false),
                     sw.Elapsed),
                 _ => PollResult.Fail($"Function {definition.Function} is not a read function.", sw.Elapsed)
             };

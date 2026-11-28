@@ -18,6 +18,7 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Read/write once | ✅ | |
 | Disable on error | ✅ | |
 | Display formats 16/32/64 | 🟡 | Major formats; more endian combos possible |
+| Enron/Daniel 32-bit mode | ✅ | Setup → Advanced poll options |
 | Scaling | 🟡 | Model supports; UI edit limited |
 | Name cells | 🟡 | Editable Name column |
 | Write from value cell | ✅ | Write dialog |

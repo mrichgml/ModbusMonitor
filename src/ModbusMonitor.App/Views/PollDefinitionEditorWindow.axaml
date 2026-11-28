@@ -18,6 +18,13 @@
       <TextBlock Text="Default display format" Opacity="0.7" Margin="0,8,0,0" />
       <ComboBox ItemsSource="{Binding DisplayFormats}" SelectedItem="{Binding DefaultDisplayFormat}" HorizontalAlignment="Stretch" />
 
+      <TextBlock Text="Register address mode" Opacity="0.7" Margin="0,8,0,0" />
+      <ComboBox ItemsSource="{Binding AddressModes}" SelectedItem="{Binding AddressMode}" HorizontalAlignment="Stretch" />
+      <TextBlock Text="Enron/Daniel treats each address as one 32-bit value (reads Quantity×2 words)."
+                 TextWrapping="Wrap"
+                 Opacity="0.65"
+                 FontSize="12" />
+
       <CheckBox Content="Disable polling on error" IsChecked="{Binding DisableOnError}" Margin="0,8,0,0" />
       <CheckBox Content="Show PLC addresses (base 1)" IsChecked="{Binding UsePlcAddresses}" />
     </StackPanel>

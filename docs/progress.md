@@ -2,6 +2,16 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-28 — Enron/Daniel mode (I-011)
+
+### Delivered
+
+- `RegisterAddressMode.EnronDaniel` on poll definitions
+- Wire reads use Quantity×2 words; grid cells map with stride 2 (addresses still +1 per cell)
+- Advanced poll options exposes the mode; enabling it prefers Float32 display
+
+---
+
 ## 2026-11-28 — Help / export / print (I-010)
 
 ### Delivered

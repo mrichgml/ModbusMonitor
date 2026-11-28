@@ -26,6 +26,9 @@ public sealed class PollDefinition
 
     public bool UsePlcAddresses { get; set; }
 
+    /// <summary>Standard 16-bit addressing, or Enron/Daniel 32-bit-per-address.</summary>
+    public RegisterAddressMode AddressMode { get; set; } = RegisterAddressMode.Standard;
+
     public DisplayFormat DefaultDisplayFormat { get; set; } = DisplayFormat.Unsigned16;
 
     /// <summary>
@@ -47,6 +50,7 @@ public sealed class PollDefinition
         PollingEnabled = PollingEnabled,
         DisableOnError = DisableOnError,
         UsePlcAddresses = UsePlcAddresses,
+        AddressMode = AddressMode,
         DefaultDisplayFormat = DefaultDisplayFormat,
         DisplayColumns = DisplayColumns,
         ValueNames = ValueNames.Select(v => new ValueNameEntry { Value = v.Value, Name = v.Name }).ToList(),
@@ -65,4 +69,26 @@ public sealed class PollDefinition
     public bool IsReadFunction =>
         Function is ModbusFunction.ReadCoils or ModbusFunction.ReadDiscreteInputs
             or ModbusFunction.ReadHoldingRegisters or ModbusFunction.ReadInputRegisters;
+
+    /// <summary>True when each cell consumes two consecutive 16-bit registers.</summary>
+    public bool Uses32BitRegisters =>
+        AddressMode == RegisterAddressMode.EnronDaniel && !IsCoilOrDiscrete;
+
+    /// <summary>Quantity sent on the wire (doubled for Enron/Daniel register reads).</summary>
+    public ushort WireQuantity
+    {
+        get
+        {
+            if (!Uses32BitRegisters)
+            {
+                return Quantity;
+            }
+
+            var words = Quantity * 2;
+            return (ushort)Math.Min(words, 125);
+        }
+    }
+
+    /// <summary>Register index stride when mapping wire data onto cells.</summary>
+    public int RegisterStride => Uses32BitRegisters ? 2 : 1;
 }

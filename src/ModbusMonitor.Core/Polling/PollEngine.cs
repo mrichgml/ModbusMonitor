@@ -273,11 +273,23 @@ public sealed class PollEngine : IAsyncDisposable
             }
             else
             {
-                for (var i = 0; i < Cells.Count && i < result.Registers.Length; i++)
+                var stride = Math.Max(1, Definition.RegisterStride);
+                for (var i = 0; i < Cells.Count; i++)
                 {
+                    var registerIndex = i * stride;
+                    if (registerIndex >= result.Registers.Length)
+                    {
+                        break;
+                    }
+
                     var cell = Cells[i];
-                    cell.RawValue = result.Registers[i];
-                    var formatted = RegisterFormatter.Format(result.Registers, i, cell.Format, scale: cell.Scale, offset: cell.Offset);
+                    cell.RawValue = result.Registers[registerIndex];
+                    var formatted = RegisterFormatter.Format(
+                        result.Registers,
+                        registerIndex,
+                        cell.Format,
+                        scale: cell.Scale,
+                        offset: cell.Offset);
                     ApplyDisplayStyle(cell, cell.RawValue, formatted);
                     cell.HasError = false;
                     cell.LastUpdated = result.Timestamp;
