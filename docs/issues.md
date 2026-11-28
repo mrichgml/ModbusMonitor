@@ -30,6 +30,7 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 | I-017 | 2026-11-28 | Real license hides activate banner; `MM-DEV-` keys show Deactivate |
 | I-018 | 2026-11-28 | NumericUpDown fields (Slave ID, etc.) were too narrow; value text clipped by spinners |
 | I-019 | 2026-11-28 | Traffic pane Start/Stop recording to logfile + Save snapshot |
+| I-020 | 2026-11-28 | Serial data bits / parity / stop / handshake / RTS / DTR on document panel |
 
 ## Process
 

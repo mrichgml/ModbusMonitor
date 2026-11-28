@@ -13,7 +13,7 @@ public sealed class ConnectionSettingsTests
         Assert.AreEqual("TCP 10.0.0.5:1502", tcp.Summarize());
 
         var rtu = new ConnectionSettings { ConnectionType = ConnectionType.SerialRtu, PortName = "COM3", BaudRate = 19200 };
-        Assert.AreEqual("RTU COM3@19200", rtu.Summarize());
+        Assert.AreEqual("RTU COM3@19200 8N1", rtu.Summarize());
     }
 
     [TestMethod]

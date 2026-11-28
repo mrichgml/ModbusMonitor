@@ -1,6 +1,10 @@
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
+using Avalonia.Layout;
+using Avalonia.Media;
 using ModbusMonitor.App.ViewModels;
 
 namespace ModbusMonitor.App.Views;
@@ -65,35 +69,76 @@ public partial class PollDocumentView : UserControl
 
         for (var group = 0; group < columns; group++)
         {
+            if (group > 0)
+            {
+                RegisterGrid.Columns.Add(CreateGroupSeparatorColumn());
+            }
+
             var index = group;
             RegisterGrid.Columns.Add(new DataGridTextColumn
             {
                 Header = "Addr",
                 Binding = new Binding($"Slots[{index}].Cell.AddressDisplay"),
-                Width = new DataGridLength(54),
+                Width = new DataGridLength(72),
+                MinWidth = 56,
                 IsReadOnly = true
             });
             RegisterGrid.Columns.Add(new DataGridTextColumn
             {
                 Header = "Name",
                 Binding = new Binding($"Slots[{index}].Cell.Name") { Mode = BindingMode.TwoWay },
-                Width = new DataGridLength(88)
+                Width = new DataGridLength(88),
+                MinWidth = 48
             });
             RegisterGrid.Columns.Add(new DataGridTextColumn
             {
                 Header = "Value",
                 Binding = new Binding($"Slots[{index}].Cell.DisplayValue"),
                 Width = new DataGridLength(88),
+                MinWidth = 56,
                 IsReadOnly = true
             });
             RegisterGrid.Columns.Add(new DataGridTextColumn
             {
                 Header = "Fmt",
                 Binding = new Binding($"Slots[{index}].Cell.FormatAbbrev"),
-                Width = new DataGridLength(64),
+                Width = new DataGridLength(56),
+                MinWidth = 44,
                 IsReadOnly = true
             });
         }
+    }
+
+    /// <summary>
+    /// Narrow solid bar between Addr/Name/Value/Fmt groups (layout: 4 data + optional sep).
+    /// </summary>
+    private static DataGridTemplateColumn CreateGroupSeparatorColumn()
+    {
+        var brush = new SolidColorBrush(Color.Parse("#6A6A6A"));
+        return new DataGridTemplateColumn
+        {
+            Header = new Border
+            {
+                Background = brush,
+                Margin = new Thickness(0),
+                MinHeight = 16
+            },
+            Width = new DataGridLength(8),
+            MinWidth = 8,
+            MaxWidth = 8,
+            IsReadOnly = true,
+            CanUserResize = false,
+            CanUserReorder = false,
+            CanUserSort = false,
+            CellTemplate = new FuncDataTemplate<object>((_, _) =>
+                new Border
+                {
+                    Background = brush,
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    VerticalAlignment = VerticalAlignment.Stretch,
+                    Margin = new Thickness(1, 0)
+                })
+        };
     }
 
     private void OnRegisterCurrentCellChanged(object? sender, EventArgs e)
@@ -109,7 +154,14 @@ public partial class PollDocumentView : UserControl
             return;
         }
 
-        var group = columnIndex / 4;
+        // Layout: [Addr Name Value Fmt][|][Addr Name Value Fmt]…
+        // Separators sit at indices where columnIndex % 5 == 4.
+        if (columnIndex % 5 == 4)
+        {
+            return;
+        }
+
+        var group = columnIndex / 5;
         if (group < 0 || group >= row.Slots.Count)
         {
             return;

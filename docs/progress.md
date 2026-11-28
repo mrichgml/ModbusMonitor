@@ -15,6 +15,34 @@ Restart the app (close any running instance first), then confirm Slave ID / Addr
 
 ---
 
+## 2026-11-28 — Editable tab names
+
+### Delivered
+
+- Each document has a **Tab name** field; the tab strip shows that name plus connection subtitle
+- Names persist via workspace `Title` / connection display name (no longer overwritten on every edit)
+
+---
+
+## 2026-11-28 — Always create first poll tab
+
+### Fixed
+
+- Expired trial no longer leaves the shell with **zero** tabs (and a dead **+** button)
+- First document is always allowed; additional tabs still require an active trial/license
+- Successful Activate creates a tab if none exist
+
+---
+
+## 2026-11-28 — Inline serial line settings
+
+### Delivered
+
+- Serial documents expose **data bits, parity, stop bits, handshake, RTS, DTR** on the connection panel (not only Advanced)
+- Connection summary shows classic `8N1`-style mode for serial
+
+---
+
 ## 2026-11-28 — Traffic recording to logfile
 
 ### Delivered

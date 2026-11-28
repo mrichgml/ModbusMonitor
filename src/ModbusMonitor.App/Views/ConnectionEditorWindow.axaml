@@ -5,7 +5,7 @@
         x:DataType="vm:ConnectionEditorViewModel"
         Title="Advanced connection settings"
         Width="460"
-        MinHeight="320"
+        MinHeight="280"
         MaxHeight="640"
         SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
@@ -14,37 +14,20 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <StackPanel Spacing="10">
         <TextBlock Text="Advanced connection settings" Classes="h2" />
-        <TextBlock Text="Transport, host/IP, port, and baud are edited on the document panel."
+        <TextBlock Text="Tab name, transport, host/IP, and serial line settings are edited on the document panel."
                    TextWrapping="Wrap"
                    Opacity="0.7" />
 
-        <Border Classes="card" Padding="10" CornerRadius="8" Margin="0,4,0,0">
+        <Border Classes="card" Padding="10" Margin="0,4,0,0">
           <TextBlock Text="{Binding Summary}" FontFamily="Consolas,Menlo,monospace" />
         </Border>
 
-        <TextBlock Text="Display name" Opacity="0.7" Margin="0,8,0,0" />
-        <TextBox Text="{Binding DisplayName}" />
-
-        <TextBlock Text="Connect timeout (ms)" Opacity="0.7" IsVisible="{Binding IsEthernet}" />
+        <TextBlock Text="Connect timeout (ms)" Opacity="0.7" Margin="0,8,0,0" IsVisible="{Binding IsEthernet}" />
         <NumericUpDown Value="{Binding ConnectTimeoutMs}" Minimum="100" Maximum="60000" FormatString="0"
                        IsVisible="{Binding IsEthernet}" />
 
         <TextBlock Text="Delay between polls (ms)" Opacity="0.7" />
         <NumericUpDown Value="{Binding DelayBetweenPollsMs}" Minimum="0" Maximum="60000" FormatString="0" />
-
-        <Border IsVisible="{Binding IsSerial}" Classes="card" Padding="12" CornerRadius="10" Margin="0,8,0,0">
-          <StackPanel Spacing="8">
-            <TextBlock Text="Serial line options" FontWeight="SemiBold" />
-            <TextBlock Text="Data bits" Opacity="0.7" />
-            <NumericUpDown Value="{Binding DataBits}" Minimum="5" Maximum="8" FormatString="0" />
-            <TextBlock Text="Parity" Opacity="0.7" />
-            <ComboBox ItemsSource="{Binding Parities}" SelectedItem="{Binding Parity}" HorizontalAlignment="Stretch" />
-            <TextBlock Text="Stop bits" Opacity="0.7" />
-            <ComboBox ItemsSource="{Binding StopBitsValues}" SelectedItem="{Binding StopBits}" HorizontalAlignment="Stretch" />
-            <CheckBox Content="RTS enable" IsChecked="{Binding RtsEnable}" />
-            <CheckBox Content="DTR enable" IsChecked="{Binding DtrEnable}" />
-          </StackPanel>
-        </Border>
       </StackPanel>
     </ScrollViewer>
 

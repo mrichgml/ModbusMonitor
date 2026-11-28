@@ -108,16 +108,25 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     [RelayCommand]
     private void AddDocument()
     {
-        if (IsLicenseBlocking)
+        // Always keep at least one document so the shell is usable (activate, edit settings).
+        // Extra tabs stay gated by the trial/license paywall.
+        if (IsLicenseBlocking && Documents.Count > 0)
         {
             LicenseFeedback = "Trial expired — activate a license to open more windows.";
             return;
         }
 
-        var doc = new PollDocumentViewModel(_services.SessionFactory, _nextDocument++);
-        Documents.Add(doc);
-        SelectedDockedDocument = doc;
-        ActiveDocument = doc;
+        try
+        {
+            var doc = new PollDocumentViewModel(_services.SessionFactory, _nextDocument++);
+            Documents.Add(doc);
+            SelectedDockedDocument = doc;
+            ActiveDocument = doc;
+        }
+        catch (Exception ex)
+        {
+            LicenseFeedback = $"Could not create document: {ex.Message}";
+        }
     }
 
     [RelayCommand]
@@ -248,6 +257,10 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         }
 
         RefreshLicense();
+        if (!IsLicenseBlocking && Documents.Count == 0)
+        {
+            AddDocument();
+        }
     }
 
     [RelayCommand]

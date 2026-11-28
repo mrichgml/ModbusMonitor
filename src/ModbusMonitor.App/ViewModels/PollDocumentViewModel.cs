@@ -23,12 +23,13 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         _engine = new PollEngine(sessionFactory);
         Connection = new ConnectionSettings
         {
-            DisplayName = $"Conn {_documentNumber}",
+            DisplayName = $"Poll {_documentNumber}",
             ConnectionType = ConnectionType.TcpIp,
             Host = "127.0.0.1",
             Port = 502
         };
         Definition = new PollDefinition();
+        DocumentName = $"Poll {_documentNumber}";
         _engine.Configure(Connection, Definition);
         _engine.StateChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(RefreshStatus);
         _engine.CellsUpdated += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(RefreshCells);
@@ -60,11 +61,22 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
 
     public int[] BaudRates { get; } = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200];
 
+    public int[] DataBitsOptions { get; } = [5, 6, 7, 8];
+
+    public Array Parities { get; } = Enum.GetValues(typeof(Parity));
+
+    public Array StopBitsValues { get; } = Enum.GetValues(typeof(StopBits));
+
+    public Array Handshakes { get; } = Enum.GetValues(typeof(Handshake));
+
     [ObservableProperty] private string _title = "Poll";
     [ObservableProperty] private string _tabTitle = "Poll 1";
+    /// <summary>User-visible name shown on the document tab.</summary>
+    [ObservableProperty] private string _documentName = "Poll 1";
     [ObservableProperty] private string _statusText = "Disconnected";
     [ObservableProperty] private string _statsText = "Tx 0  Err 0";
     [ObservableProperty] private string _connectionSummary = "TCP 127.0.0.1:502";
+    [ObservableProperty] private string _tabSubtitle = "TCP 127.0.0.1:502";
     [ObservableProperty] private bool _isConnected;
     [ObservableProperty] private bool _isPolling;
     [ObservableProperty] private bool _isFloating;
@@ -77,6 +89,12 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     [ObservableProperty] private decimal _port = 502;
     [ObservableProperty] private string _portName = "COM1";
     [ObservableProperty] private int _baudRate = 9600;
+    [ObservableProperty] private int _dataBits = 8;
+    [ObservableProperty] private Parity _parity = Parity.None;
+    [ObservableProperty] private StopBits _stopBits = StopBits.One;
+    [ObservableProperty] private Handshake _handshake = Handshake.None;
+    [ObservableProperty] private bool _rtsEnable;
+    [ObservableProperty] private bool _dtrEnable;
     [ObservableProperty] private decimal _responseTimeoutMs = 1000;
 
     // Poll definition fields shown inline
@@ -118,6 +136,12 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     partial void OnPortChanged(decimal value) => PushConnectionFromUi();
     partial void OnPortNameChanged(string value) => PushConnectionFromUi();
     partial void OnBaudRateChanged(int value) => PushConnectionFromUi();
+    partial void OnDataBitsChanged(int value) => PushConnectionFromUi();
+    partial void OnParityChanged(Parity value) => PushConnectionFromUi();
+    partial void OnStopBitsChanged(StopBits value) => PushConnectionFromUi();
+    partial void OnHandshakeChanged(Handshake value) => PushConnectionFromUi();
+    partial void OnRtsEnableChanged(bool value) => PushConnectionFromUi();
+    partial void OnDtrEnableChanged(bool value) => PushConnectionFromUi();
     partial void OnResponseTimeoutMsChanged(decimal value) => PushConnectionFromUi();
 
     partial void OnSlaveIdChanged(decimal value) => PushDefinitionFromUi();
@@ -143,13 +167,31 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         Connection = settings.Clone();
         if (string.IsNullOrWhiteSpace(Connection.DisplayName))
         {
-            Connection.DisplayName = $"Conn {_documentNumber}";
+            Connection.DisplayName = string.IsNullOrWhiteSpace(DocumentName)
+                ? $"Poll {_documentNumber}"
+                : DocumentName.Trim();
+        }
+        else
+        {
+            DocumentName = Connection.DisplayName;
         }
 
         _engine.Configure(Connection, Definition);
         SyncUiFromModels();
         UpdateTitle();
         RefreshStatus();
+    }
+
+    partial void OnDocumentNameChanged(string value)
+    {
+        if (_syncingFromModel)
+        {
+            return;
+        }
+
+        var name = string.IsNullOrWhiteSpace(value) ? $"Poll {_documentNumber}" : value.Trim();
+        Connection.DisplayName = name;
+        UpdateTitle();
     }
 
     public void ApplyDefinition(PollDefinition definition)
@@ -167,7 +209,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         CommitUiToModels();
         return new WorkspaceDocument
         {
-            Title = Title,
+            Title = DocumentName,
             Connection = Connection.Clone(),
             Definition = Definition.Clone(),
             CellNames = Cells.Select(c => c.Name).ToList()
@@ -176,9 +218,15 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
 
     public void LoadFromWorkspace(WorkspaceDocument document)
     {
-        Title = document.Title;
         Connection = document.Connection.Clone();
         Definition = document.Definition.Clone();
+        var name = !string.IsNullOrWhiteSpace(document.Title)
+            ? document.Title
+            : !string.IsNullOrWhiteSpace(Connection.DisplayName)
+                ? Connection.DisplayName
+                : $"Poll {_documentNumber}";
+        DocumentName = name;
+        Connection.DisplayName = name;
         _engine.Configure(Connection, Definition);
         SyncUiFromModels();
         RebuildCellVms();
@@ -354,8 +402,16 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         Connection.Port = (int)Port;
         Connection.PortName = PortName;
         Connection.BaudRate = BaudRate;
+        Connection.DataBits = DataBits;
+        Connection.Parity = Parity;
+        Connection.StopBits = StopBits;
+        Connection.Handshake = Handshake;
+        Connection.RtsEnable = RtsEnable;
+        Connection.DtrEnable = DtrEnable;
         Connection.ResponseTimeoutMs = (int)ResponseTimeoutMs;
-        Connection.DisplayName = $"Conn {_documentNumber}";
+        Connection.DisplayName = string.IsNullOrWhiteSpace(DocumentName)
+            ? $"Poll {_documentNumber}"
+            : DocumentName.Trim();
 
         Definition.SlaveId = (byte)SlaveId;
         Definition.Function = Function;
@@ -376,7 +432,17 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
             Port = Connection.Port;
             PortName = Connection.PortName;
             BaudRate = Connection.BaudRate;
+            DataBits = Connection.DataBits;
+            Parity = Connection.Parity;
+            StopBits = Connection.StopBits;
+            Handshake = Connection.Handshake;
+            RtsEnable = Connection.RtsEnable;
+            DtrEnable = Connection.DtrEnable;
             ResponseTimeoutMs = Connection.ResponseTimeoutMs;
+            if (!string.IsNullOrWhiteSpace(Connection.DisplayName))
+            {
+                DocumentName = Connection.DisplayName;
+            }
 
             SlaveId = Definition.SlaveId;
             Function = Definition.Function;
@@ -460,7 +526,10 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
 
     private void UpdateTitle()
     {
-        Title = $"{Connection.Summarize()} | ID {Definition.SlaveId} | FC{(byte)Definition.Function:X2} @{Definition.Address}";
-        TabTitle = $"Poll {_documentNumber} · {Connection.Summarize()} · ID {Definition.SlaveId}";
+        var name = string.IsNullOrWhiteSpace(DocumentName) ? $"Poll {_documentNumber}" : DocumentName.Trim();
+        var summary = Connection.Summarize();
+        TabSubtitle = $"{summary} · ID {Definition.SlaveId}";
+        TabTitle = name;
+        Title = $"{name} — {summary} | ID {Definition.SlaveId} | FC{(byte)Definition.Function:X2} @{Definition.Address}";
     }
 }

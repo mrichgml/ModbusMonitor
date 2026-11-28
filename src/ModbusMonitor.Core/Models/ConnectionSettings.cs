@@ -62,8 +62,29 @@ public sealed class ConnectionSettings
         ConnectionType.AsciiOverTcp => $"ASCII/TCP {Host}:{Port}",
         ConnectionType.RtuOverUdp => $"RTU/UDP {Host}:{Port}",
         ConnectionType.AsciiOverUdp => $"ASCII/UDP {Host}:{Port}",
-        ConnectionType.SerialRtu => $"RTU {PortName}@{BaudRate}",
-        ConnectionType.SerialAscii => $"ASCII {PortName}@{BaudRate}",
+        ConnectionType.SerialRtu => $"RTU {PortName}@{BaudRate} {FormatSerialMode()}",
+        ConnectionType.SerialAscii => $"ASCII {PortName}@{BaudRate} {FormatSerialMode()}",
         _ => ConnectionType.ToString()
     };
+
+    private string FormatSerialMode()
+    {
+        var parity = Parity switch
+        {
+            Parity.None => "N",
+            Parity.Odd => "O",
+            Parity.Even => "E",
+            Parity.Mark => "M",
+            Parity.Space => "S",
+            _ => "?"
+        };
+        var stop = StopBits switch
+        {
+            StopBits.One => "1",
+            StopBits.OnePointFive => "1.5",
+            StopBits.Two => "2",
+            _ => "?"
+        };
+        return $"{DataBits}{parity}{stop}";
+    }
 }
