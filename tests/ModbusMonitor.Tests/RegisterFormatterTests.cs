@@ -59,4 +59,13 @@ public sealed class RegisterFormatterTests
         Assert.AreEqual(2, RegisterFormatter.RegistersRequired(DisplayFormat.Float32BigEndian));
         Assert.AreEqual(4, RegisterFormatter.RegistersRequired(DisplayFormat.Double64BigEndian));
     }
+
+    [TestMethod]
+    public void Abbreviate_Uses_Short_Labels()
+    {
+        Assert.AreEqual("U16", DisplayFormatNames.Abbreviate(DisplayFormat.Unsigned16));
+        Assert.AreEqual("S16", DisplayFormatNames.Abbreviate(DisplayFormat.Signed16));
+        Assert.AreEqual("F32 BE", DisplayFormatNames.Abbreviate(DisplayFormat.Float32BigEndian));
+        Assert.AreEqual("Bool", DisplayFormatNames.Abbreviate(DisplayFormat.Boolean));
+    }
 }

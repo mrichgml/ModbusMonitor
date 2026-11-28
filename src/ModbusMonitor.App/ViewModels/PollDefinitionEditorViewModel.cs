@@ -6,7 +6,7 @@ using ModbusMonitor.Core.Models;
 namespace ModbusMonitor.App.ViewModels;
 
 /// <summary>
-/// Advanced poll options only — core slave/address/scan fields live on the document panel.
+/// Advanced poll options only — core slave/address/scan/columns fields live on the document panel.
 /// </summary>
 public partial class PollDefinitionEditorViewModel : ViewModelBase
 {
@@ -18,7 +18,6 @@ public partial class PollDefinitionEditorViewModel : ViewModelBase
         DisableOnError = definition.DisableOnError;
         UsePlcAddresses = definition.UsePlcAddresses;
         DefaultDisplayFormat = definition.DefaultDisplayFormat;
-        Rows = definition.Rows;
     }
 
     public Array DisplayFormats { get; } = Enum.GetValues(typeof(DisplayFormat));
@@ -26,7 +25,6 @@ public partial class PollDefinitionEditorViewModel : ViewModelBase
     [ObservableProperty] private bool _disableOnError;
     [ObservableProperty] private bool _usePlcAddresses;
     [ObservableProperty] private DisplayFormat _defaultDisplayFormat = DisplayFormat.Unsigned16;
-    [ObservableProperty] private decimal _rows = 10;
 
     public event EventHandler<bool>? CloseRequested;
 
@@ -42,7 +40,6 @@ public partial class PollDefinitionEditorViewModel : ViewModelBase
         definition.DisableOnError = DisableOnError;
         definition.UsePlcAddresses = UsePlcAddresses;
         definition.DefaultDisplayFormat = DefaultDisplayFormat;
-        definition.Rows = (int)Rows;
         return definition;
     }
 }

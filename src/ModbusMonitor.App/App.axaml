@@ -2,20 +2,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="ModbusMonitor.App.App"
              xmlns:local="using:ModbusMonitor.App"
-             RequestedThemeVariant="Dark">
+             RequestedThemeVariant="Light">
 
   <Application.DataTemplates>
     <local:ViewLocator />
   </Application.DataTemplates>
 
   <Application.Resources>
-    <SolidColorBrush x:Key="AppBg0">#0B1220</SolidColorBrush>
-    <SolidColorBrush x:Key="AppBg1">#121A2B</SolidColorBrush>
-    <SolidColorBrush x:Key="AppBg2">#1A2438</SolidColorBrush>
-    <SolidColorBrush x:Key="AppAccent">#2DD4BF</SolidColorBrush>
-    <SolidColorBrush x:Key="AppAccentMuted">#0F766E</SolidColorBrush>
-    <SolidColorBrush x:Key="AppText">#E8EEF8</SolidColorBrush>
-    <SolidColorBrush x:Key="AppWarn">#F59E0B</SolidColorBrush>
+    <SolidColorBrush x:Key="AppBg0">#F0F0F0</SolidColorBrush>
+    <SolidColorBrush x:Key="AppBg1">#FFFFFF</SolidColorBrush>
+    <SolidColorBrush x:Key="AppBg2">#E8E8E8</SolidColorBrush>
+    <SolidColorBrush x:Key="AppBorder">#A0A0A0</SolidColorBrush>
+    <SolidColorBrush x:Key="AppGridLine">#C0C0C0</SolidColorBrush>
+    <SolidColorBrush x:Key="AppAccent">#2B579A</SolidColorBrush>
+    <SolidColorBrush x:Key="AppAccentMuted">#3B6DB0</SolidColorBrush>
+    <SolidColorBrush x:Key="AppText">#1A1A1A</SolidColorBrush>
+    <SolidColorBrush x:Key="AppHeaderBg">#D4D4D4</SolidColorBrush>
+    <SolidColorBrush x:Key="AppWarn">#FFF3CD</SolidColorBrush>
   </Application.Resources>
 
   <Application.Styles>
@@ -25,69 +28,82 @@
     <Style Selector="Window">
       <Setter Property="Background" Value="{StaticResource AppBg0}" />
       <Setter Property="Foreground" Value="{StaticResource AppText}" />
-      <Setter Property="FontFamily" Value="Segoe UI Variable, Inter, IBM Plex Sans, sans-serif" />
+      <Setter Property="FontFamily" Value="Segoe UI, Tahoma, sans-serif" />
+      <Setter Property="FontSize" Value="12" />
     </Style>
 
     <Style Selector="TextBlock.h2">
-      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontSize" Value="14" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Margin" Value="0,0,0,8" />
+      <Setter Property="Margin" Value="0,0,0,6" />
     </Style>
 
     <Style Selector="Border.card">
       <Setter Property="Background" Value="{StaticResource AppBg1}" />
-      <Setter Property="BorderBrush" Value="#243149" />
+      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
       <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="0" />
     </Style>
 
     <Style Selector="Border.toolbar">
-      <Setter Property="Background" Value="{StaticResource AppBg1}" />
-      <Setter Property="BorderBrush" Value="#243149" />
+      <Setter Property="Background" Value="{StaticResource AppBg2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
       <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="0" />
     </Style>
 
     <Style Selector="Border.license">
-      <Setter Property="Background" Value="#422006" />
-      <Setter Property="BorderBrush" Value="#F59E0B" />
+      <Setter Property="Background" Value="{StaticResource AppWarn}" />
+      <Setter Property="BorderBrush" Value="#D0A800" />
       <Setter Property="BorderThickness" Value="0,0,0,1" />
     </Style>
 
     <Style Selector="Border.statusbar">
-      <Setter Property="Background" Value="{StaticResource AppBg1}" />
-      <Setter Property="BorderBrush" Value="#243149" />
+      <Setter Property="Background" Value="{StaticResource AppBg2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
       <Setter Property="BorderThickness" Value="0,1,0,0" />
     </Style>
 
     <Style Selector="Button.accent">
-      <Setter Property="Background" Value="{StaticResource AppAccentMuted}" />
+      <Setter Property="Background" Value="{StaticResource AppAccent}" />
       <Setter Property="Foreground" Value="White" />
     </Style>
 
     <Style Selector="Button.accent:pointerover">
-      <Setter Property="Background" Value="{StaticResource AppAccent}" />
-      <Setter Property="Foreground" Value="#042F2E" />
+      <Setter Property="Background" Value="{StaticResource AppAccentMuted}" />
+      <Setter Property="Foreground" Value="White" />
     </Style>
 
     <Style Selector="DataGrid">
-      <Setter Property="Background" Value="{StaticResource AppBg1}" />
-      <Setter Property="RowBackground" Value="{StaticResource AppBg1}" />
+      <Setter Property="Background" Value="White" />
+      <Setter Property="RowBackground" Value="White" />
+      <Setter Property="GridLinesVisibility" Value="All" />
+      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="FontFamily" Value="Consolas, Courier New, monospace" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="RowHeight" Value="22" />
     </Style>
 
-    <Style Selector="TabControl">
-      <Setter Property="Background" Value="Transparent" />
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="Background" Value="{StaticResource AppHeaderBg}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontFamily" Value="Segoe UI, Tahoma, sans-serif" />
+      <Setter Property="Padding" Value="4,2" />
     </Style>
 
     <Style Selector="Border.document-host">
       <Setter Property="Background" Value="{StaticResource AppBg1}" />
-      <Setter Property="BorderBrush" Value="#334155" />
+      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
       <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="0" />
     </Style>
 
     <Style Selector="Border.document-tabs">
       <Setter Property="Background" Value="{StaticResource AppBg2}" />
-      <Setter Property="BorderBrush" Value="#334155" />
+      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
       <Setter Property="BorderThickness" Value="0,0,0,1" />
-      <Setter Property="MinHeight" Value="56" />
+      <Setter Property="MinHeight" Value="36" />
     </Style>
 
     <Style Selector="Border.document-body">
@@ -100,37 +116,38 @@
 
     <Style Selector="ListBox.doc-tab-list ListBoxItem">
       <Setter Property="Padding" Value="0" />
-      <Setter Property="Margin" Value="0" />
+      <Setter Property="Margin" Value="0,0,2,0" />
       <Setter Property="Background" Value="Transparent" />
     </Style>
 
     <Style Selector="ListBox.doc-tab-list ListBoxItem:selected Border.doc-tab">
-      <Setter Property="Background" Value="#134E4A" />
+      <Setter Property="Background" Value="White" />
       <Setter Property="BorderBrush" Value="{StaticResource AppAccent}" />
+      <Setter Property="BorderThickness" Value="1,1,1,0" />
     </Style>
 
     <Style Selector="Border.doc-tab">
-      <Setter Property="Background" Value="#0B1220" />
-      <Setter Property="BorderBrush" Value="#334155" />
+      <Setter Property="Background" Value="#DCDCDC" />
+      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="8,4" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
 
     <Style Selector="Border.doc-tab:pointerover">
-      <Setter Property="BorderBrush" Value="{StaticResource AppAccentMuted}" />
+      <Setter Property="Background" Value="#EFEFEF" />
     </Style>
 
     <Style Selector="Button.tab-icon">
-      <Setter Property="Padding" Value="6,2" />
-      <Setter Property="MinWidth" Value="28" />
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="MinWidth" Value="22" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
     </Style>
 
     <Style Selector="Button.tab-icon:pointerover">
-      <Setter Property="Background" Value="#243149" />
+      <Setter Property="Background" Value="#C8C8C8" />
     </Style>
   </Application.Styles>
 </Application>

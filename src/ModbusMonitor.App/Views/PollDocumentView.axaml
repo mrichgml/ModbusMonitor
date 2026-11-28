@@ -3,19 +3,19 @@
              xmlns:vm="using:ModbusMonitor.App.ViewModels"
              x:Class="ModbusMonitor.App.Views.PollDocumentView"
              x:DataType="vm:PollDocumentViewModel">
-  <DockPanel Margin="12">
-    <!-- Connection + poll settings (always visible) -->
-    <Border DockPanel.Dock="Top" Classes="card" Padding="12" Margin="0,0,0,10" CornerRadius="10">
-      <StackPanel Spacing="12">
+  <DockPanel Margin="8">
+    <Border DockPanel.Dock="Top" Classes="card" Padding="8" Margin="0,0,0,6">
+      <StackPanel Spacing="8">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <TextBlock Text="CONNECTION" FontWeight="Bold" FontSize="12" LetterSpacing="1" Opacity="0.75" />
-            <Border Background="#134E4A" CornerRadius="4" Padding="8,2">
-              <TextBlock Text="{Binding ConnectionSummary}" FontFamily="Consolas,Menlo,monospace" FontSize="12" />
-            </Border>
-            <TextBlock Text="{Binding StatusText}" Opacity="0.8" VerticalAlignment="Center" />
+            <TextBlock Text="Connection" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding ConnectionSummary}"
+                       FontFamily="Consolas, Courier New, monospace"
+                       VerticalAlignment="Center" />
+            <TextBlock Text="—" Opacity="0.5" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
           </StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
             <Button Content="Advanced…"
                     ToolTip.Tip="Serial parity, RTS/DTR, connect timeout, poll delay"
                     Command="{Binding OpenAdvancedConnectionCommand}"
@@ -25,53 +25,51 @@
           </StackPanel>
         </Grid>
 
-        <!-- Transport row -->
-        <Grid ColumnDefinitions="200,*,120,140" ColumnSpacing="12">
-          <StackPanel Spacing="4">
-            <TextBlock Text="Transport (Ethernet / Serial)" Opacity="0.7" />
+        <Grid ColumnDefinitions="180,*,100,110" ColumnSpacing="8">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Transport" Opacity="0.7" />
             <ComboBox ItemsSource="{Binding ConnectionTypes}"
                       SelectedItem="{Binding ConnectionType}"
                       IsEnabled="{Binding CanEditConnection}"
                       HorizontalAlignment="Stretch" />
           </StackPanel>
 
-          <StackPanel Grid.Column="1" Spacing="4" IsVisible="{Binding IsEthernet}">
+          <StackPanel Grid.Column="1" Spacing="2" IsVisible="{Binding IsEthernet}">
             <TextBlock Text="IP address / host" Opacity="0.7" />
             <TextBox Text="{Binding Host}"
                      PlaceholderText="e.g. 192.168.1.10"
                      IsEnabled="{Binding CanEditConnection}" />
           </StackPanel>
 
-          <StackPanel Grid.Column="1" Spacing="4" IsVisible="{Binding IsSerial}">
+          <StackPanel Grid.Column="1" Spacing="2" IsVisible="{Binding IsSerial}">
             <TextBlock Text="Serial port" Opacity="0.7" />
             <Grid ColumnDefinitions="*,Auto">
               <ComboBox ItemsSource="{Binding SerialPorts}"
                         SelectedItem="{Binding PortName}"
                         IsEnabled="{Binding CanEditConnection}"
                         HorizontalAlignment="Stretch" />
-              <Button Grid.Column="1" Content="↻" Margin="6,0,0,0"
+              <Button Grid.Column="1" Content="Refresh" Margin="4,0,0,0"
                       Command="{Binding RefreshSerialPortsCommand}"
-                      IsEnabled="{Binding CanEditConnection}"
-                      ToolTip.Tip="Refresh serial ports" />
+                      IsEnabled="{Binding CanEditConnection}" />
             </Grid>
           </StackPanel>
 
-          <StackPanel Grid.Column="2" Spacing="4" IsVisible="{Binding IsEthernet}">
+          <StackPanel Grid.Column="2" Spacing="2" IsVisible="{Binding IsEthernet}">
             <TextBlock Text="Port" Opacity="0.7" />
             <NumericUpDown Value="{Binding Port}"
                            Minimum="1" Maximum="65535" FormatString="0"
                            IsEnabled="{Binding CanEditConnection}" />
           </StackPanel>
 
-          <StackPanel Grid.Column="2" Spacing="4" IsVisible="{Binding IsSerial}">
-            <TextBlock Text="Baud rate" Opacity="0.7" />
+          <StackPanel Grid.Column="2" Spacing="2" IsVisible="{Binding IsSerial}">
+            <TextBlock Text="Baud" Opacity="0.7" />
             <ComboBox ItemsSource="{Binding BaudRates}"
                       SelectedItem="{Binding BaudRate}"
                       IsEnabled="{Binding CanEditConnection}"
                       HorizontalAlignment="Stretch" />
           </StackPanel>
 
-          <StackPanel Grid.Column="3" Spacing="4">
+          <StackPanel Grid.Column="3" Spacing="2">
             <TextBlock Text="Timeout (ms)" Opacity="0.7" />
             <NumericUpDown Value="{Binding ResponseTimeoutMs}"
                            Minimum="50" Maximum="60000" FormatString="0"
@@ -79,82 +77,79 @@
           </StackPanel>
         </Grid>
 
-        <Border Height="1" Background="#243149" />
+        <Border Height="1" Background="{StaticResource AppBorder}" />
 
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="POLL DEFINITION" FontWeight="Bold" FontSize="12" LetterSpacing="1" Opacity="0.75" VerticalAlignment="Center" />
+          <TextBlock Text="Poll definition" FontWeight="SemiBold" VerticalAlignment="Center" />
           <Button Grid.Column="1"
                   Content="Advanced…"
                   ToolTip.Tip="Display format defaults, disable-on-error, PLC addressing"
                   Command="{Binding OpenAdvancedDefinitionCommand}" />
         </Grid>
 
-        <Grid ColumnDefinitions="100,220,110,110,140,Auto" ColumnSpacing="12">
-          <StackPanel Spacing="4">
+        <Grid ColumnDefinitions="80,190,90,90,70,110,Auto" ColumnSpacing="8">
+          <StackPanel Spacing="2">
             <TextBlock Text="Slave ID" Opacity="0.7" />
             <NumericUpDown Value="{Binding SlaveId}" Minimum="0" Maximum="255" FormatString="0" />
           </StackPanel>
-          <StackPanel Grid.Column="1" Spacing="4">
+          <StackPanel Grid.Column="1" Spacing="2">
             <TextBlock Text="Function" Opacity="0.7" />
             <ComboBox ItemsSource="{Binding ReadFunctions}" SelectedItem="{Binding Function}" HorizontalAlignment="Stretch" />
           </StackPanel>
-          <StackPanel Grid.Column="2" Spacing="4">
+          <StackPanel Grid.Column="2" Spacing="2">
             <TextBlock Text="Address" Opacity="0.7" />
             <NumericUpDown Value="{Binding Address}" Minimum="0" Maximum="65535" FormatString="0" />
           </StackPanel>
-          <StackPanel Grid.Column="3" Spacing="4">
+          <StackPanel Grid.Column="3" Spacing="2">
             <TextBlock Text="Quantity" Opacity="0.7" />
             <NumericUpDown Value="{Binding Quantity}" Minimum="1" Maximum="2000" FormatString="0" />
           </StackPanel>
-          <StackPanel Grid.Column="4" Spacing="4">
+          <StackPanel Grid.Column="4" Spacing="2">
+            <TextBlock Text="Columns" Opacity="0.7"
+                       ToolTip.Tip="Number of Addr / Name / Value / Format groups shown side by side" />
+            <NumericUpDown Value="{Binding DisplayColumns}" Minimum="1" Maximum="8" FormatString="0" />
+          </StackPanel>
+          <StackPanel Grid.Column="5" Spacing="2">
             <TextBlock Text="Scan rate (ms)" Opacity="0.7" />
             <NumericUpDown Value="{Binding ScanRateMs}" Minimum="0" Maximum="3600000" FormatString="0" />
           </StackPanel>
-          <CheckBox Grid.Column="5" Content="Auto poll" IsChecked="{Binding PollingEnabled}" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+          <CheckBox Grid.Column="6" Content="Auto poll" IsChecked="{Binding PollingEnabled}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
         </Grid>
       </StackPanel>
     </Border>
 
-    <!-- Actions -->
-    <Border DockPanel.Dock="Top"
-            Classes="toolbar"
-            Padding="10"
-            Margin="0,0,0,10"
-            CornerRadius="10">
+    <Border DockPanel.Dock="Top" Classes="toolbar" Padding="6,4" Margin="0,0,0,6">
       <Grid ColumnDefinitions="*,Auto">
-        <StackPanel Orientation="Horizontal" Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="6">
           <Button Content="Start polling" Command="{Binding StartPollingCommand}" />
           <Button Content="Stop" Command="{Binding StopPollingCommand}" />
           <Button Content="Read once" Command="{Binding PollOnceCommand}" />
         </StackPanel>
         <TextBlock Grid.Column="1"
                    Text="{Binding StatsText}"
-                   Opacity="0.65"
-                   FontFamily="Consolas,Menlo,monospace"
+                   Opacity="0.75"
+                   FontFamily="Consolas, Courier New, monospace"
                    VerticalAlignment="Center" />
       </Grid>
     </Border>
 
     <TextBlock DockPanel.Dock="Bottom"
                Text="{Binding LastError}"
-               Foreground="#E35D5D"
-               Margin="0,8,0,0"
+               Foreground="#B00020"
+               Margin="0,6,0,0"
                IsVisible="{Binding LastError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-    <DataGrid ItemsSource="{Binding Cells}"
-              SelectedItem="{Binding SelectedCell}"
+    <DataGrid x:Name="RegisterGrid"
+              ItemsSource="{Binding RegisterRows}"
               AutoGenerateColumns="False"
               CanUserResizeColumns="True"
               CanUserSortColumns="False"
-              GridLinesVisibility="Horizontal"
-              BorderThickness="0"
-              Background="Transparent">
-      <DataGrid.Columns>
-        <DataGridTextColumn Header="Addr" Binding="{Binding AddressDisplay}" Width="80" IsReadOnly="True" />
-        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
-        <DataGridTextColumn Header="Value" Binding="{Binding DisplayValue}" Width="160" IsReadOnly="True" />
-        <DataGridTextColumn Header="Format" Binding="{Binding Format}" Width="180" IsReadOnly="True" />
-      </DataGrid.Columns>
-    </DataGrid>
+              CanUserReorderColumns="False"
+              GridLinesVisibility="All"
+              HeadersVisibility="Column"
+              SelectionMode="Single"
+              IsReadOnly="False"
+              BorderThickness="1"
+              CurrentCellChanged="OnRegisterCurrentCellChanged" />
   </DockPanel>
 </UserControl>

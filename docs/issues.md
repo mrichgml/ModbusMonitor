@@ -25,6 +25,8 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 | ID | Resolved | Notes |
 |----|----------|-------|
 | I-007 | 2026-11-28 | Explicit DOCUMENT TABS strip; Undock (⧉ / double-click / Ctrl+Shift+U) opens owned floating window; Redock returns to tabs |
+| I-015 | 2026-11-28 | License key entry always available (not only when trial expired / blocking) |
+| I-016 | 2026-11-28 | Classic light theme + DataGrid spreadsheet register view |
 
 ## Process
 

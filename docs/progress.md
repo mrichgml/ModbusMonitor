@@ -2,6 +2,34 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-28 — Classic UI + spreadsheet grid + license entry
+
+### Delivered
+
+- Light classic chrome (flat borders, Segoe UI, blue accent) instead of dark Fluent styling
+- Register values shown in a **DataGrid** with full grid lines (Addr / Name / Value / Fmt groups)
+- License key **TextBox** and **Activate** always visible and editable (not gated on trial expiry)
+
+### Verify
+
+```bash
+dotnet run --project src/ModbusMonitor.App
+```
+
+Confirm the yellow license strip accepts keys while trial is still active, and the register area looks like a spreadsheet.
+
+---
+
+## 2026-11-28 — Multi-column register grid
+
+### Delivered
+
+- Register view supports 1–8 side-by-side **Addr / Name / Value / Format** groups via **Columns**
+- Name column width reduced; layout fills down each group then across
+- Removed redundant toolbar **+ New tab** (tab-strip **+** remains)
+
+---
+
 ## 2026-11-28 — Dialog Cancel + less duplication
 
 ### Fixed

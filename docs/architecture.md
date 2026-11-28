@@ -3,7 +3,7 @@
 ## Goals
 
 - Cross-platform desktop (Windows + Linux) on **.NET 10**
-- Modern UI (Avalonia + Fluent2)
+- Classic light desktop UI (Avalonia + Fluent2 base, spreadsheet-style DataGrid)
 - Modbus Poll–class master tooling
 - **Per-document connections** (not a single shared connection)
 - Extensible paywall (limited runtime first)
@@ -34,12 +34,13 @@ ModbusMonitor.Tests ──► Core + Licensing
 - **Trial**: usable until accumulated runtime ≥ limit (default 30 minutes)
 - **Licensed**: keys starting with `MM-` (placeholder validation)
 - UI blocks connect / new windows when expired
+- License key field + Activate remain available at all times (not only when expired)
 
 Swap `ILicenseService` for an online entitlement client without changing ViewModels.
 
 ### App (UI)
 
-Document MDI with an explicit **DOCUMENT TABS** strip (`DockedDocuments`) plus optional **floating** owned windows:
+Document MDI with a **Documents** tab strip (`DockedDocuments`) plus optional **floating** owned windows:
 
 1. Each `PollDocumentViewModel` owns `ConnectionSettings` + `PollDefinition` + `PollEngine`
 2. Docked tabs live in the main window; **Undock** shows the same view-model in a `PollDocumentWindow` owned by `MainWindow`
@@ -70,7 +71,7 @@ Writes are on-demand from the selected cell (FC05/06/0F/10).
 
 ## Design decisions
 
-1. **Avalonia over WPF/MAUI** — first-class Linux desktop + modern Fluent UI.
+1. **Avalonia over WPF/MAUI** — first-class Linux desktop; classic light chrome over Fluent2.
 2. **NModbus** — mature master API covering the transports we need.
 3. **Tabbed MDI** instead of classic Win32 MDI — clearer on multi-monitor / Wayland; still “multiple documents”.
 4. **Per-window connection** — requested deviation from Modbus Poll’s shared connection.

@@ -17,22 +17,25 @@
   </Design.DataContext>
 
   <DockPanel>
-    <!-- License banner -->
+    <!-- License strip — key entry always available -->
     <Border DockPanel.Dock="Top"
             Classes="license"
-            Padding="12,8"
-            IsVisible="{Binding LicenseBanner, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            Padding="8,6">
       <Grid ColumnDefinitions="*,Auto,Auto,Auto">
         <TextBlock Text="{Binding LicenseBanner}" VerticalAlignment="Center" />
         <TextBox Grid.Column="1"
-                 Width="220"
+                 Width="260"
+                 MinHeight="26"
                  PlaceholderText="License key (MM-...)"
                  Text="{Binding LicenseKeyInput}"
                  Margin="12,0,8,0"
-                 IsVisible="{Binding IsLicenseBlocking}" />
+                 IsEnabled="True"
+                 IsReadOnly="False"
+                 Focusable="True" />
         <Button Grid.Column="2"
                 Content="Activate"
                 Command="{Binding ActivateLicenseCommand}"
+                IsEnabled="True"
                 Margin="0,0,8,0" />
         <TextBlock Grid.Column="3"
                    Text="{Binding LicenseFeedback}"
@@ -93,12 +96,11 @@
 
     <!-- Traffic -->
     <Border DockPanel.Dock="Bottom"
-            Height="160"
-            Margin="12,0,12,8"
+            Height="140"
+            Margin="6,0,6,4"
             Classes="card"
             IsVisible="{Binding ShowTraffic}"
-            CornerRadius="12"
-            Padding="10">
+            Padding="6">
       <DockPanel>
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
           <TextBlock Text="Communication traffic" FontWeight="SemiBold" />
@@ -119,34 +121,28 @@
     </Border>
 
     <!-- Document host -->
-    <DockPanel Margin="12">
-      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
-        <Button Content="+ New tab" Command="{Binding AddDocumentCommand}" Classes="accent" />
+    <DockPanel Margin="6">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
         <Button Content="Undock" Command="{Binding UndockDocumentCommand}" ToolTip.Tip="Open the active tab as a floating window" />
         <Button Content="Write…" Click="OnWriteValue" />
       </StackPanel>
 
-      <Border Classes="document-host" CornerRadius="12" ClipToBounds="True">
+      <Border Classes="document-host" ClipToBounds="True">
         <DockPanel>
-          <!-- Explicit document tab strip -->
           <Border DockPanel.Dock="Top" Classes="document-tabs">
-            <DockPanel LastChildFill="True" Margin="10,8">
-              <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,12,0">
-                <TextBlock Text="DOCUMENT TABS"
-                           FontSize="11"
-                           FontWeight="Bold"
-                           LetterSpacing="1.2"
-                           Opacity="0.75"
-                           VerticalAlignment="Center" />
-                <Border Width="1" Height="16" Background="#334155" />
-              </StackPanel>
+            <DockPanel LastChildFill="True" Margin="4,4">
+              <TextBlock DockPanel.Dock="Left"
+                         Text="Documents"
+                         FontWeight="SemiBold"
+                         VerticalAlignment="Center"
+                         Margin="4,0,8,0" />
 
               <Button DockPanel.Dock="Right"
                       Content="+"
-                      Width="32"
+                      Width="28"
                       Command="{Binding AddDocumentCommand}"
                       ToolTip.Tip="New poll tab"
-                      Margin="8,0,0,0" />
+                      Margin="4,0,0,0" />
 
               <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                 <ListBox Classes="doc-tab-list"
@@ -156,7 +152,7 @@
                          BorderThickness="0">
                   <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
-                      <StackPanel Orientation="Horizontal" Spacing="6" />
+                      <StackPanel Orientation="Horizontal" Spacing="2" />
                     </ItemsPanelTemplate>
                   </ListBox.ItemsPanel>
                   <ListBox.ItemTemplate>
@@ -172,14 +168,14 @@
                                       CommandParameter="{Binding}" />
                           </ContextMenu>
                         </Border.ContextMenu>
-                        <Grid ColumnDefinitions="*,Auto,Auto" MinWidth="160" MaxWidth="300">
-                          <StackPanel Spacing="1" Margin="0,0,8,0">
+                        <Grid ColumnDefinitions="*,Auto,Auto" MinWidth="140" MaxWidth="280">
+                          <StackPanel Spacing="0" Margin="0,0,6,0">
                             <TextBlock Text="{Binding TabTitle}"
                                        FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding StatusText}"
                                        FontSize="11"
-                                       Opacity="0.65" />
+                                       Opacity="0.7" />
                           </StackPanel>
                           <Button Grid.Column="1"
                                   Classes="tab-icon"

@@ -27,7 +27,10 @@ public sealed class PollDefinition
 
     public DisplayFormat DefaultDisplayFormat { get; set; } = DisplayFormat.Unsigned16;
 
-    public int Rows { get; set; } = 10;
+    /// <summary>
+    /// How many Addr/Name/Value/Format column groups to show side by side (1–8).
+    /// </summary>
+    public int DisplayColumns { get; set; } = 1;
 
     public PollDefinition Clone() => new()
     {
@@ -40,7 +43,7 @@ public sealed class PollDefinition
         DisableOnError = DisableOnError,
         UsePlcAddresses = UsePlcAddresses,
         DefaultDisplayFormat = DefaultDisplayFormat,
-        Rows = Rows
+        DisplayColumns = DisplayColumns
     };
 
     public bool IsCoilOrDiscrete =>

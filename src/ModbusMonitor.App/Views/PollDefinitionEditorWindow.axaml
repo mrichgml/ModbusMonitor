@@ -11,15 +11,12 @@
   <Grid Margin="20" RowDefinitions="*,Auto">
     <StackPanel Spacing="10">
       <TextBlock Text="Advanced poll options" Classes="h2" />
-      <TextBlock Text="Slave ID, function, address, quantity, and scan rate are edited on the document panel."
+      <TextBlock Text="Slave ID, function, address, quantity, columns, and scan rate are edited on the document panel."
                  TextWrapping="Wrap"
                  Opacity="0.7" />
 
       <TextBlock Text="Default display format" Opacity="0.7" Margin="0,8,0,0" />
       <ComboBox ItemsSource="{Binding DisplayFormats}" SelectedItem="{Binding DefaultDisplayFormat}" HorizontalAlignment="Stretch" />
-
-      <TextBlock Text="Grid rows preference" Opacity="0.7" />
-      <NumericUpDown Value="{Binding Rows}" Minimum="1" Maximum="200" FormatString="0" />
 
       <CheckBox Content="Disable polling on error" IsChecked="{Binding DisableOnError}" Margin="0,8,0,0" />
       <CheckBox Content="Show PLC addresses (base 1)" IsChecked="{Binding UsePlcAddresses}" />

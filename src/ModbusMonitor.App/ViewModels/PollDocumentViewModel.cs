@@ -41,6 +41,11 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
 
     public ObservableCollection<RegisterCellViewModel> Cells { get; } = [];
 
+    public ObservableCollection<RegisterRowViewModel> RegisterRows { get; } = [];
+
+    /// <summary>One placeholder per column group — used to render the header strip.</summary>
+    public ObservableCollection<int> ColumnHeaders { get; } = [];
+
     public ObservableCollection<string> SerialPorts { get; } = [];
 
     public Array ConnectionTypes { get; } = Enum.GetValues(typeof(ConnectionType));
@@ -81,6 +86,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     [ObservableProperty] private decimal _quantity = 10;
     [ObservableProperty] private decimal _scanRateMs = 1000;
     [ObservableProperty] private bool _pollingEnabled = true;
+    [ObservableProperty] private decimal _displayColumns = 1;
 
     public int DocumentNumber => _documentNumber;
 
@@ -120,6 +126,17 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     partial void OnQuantityChanged(decimal value) => PushDefinitionFromUi();
     partial void OnScanRateMsChanged(decimal value) => PushDefinitionFromUi();
     partial void OnPollingEnabledChanged(bool value) => PushDefinitionFromUi();
+    partial void OnDisplayColumnsChanged(decimal value) => PushDefinitionFromUi();
+    partial void OnSelectedCellChanged(RegisterCellViewModel? value)
+    {
+        foreach (var cell in Cells)
+        {
+            cell.IsSelected = ReferenceEquals(cell, value);
+        }
+    }
+
+    [RelayCommand]
+    private void SelectCell(RegisterCellViewModel? cell) => SelectedCell = cell;
 
     public void ApplyConnection(ConnectionSettings settings)
     {
@@ -315,11 +332,16 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         }
 
         var previousQuantity = Definition.Quantity;
+        var previousColumns = Definition.DisplayColumns;
         CommitUiToModels();
         _engine.Configure(Connection, Definition);
         if (Definition.Quantity != previousQuantity)
         {
             RebuildCellVms();
+        }
+        else if (Definition.DisplayColumns != previousColumns)
+        {
+            RebuildRegisterRows();
         }
 
         UpdateTitle();
@@ -341,6 +363,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         Definition.Quantity = (ushort)Math.Clamp((int)Quantity, 1, 2000);
         Definition.ScanRateMs = (int)ScanRateMs;
         Definition.PollingEnabled = PollingEnabled;
+        Definition.DisplayColumns = RegisterGridLayout.ClampColumns((int)DisplayColumns);
     }
 
     private void SyncUiFromModels()
@@ -361,6 +384,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
             Quantity = Definition.Quantity;
             ScanRateMs = Definition.ScanRateMs;
             PollingEnabled = Definition.PollingEnabled;
+            DisplayColumns = RegisterGridLayout.ClampColumns(Definition.DisplayColumns);
 
             ConnectionSummary = Connection.Summarize();
             OnPropertyChanged(nameof(IsSerial));
@@ -379,6 +403,34 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         foreach (var cell in _engine.Cells)
         {
             Cells.Add(new RegisterCellViewModel(cell));
+        }
+
+        RebuildRegisterRows();
+    }
+
+    private void RebuildRegisterRows()
+    {
+        var columns = RegisterGridLayout.ClampColumns(Definition.DisplayColumns);
+        var quantity = Cells.Count;
+        var rows = RegisterGridLayout.RowCount(quantity, columns);
+
+        ColumnHeaders.Clear();
+        for (var column = 0; column < columns; column++)
+        {
+            ColumnHeaders.Add(column);
+        }
+
+        RegisterRows.Clear();
+        for (var row = 0; row < rows; row++)
+        {
+            var slots = new RegisterSlotViewModel[columns];
+            for (var column = 0; column < columns; column++)
+            {
+                var index = RegisterGridLayout.CellIndex(row, column, quantity, columns);
+                slots[column] = new RegisterSlotViewModel(index >= 0 ? Cells[index] : null);
+            }
+
+            RegisterRows.Add(new RegisterRowViewModel(slots));
         }
     }
 

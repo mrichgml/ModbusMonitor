@@ -15,6 +15,7 @@ Inspired by [Modbus Poll](https://www.modbustools.com/mbpoll-user-manual.html), 
 | Periodic polling (scan rate) | Done |
 | FC 01–04 read, 05/06/15/16 write | Done |
 | Display formats (U16/S16/Hex/Float32/Int32/…) | Done |
+| Multi-column register groups (1–8) | Done |
 | Communication traffic log | Done |
 | Workspace save/load (`.mmws`) | Done |
 | Trial runtime paywall hook | Done (30 min default) |

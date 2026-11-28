@@ -153,7 +153,7 @@ public partial class MainWindow : Window
 
         var cell = Vm.ActiveDocument.SelectedCell;
         var window = new WriteValueWindow(
-            $"Write address {cell.Address} ({cell.Format})",
+            $"Write address {cell.Address} ({cell.FormatAbbrev})",
             cell.DisplayValue);
         var ok = await window.ShowDialog<bool>(this);
         if (!ok || window.Result is null)

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using ModbusMonitor.Core.Enums;
+using ModbusMonitor.Core.Formatting;
 using ModbusMonitor.Core.Models;
 
 namespace ModbusMonitor.App.ViewModels;
@@ -9,7 +10,12 @@ public partial class RegisterCellViewModel : ViewModelBase
     [ObservableProperty] private string _name = string.Empty;
     [ObservableProperty] private string _displayValue = "—";
     [ObservableProperty] private bool _hasError;
-    [ObservableProperty] private DisplayFormat _format;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FormatAbbrev))]
+    private DisplayFormat _format;
+
+    [ObservableProperty] private bool _isSelected;
 
     public RegisterCellViewModel(RegisterCell cell)
     {
@@ -23,11 +29,17 @@ public partial class RegisterCellViewModel : ViewModelBase
 
     public string AddressDisplay => Cell.Address.ToString();
 
+    public string FormatAbbrev => DisplayFormatNames.Abbreviate(Format);
+
+    partial void OnNameChanged(string value) => Cell.Name = value;
+
     public void SyncFromModel()
     {
         Name = Cell.Name;
         DisplayValue = Cell.DisplayValue;
         HasError = Cell.HasError;
         Format = Cell.Format;
+        OnPropertyChanged(nameof(AddressDisplay));
+        OnPropertyChanged(nameof(FormatAbbrev));
     }
 }
