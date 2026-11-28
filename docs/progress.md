@@ -15,6 +15,16 @@ Restart the app (close any running instance first), then confirm Slave ID / Addr
 
 ---
 
+## 2026-11-28 — Signed licenses (I-008)
+
+### Delivered
+
+- Offline HMAC license format `MM-1.{payload}.{signature}`
+- `SignedLicenseValidator.Issue/TryValidate`; `MM-DEV-` remains for local testing
+- Legacy unsigned `MM-PROD-…` keys rejected
+
+---
+
 ## 2026-11-28 — Advanced function codes (I-006)
 
 ### Delivered

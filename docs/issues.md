@@ -6,7 +6,6 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 
 | ID | Severity | Area | Description |
 |----|----------|------|-------------|
-| I-008 | Medium | Licensing | Replace `MM-` placeholder with signed license / purchase flow |
 | I-009 | Low | Transport | Modbus/TCP Security (TLS, port 802) |
 | I-010 | Low | UX | Context help (F1), print/export grid |
 | I-011 | Low | UX | Enron/Daniel 32-bit register mode |
@@ -24,6 +23,7 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 | I-004 | 2026-11-28 | Real-time chart (up to 12 series) via Functions → Real-time chart |
 | I-005 | 2026-11-28 | Value names + conditional colors (Display → Value names & colors) |
 | I-006 | 2026-11-28 | Advanced FCs: 08/16/17/43 via Functions → Advanced functions |
+| I-008 | 2026-11-28 | HMAC-signed `MM-1.` licenses + `SignedLicenseValidator.Issue` |
 | I-007 | 2026-11-28 | Explicit DOCUMENT TABS strip; Undock (⧉ / double-click / Ctrl+Shift+U) opens owned floating window; Redock returns to tabs |
 | I-015 | 2026-11-28 | License key entry available during trial/expired (not only when blocking) |
 | I-016 | 2026-11-28 | Classic light theme + DataGrid spreadsheet register view |

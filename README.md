@@ -55,7 +55,7 @@ dotnet test
 ## Licensing (paywall stub)
 
 Unlicensed sessions accumulate a **30-minute trial runtime** (persisted under the local app data folder).  
-Keys with prefix `MM-` activate the licensed state. Use `MM-DEV-…` for development (banner keeps **Deactivate**); other `MM-…` keys hide the banner. Replace validation before any paid release — see `docs/architecture.md`.
+Use `MM-DEV-…` for development (banner keeps **Deactivate**). Paid/offline keys are HMAC-signed `MM-1.{payload}.{signature}` (see `docs/architecture.md`). Issue test keys with `SignedLicenseValidator.Issue(...)`.
 
 ## Documentation
 

@@ -33,13 +33,13 @@ ModbusMonitor.Tests ──► Core + Licensing
 `TrialLicenseService` tracks accumulated runtime in `%LocalAppData%/ModbusMonitor/license.json` (or `~/.local/share` equivalents via `SpecialFolder.LocalApplicationData`).
 
 - **Trial**: usable until accumulated runtime ≥ limit (default 30 minutes)
-- **Licensed**: keys starting with `MM-` (placeholder validation)
+- **Licensed**:
   - `MM-DEV-…` = development/test → strip stays with **Deactivate**
-  - other `MM-…` = real placeholder → activation banner **hides**
+  - `MM-1.{payload}.{hmac}` = offline HMAC-signed license (`SignedLicenseValidator`) → banner hides
 - UI blocks connect / new windows when expired
 - License strip shows key entry during trial/expired; disappears after a real activation
 
-Swap `ILicenseService` for an online entitlement client without changing ViewModels.
+Swap `ILicenseService` / signing key for an online purchase entitlement client without changing ViewModels.
 
 ### App (UI)
 

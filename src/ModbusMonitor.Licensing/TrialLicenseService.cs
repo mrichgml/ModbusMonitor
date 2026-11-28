@@ -75,12 +75,8 @@ public sealed class TrialLicenseService : ILicenseService
             return false;
         }
 
-        // Placeholder validation: accept keys starting with MM-.
-        // MM-DEV-… = development/test (banner keeps Deactivate).
-        // Other MM-… = treated as real (banner hides). Replace with signed checks later.
-        if (!licenseKey.StartsWith("MM-", StringComparison.OrdinalIgnoreCase))
+        if (!SignedLicenseValidator.TryValidate(licenseKey, out message, out var isDevelopment))
         {
-            message = "Unrecognized license key format. Expected prefix MM-.";
             return false;
         }
 
@@ -91,9 +87,8 @@ public sealed class TrialLicenseService : ILicenseService
             RefreshStatus();
         }
 
-        message = IsDevKey(licenseKey)
-            ? "Development license activated."
-            : "License activated.";
+        // Message already set by validator; keep IsDevKey in sync for banner behavior.
+        _ = isDevelopment;
         return true;
     }
 

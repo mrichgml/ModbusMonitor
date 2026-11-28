@@ -27,7 +27,7 @@
         <TextBox Grid.Column="1"
                  Width="260"
                  MinHeight="26"
-                 PlaceholderText="License key (MM-… or MM-DEV-…)"
+                 PlaceholderText="License key (MM-1.… or MM-DEV-…)"
                  Text="{Binding LicenseKeyInput}"
                  Margin="12,0,8,0"
                  IsVisible="{Binding ShowLicenseActivationControls}" />

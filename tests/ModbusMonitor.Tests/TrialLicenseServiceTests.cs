@@ -47,13 +47,14 @@ public sealed class TrialLicenseServiceTests
     }
 
     [TestMethod]
-    public void Real_License_Is_Not_Marked_Development()
+    public void Real_Signed_License_Is_Not_Marked_Development()
     {
         var path = Path.Combine(Path.GetTempPath(), $"mm-license-{Guid.NewGuid():N}.json");
         try
         {
+            var key = SignedLicenseValidator.Issue("test-customer");
             var svc = new TrialLicenseService(path, TimeSpan.FromSeconds(1));
-            Assert.IsTrue(svc.TryActivate("MM-PROD-LICENSE-01", out _));
+            Assert.IsTrue(svc.TryActivate(key, out _));
             Assert.AreEqual(LicenseKind.Licensed, svc.Current.Kind);
             Assert.IsFalse(svc.Current.IsDevelopmentLicense);
         }
@@ -64,6 +65,34 @@ public sealed class TrialLicenseServiceTests
                 File.Delete(path);
             }
         }
+    }
+
+    [TestMethod]
+    public void Rejects_Legacy_Unsigned_Prod_Style_Key()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"mm-license-{Guid.NewGuid():N}.json");
+        try
+        {
+            var svc = new TrialLicenseService(path, TimeSpan.FromMinutes(5));
+            Assert.IsFalse(svc.TryActivate("MM-PROD-LICENSE-01", out var message));
+            StringAssert.Contains(message, "Unrecognized");
+        }
+        finally
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Issues_And_Validates_Signed_Key()
+    {
+        var key = SignedLicenseValidator.Issue("acme");
+        Assert.IsTrue(SignedLicenseValidator.TryValidate(key, out var message, out var isDev));
+        Assert.IsFalse(isDev);
+        StringAssert.Contains(message, "acme");
     }
 
     [TestMethod]
