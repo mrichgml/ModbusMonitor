@@ -2,6 +2,15 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-28 — Single-file publish (I-013)
+
+### Delivered
+
+- `scripts/publish.ps1` publishes self-contained single-file builds for `win-x64` and `linux-x64`
+- `docs/publishing.md` documents the workflow; outputs under `artifacts/publish/`
+
+---
+
 ## 2026-11-28 — Enron/Daniel mode (I-011)
 
 ### Delivered

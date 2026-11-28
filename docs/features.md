@@ -34,6 +34,7 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Excel logging | ❌ | Optional later |
 | OLE/Automation | ➖ | Out of scope for Avalonia MVP |
 | Trial licensing | ✅ | Accumulated runtime minutes (default 30), not calendar days |
+| Single-file publish | ✅ | `scripts/publish.ps1` → win-x64 / linux-x64 |
 
 ## Design choices
 

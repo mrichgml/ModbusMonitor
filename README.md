@@ -23,7 +23,10 @@ Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Aval
 | Real-time charting | Done |
 | CSV data logging | Done |
 | Conditional colors / value names | Done |
-| Modbus/TCP Security | Planned |
+| Modbus/TCP Security (TLS) | Done |
+| Enron/Daniel 32-bit mode | Done |
+| Help / grid export & print | Done |
+| Single-file publish (win/linux) | Done |
 
 ## Requirements
 
@@ -44,6 +47,14 @@ Tests (MSTest):
 dotnet test
 ```
 
+Publish single-file self-contained builds (`win-x64` + `linux-x64`):
+
+```powershell
+./scripts/publish.ps1
+```
+
+See [docs/publishing.md](docs/publishing.md).
+
 ## Quick start
 
 1. Launch the app — one poll tab opens with a **CONNECTION** panel at the top.
@@ -63,6 +74,7 @@ Use `MM-DEV-…` for development (banner keeps **Deactivate**). Paid/offline key
 - [Progress](docs/progress.md)
 - [Issues / backlog](docs/issues.md)
 - [Features & roadmap](docs/features.md)
+- [Publishing](docs/publishing.md)
 
 ## Solution layout
 
