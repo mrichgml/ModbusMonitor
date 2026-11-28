@@ -4,110 +4,237 @@
         x:Class="ModbusMonitor.Simulator.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Modbus Slave Simulator"
-        Width="980"
-        Height="720"
-        MinWidth="820"
-        MinHeight="560">
+        Width="1100"
+        Height="820"
+        MinWidth="900"
+        MinHeight="640">
   <DockPanel Margin="8">
-  <StackPanel>
-    <Border Classes="toolbar" Padding="10" Margin="0,0,0,8">
-      <StackPanel Spacing="8">
-        <TextBlock Text="Modbus Slave Simulator" FontSize="16" FontWeight="SemiBold" />
-        <TextBlock Text="Configure a local Modbus slave for testing Modbus Monitor (TCP, UDP, or serial RTU)."
-                   TextWrapping="Wrap" Opacity="0.85" />
-      </StackPanel>
-    </Border>
-
-    <Border Classes="card" Padding="10" Margin="0,0,0,8">
-      <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
-        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Transport" />
-        <ComboBox Grid.Row="0" Grid.Column="1"
-                  ItemsSource="{Binding TransportOptions}"
-                  SelectedItem="{Binding SelectedTransport}" />
-
-        <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" Text="Unit ID" />
-        <NumericUpDown Grid.Row="0" Grid.Column="3" Minimum="0" Maximum="247" Value="{Binding UnitId}" />
-
-        <TextBlock Grid.Row="0" Grid.Column="4" VerticalAlignment="Center" Text="Listen / port" />
-        <StackPanel Grid.Row="0" Grid.Column="5" Orientation="Horizontal" Spacing="6"
-                    IsVisible="{Binding ShowNetworkFields}">
-          <TextBox Width="150" Text="{Binding ListenAddress}" PlaceholderText="0.0.0.0" />
-          <NumericUpDown Minimum="0" Maximum="65535" Value="{Binding Port}" Width="100" />
-        </StackPanel>
-
-        <StackPanel Grid.Row="0" Grid.Column="5" Orientation="Horizontal" Spacing="6"
-                    IsVisible="{Binding ShowSerialFields}">
-          <TextBox Width="90" Text="{Binding SerialPortName}" PlaceholderText="COM1" />
-          <NumericUpDown Minimum="300" Maximum="921600" Value="{Binding BaudRate}" Width="110" />
-        </StackPanel>
-
-        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Table sizes" />
-        <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="5" Orientation="Horizontal" Spacing="8">
-          <TextBlock VerticalAlignment="Center" Text="HR" />
-          <NumericUpDown Width="90" Minimum="0" Maximum="10000" Value="{Binding HoldingRegisterCount}" />
-          <TextBlock VerticalAlignment="Center" Text="IR" />
-          <NumericUpDown Width="90" Minimum="0" Maximum="10000" Value="{Binding InputRegisterCount}" />
-          <TextBlock VerticalAlignment="Center" Text="Coils" />
-          <NumericUpDown Width="90" Minimum="0" Maximum="10000" Value="{Binding CoilCount}" />
-          <TextBlock VerticalAlignment="Center" Text="DI" />
-          <NumericUpDown Width="90" Minimum="0" Maximum="10000" Value="{Binding DiscreteInputCount}" />
-          <Button Content="Apply sizes" Command="{Binding ReloadTablesCommand}" />
-        </StackPanel>
-
-        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="6" Orientation="Horizontal" Spacing="8">
-          <Button Classes="accent" Content="Start" Command="{Binding StartCommand}" MinWidth="90" />
-          <Button Content="Stop" Command="{Binding StopCommand}" MinWidth="90" />
-          <Button Content="Push values to slave" Command="{Binding ReseedCommand}" />
-          <Button Content="Save config" Command="{Binding SaveConfigCommand}" />
-        </StackPanel>
-      </Grid>
-    </Border>
-
-    <TabControl Margin="0,0,0,8">
-      <TabItem Header="Holding registers (FC3/6/16)">
-        <DataGrid ItemsSource="{Binding HoldingRegisters}" AutoGenerateColumns="False" IsReadOnly="False" Height="380">
-          <DataGrid.Columns>
-            <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
-            <DataGridTextColumn Header="Value (U16)" Binding="{Binding Value}" Width="120" />
-            <DataGridTextColumn Header="Hex" Binding="{Binding Hex}" IsReadOnly="True" Width="100" />
-          </DataGrid.Columns>
-        </DataGrid>
-      </TabItem>
-      <TabItem Header="Input registers (FC4)">
-        <DataGrid ItemsSource="{Binding InputRegisters}" AutoGenerateColumns="False" IsReadOnly="False" Height="380">
-          <DataGrid.Columns>
-            <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
-            <DataGridTextColumn Header="Value (U16)" Binding="{Binding Value}" Width="120" />
-            <DataGridTextColumn Header="Hex" Binding="{Binding Hex}" IsReadOnly="True" Width="100" />
-          </DataGrid.Columns>
-        </DataGrid>
-      </TabItem>
-      <TabItem Header="Coils (FC1/5/15)">
-        <DataGrid ItemsSource="{Binding Coils}" AutoGenerateColumns="False" IsReadOnly="False" Height="380">
-          <DataGrid.Columns>
-            <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
-            <DataGridCheckBoxColumn Header="Value" Binding="{Binding Value}" Width="100" />
-          </DataGrid.Columns>
-        </DataGrid>
-      </TabItem>
-      <TabItem Header="Discrete inputs (FC2)">
-        <DataGrid ItemsSource="{Binding DiscreteInputs}" AutoGenerateColumns="False" IsReadOnly="False" Height="380">
-          <DataGrid.Columns>
-            <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
-            <DataGridCheckBoxColumn Header="Value" Binding="{Binding Value}" Width="100" />
-          </DataGrid.Columns>
-        </DataGrid>
-      </TabItem>
-    </TabControl>
-
-    <Border Classes="statusbar" Padding="8,6">
-      <StackPanel Spacing="4">
+    <Border DockPanel.Dock="Bottom" Classes="statusbar" Padding="8,6" Margin="0,8,0,0">
+      <StackPanel Spacing="2">
         <TextBlock Text="{Binding StatusText}" />
+        <TextBlock Text="{Binding PatternStatus}" Opacity="0.85" />
         <TextBlock Text="{Binding ErrorText}" Foreground="DarkRed" />
-        <TextBlock Opacity="0.75" FontSize="11"
-                   Text="{Binding ConfigFilePath, StringFormat=Config file: {0}}" />
+        <TextBlock Opacity="0.7" FontSize="11"
+                   Text="{Binding ConfigFilePath, StringFormat=Config: {0}}" />
       </StackPanel>
     </Border>
-  </StackPanel>
+
+    <ScrollViewer>
+      <StackPanel Spacing="8">
+        <Border Classes="toolbar" Padding="10">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Modbus Slave Simulator" FontSize="16" FontWeight="SemiBold" />
+            <TextBlock Text="Patterns (sine, sawtooth, timed jump, …) animate values. Graph tab trends selected registers."
+                       TextWrapping="Wrap" Opacity="0.85" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="10">
+          <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+            <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Transport" />
+            <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding TransportOptions}" SelectedItem="{Binding SelectedTransport}" MinWidth="140" />
+
+            <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" Text="Unit ID" />
+            <NumericUpDown Grid.Row="0" Grid.Column="3" Minimum="0" Maximum="247" Value="{Binding UnitId}" FormatString="0" />
+
+            <TextBlock Grid.Row="0" Grid.Column="4" VerticalAlignment="Center" Text="Listen / port" />
+            <StackPanel Grid.Row="0" Grid.Column="5" Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowNetworkFields}">
+              <TextBox Width="140" Text="{Binding ListenAddress}" PlaceholderText="0.0.0.0" />
+              <NumericUpDown Minimum="0" Maximum="65535" Value="{Binding Port}" FormatString="0" Width="130" MinWidth="130" />
+            </StackPanel>
+            <StackPanel Grid.Row="0" Grid.Column="5" Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowSerialFields}">
+              <TextBox Width="100" Text="{Binding SerialPortName}" PlaceholderText="COM1" />
+              <NumericUpDown Minimum="300" Maximum="921600" Value="{Binding BaudRate}" FormatString="0" Width="130" MinWidth="130" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Table sizes" />
+            <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="5" Orientation="Horizontal" Spacing="8">
+              <TextBlock VerticalAlignment="Center" Text="HR" />
+              <NumericUpDown Minimum="0" Maximum="10000" Value="{Binding HoldingRegisterCount}" FormatString="0" Width="120" />
+              <TextBlock VerticalAlignment="Center" Text="IR" />
+              <NumericUpDown Minimum="0" Maximum="10000" Value="{Binding InputRegisterCount}" FormatString="0" Width="120" />
+              <TextBlock VerticalAlignment="Center" Text="Coils" />
+              <NumericUpDown Minimum="0" Maximum="10000" Value="{Binding CoilCount}" FormatString="0" Width="120" />
+              <TextBlock VerticalAlignment="Center" Text="DI" />
+              <NumericUpDown Minimum="0" Maximum="10000" Value="{Binding DiscreteInputCount}" FormatString="0" Width="120" />
+              <Button Content="Apply sizes" Command="{Binding ReloadTablesCommand}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="6" Orientation="Horizontal" Spacing="8">
+              <Button Classes="accent" Content="Start" Command="{Binding StartCommand}" MinWidth="90" />
+              <Button Content="Stop" Command="{Binding StopCommand}" MinWidth="90" />
+              <Button Content="Push values" Command="{Binding ReseedCommand}" />
+              <Button Content="Save config" Command="{Binding SaveConfigCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border Classes="card" Padding="10">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Value patterns" FontWeight="SemiBold" />
+            <WrapPanel ItemSpacing="10" LineSpacing="8">
+              <StackPanel Width="180" Spacing="2">
+                <TextBlock Text="Kind" Opacity="0.7" />
+                <ComboBox ItemsSource="{Binding PatternKinds}" SelectedItem="{Binding PatternKind}" />
+              </StackPanel>
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Start addr" Opacity="0.7" />
+                <NumericUpDown Value="{Binding PatternStart}" Minimum="0" Maximum="65535" FormatString="0" />
+              </StackPanel>
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Count" Opacity="0.7" />
+                <NumericUpDown Value="{Binding PatternCount}" Minimum="1" Maximum="10000" FormatString="0" />
+              </StackPanel>
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Tick ms" Opacity="0.7" />
+                <NumericUpDown Value="{Binding PatternTickMs}" Minimum="20" Maximum="60000" FormatString="0" />
+              </StackPanel>
+              <CheckBox Content="Animate HR" IsChecked="{Binding AnimateHolding}" VerticalAlignment="Bottom" />
+              <CheckBox Content="Animate IR" IsChecked="{Binding AnimateInput}" VerticalAlignment="Bottom" />
+            </WrapPanel>
+
+            <WrapPanel ItemSpacing="10" LineSpacing="8" IsVisible="{Binding ShowRangeParams}">
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Min" Opacity="0.7" />
+                <NumericUpDown Value="{Binding PatternMin}" Minimum="0" Maximum="65535" FormatString="0" />
+              </StackPanel>
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Max" Opacity="0.7" />
+                <NumericUpDown Value="{Binding PatternMax}" Minimum="0" Maximum="65535" FormatString="0" />
+              </StackPanel>
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Step" Opacity="0.7" />
+                <NumericUpDown Value="{Binding PatternStep}" Minimum="1" Maximum="65535" FormatString="0" />
+              </StackPanel>
+            </WrapPanel>
+
+            <WrapPanel ItemSpacing="10" LineSpacing="8" IsVisible="{Binding ShowWaveParams}">
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Mid" Opacity="0.7" />
+                <NumericUpDown Value="{Binding PatternMid}" Minimum="-1e9" Maximum="1e9" FormatString="0.####" />
+              </StackPanel>
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Amplitude" Opacity="0.7" />
+                <NumericUpDown Value="{Binding PatternAmplitude}" Minimum="0" Maximum="1e9" FormatString="0.####" />
+              </StackPanel>
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Period ticks" Opacity="0.7" />
+                <NumericUpDown Value="{Binding PatternPeriod}" Minimum="1" Maximum="100000" FormatString="0" />
+              </StackPanel>
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Spatial period" Opacity="0.7" />
+                <NumericUpDown Value="{Binding PatternSpatial}" Minimum="0" Maximum="100000" FormatString="0" />
+              </StackPanel>
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Phase °" Opacity="0.7" />
+                <NumericUpDown Value="{Binding PatternPhase}" Minimum="-360" Maximum="360" FormatString="0.#" />
+              </StackPanel>
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Duty %" Opacity="0.7" />
+                <NumericUpDown Value="{Binding PatternDuty}" Minimum="1" Maximum="99" FormatString="0" />
+              </StackPanel>
+            </WrapPanel>
+
+            <StackPanel IsVisible="{Binding ShowAsciiParams}" Spacing="2" MaxWidth="420" HorizontalAlignment="Left">
+              <TextBlock Text="ASCII text" Opacity="0.7" />
+              <TextBox Text="{Binding PatternAscii}" />
+            </StackPanel>
+
+            <WrapPanel ItemSpacing="10" LineSpacing="8" IsVisible="{Binding ShowJumpParams}">
+              <StackPanel Width="180" Spacing="2">
+                <TextBlock Text="Primary kind" Opacity="0.7" />
+                <ComboBox ItemsSource="{Binding JumpPatternKinds}" SelectedItem="{Binding PrimaryKind}" />
+              </StackPanel>
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Jump after ticks" Opacity="0.7" />
+                <NumericUpDown Value="{Binding JumpAfterTicks}" Minimum="1" Maximum="100000" FormatString="0" />
+              </StackPanel>
+              <StackPanel Width="180" Spacing="2">
+                <TextBlock Text="Jump to kind" Opacity="0.7" />
+                <ComboBox ItemsSource="{Binding JumpPatternKinds}" SelectedItem="{Binding JumpToKind}" />
+              </StackPanel>
+              <CheckBox Content="Jump to constant" IsChecked="{Binding JumpToConstant}" VerticalAlignment="Bottom" />
+              <StackPanel Width="120" Spacing="2">
+                <TextBlock Text="Constant" Opacity="0.7" />
+                <NumericUpDown Value="{Binding JumpConstant}" Minimum="0" Maximum="65535" FormatString="0" />
+              </StackPanel>
+              <CheckBox Content="Continue after jump" IsChecked="{Binding ContinueAfterJump}" VerticalAlignment="Bottom" />
+            </WrapPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Apply once" Command="{Binding ApplyPatternOnceCommand}" />
+              <Button Content="Reset engines" Command="{Binding ResetPatternCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <TabControl MinHeight="360">
+          <TabItem Header="Holding registers">
+            <DataGrid ItemsSource="{Binding HoldingRegisters}" AutoGenerateColumns="False" IsReadOnly="False" Height="320">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
+                <DataGridTextColumn Header="Value (U16)" Binding="{Binding Value}" Width="120" />
+                <DataGridTextColumn Header="Hex" Binding="{Binding Hex}" IsReadOnly="True" Width="100" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </TabItem>
+          <TabItem Header="Input registers">
+            <DataGrid ItemsSource="{Binding InputRegisters}" AutoGenerateColumns="False" IsReadOnly="False" Height="320">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
+                <DataGridTextColumn Header="Value (U16)" Binding="{Binding Value}" Width="120" />
+                <DataGridTextColumn Header="Hex" Binding="{Binding Hex}" IsReadOnly="True" Width="100" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </TabItem>
+          <TabItem Header="Coils">
+            <DataGrid ItemsSource="{Binding Coils}" AutoGenerateColumns="False" IsReadOnly="False" Height="320">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
+                <DataGridCheckBoxColumn Header="Value" Binding="{Binding Value}" Width="100" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </TabItem>
+          <TabItem Header="Discrete inputs">
+            <DataGrid ItemsSource="{Binding DiscreteInputs}" AutoGenerateColumns="False" IsReadOnly="False" Height="320">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
+                <DataGridCheckBoxColumn Header="Value" Binding="{Binding Value}" Width="100" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </TabItem>
+          <TabItem Header="Graph">
+            <DockPanel Margin="4">
+              <Border DockPanel.Dock="Left" Width="220" Classes="card" Padding="8" Margin="0,0,8,0">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Trend series" FontWeight="SemiBold" />
+                  <CheckBox Content="From holding regs" IsChecked="{Binding GraphFromHolding}" />
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="Start address" Opacity="0.7" />
+                    <NumericUpDown Value="{Binding GraphStart}" Minimum="0" Maximum="65535" FormatString="0" />
+                  </StackPanel>
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="Series count" Opacity="0.7" />
+                    <NumericUpDown Value="{Binding GraphCount}" Minimum="1" Maximum="12" FormatString="0" />
+                  </StackPanel>
+                  <Button Content="Rebuild series" Command="{Binding RebuildGraphSeriesCommand}" />
+                  <Button Content="Clear history" Command="{Binding ClearGraphCommand}" />
+                  <ListBox ItemsSource="{Binding GraphOptions}" BorderThickness="0" MaxHeight="200">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:GraphSeriesOption">
+                        <CheckBox Content="{Binding Title}" IsChecked="{Binding IsSelected}" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+              </Border>
+              <Border Classes="card" Padding="4">
+                <Canvas x:Name="PlotCanvas" Background="White" MinHeight="300" />
+              </Border>
+            </DockPanel>
+          </TabItem>
+        </TabControl>
+      </StackPanel>
+    </ScrollViewer>
   </DockPanel>
 </Window>

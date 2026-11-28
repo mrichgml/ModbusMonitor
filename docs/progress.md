@@ -2,6 +2,17 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-28 — Integrated simulator + trending
+
+### Delivered
+
+- Slave simulator lives inside Modbus Monitor (**Functions → Slave simulator / F11**) — one distributeable for monitor and/or simulate
+- Pattern engine: sine, sawtooth, triangle, square, random, ramp, ASCII, timed jump, etc. + live graph tab
+- Monitor chart: pause/resume trending + configurable history depth
+
+---
+
+
 ## 2026-11-28 — Formats, scaling, Excel log
 
 ### Delivered

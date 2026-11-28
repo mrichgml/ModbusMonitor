@@ -63,9 +63,13 @@ public partial class ChartViewModel : ViewModelBase
 
     public ChartSeriesSet SeriesSet => _set;
 
-    [ObservableProperty] private string _statusText = "Select up to 12 series, then poll to plot.";
+    [ObservableProperty] private string _statusText = "Select up to 12 series, then poll to trend.";
 
     [ObservableProperty] private int _revision;
+
+    [ObservableProperty] private bool _isPaused;
+
+    [ObservableProperty] private decimal _historyPoints = 500;
 
     public event EventHandler? CloseRequested;
 
@@ -97,6 +101,23 @@ public partial class ChartViewModel : ViewModelBase
         }
 
         Bump();
+    }
+
+    [RelayCommand]
+    private void ApplyHistory()
+    {
+        var capacity = Math.Clamp((int)HistoryPoints, 50, 5000);
+        HistoryPoints = capacity;
+        _set.ResizeAll(capacity);
+        StatusText = $"History capacity {capacity} points/series.";
+        Bump();
+    }
+
+    [RelayCommand]
+    private void TogglePause()
+    {
+        IsPaused = !IsPaused;
+        StatusText = IsPaused ? "Trending paused." : "Trending resumed.";
     }
 
     [RelayCommand]
@@ -153,7 +174,7 @@ public partial class ChartViewModel : ViewModelBase
 
     private void OnSamples(PollDocumentViewModel document)
     {
-        if (_set.Series.Count == 0)
+        if (IsPaused || _set.Series.Count == 0)
         {
             return;
         }

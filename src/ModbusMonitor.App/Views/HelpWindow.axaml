@@ -16,7 +16,7 @@
 
         <TextBlock Text="Keyboard shortcuts" FontWeight="SemiBold" Margin="0,8,0,0" />
         <TextBlock FontFamily="Consolas,Courier New,monospace" TextWrapping="Wrap"
-                   Text="F1          Help&#x0a;F2          Cell properties&#x0a;Ctrl+N      New poll tab&#x0a;Ctrl+W      Close document&#x0a;F3          Advanced connection&#x0a;F6          Read once&#x0a;F8          Advanced poll options&#x0a;F12         Real-time chart&#x0a;Alt+A       Address scan&#x0a;Alt+S       Slave scan&#x0a;Ctrl+Shift+U  Undock&#x0a;Ctrl+Shift+D  Redock" />
+                   Text="F1          Help&#x0a;F2          Cell properties&#x0a;Ctrl+N      New poll tab&#x0a;Ctrl+W      Close document&#x0a;F3          Advanced connection&#x0a;F6          Read once&#x0a;F8          Advanced poll options&#x0a;F11         Slave simulator&#x0a;F12         Trend chart&#x0a;Alt+A       Address scan&#x0a;Alt+S       Slave scan&#x0a;Ctrl+Shift+U  Undock&#x0a;Ctrl+Shift+D  Redock" />
 
         <TextBlock Text="Export &amp; print" FontWeight="SemiBold" Margin="0,8,0,0" />
         <TextBlock TextWrapping="Wrap"

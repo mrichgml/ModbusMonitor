@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using ModbusMonitor.App.Simulator.ViewModels;
+using ModbusMonitor.App.Simulator.Views;
 using ModbusMonitor.App.ViewModels;
 using ModbusMonitor.Core.Enums;
 using ModbusMonitor.Core.Export;
@@ -15,6 +17,7 @@ public partial class MainWindow : Window
 {
     private readonly Dictionary<PollDocumentViewModel, PollDocumentWindow> _floatingWindows = new();
     private MainViewModel? _subscribedVm;
+    private SimulatorWindow? _simulatorWindow;
 
     public MainWindow()
     {
@@ -249,6 +252,28 @@ public partial class MainWindow : Window
         var chart = new ChartViewModel(Vm);
         var window = new ChartWindow(chart);
         await window.ShowDialog(this);
+    }
+
+    private void OnOpenSimulator(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is null || Vm.IsLicenseBlocking)
+        {
+            return;
+        }
+
+        if (_simulatorWindow is not null)
+        {
+            _simulatorWindow.Activate();
+            return;
+        }
+
+        var sim = new SimulatorViewModel();
+        _simulatorWindow = new SimulatorWindow(sim)
+        {
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        _simulatorWindow.Closed += (_, _) => _simulatorWindow = null;
+        _simulatorWindow.Show(this);
     }
 
     private async void OnAdvancedFunctions(object? sender, RoutedEventArgs e)

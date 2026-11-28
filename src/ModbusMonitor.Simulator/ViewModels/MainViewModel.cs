@@ -49,10 +49,16 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         }
 
         RebuildTablesFromConfig(saved);
+        InitPatternCommands();
+        RebuildGraphOptions();
         StartCommand = new AsyncRelayCommand(StartAsync, () => !IsRunning);
         StopCommand = new AsyncRelayCommand(StopAsync, () => IsRunning);
         SaveConfigCommand = new RelayCommand(SaveConfig);
-        ReloadTablesCommand = new RelayCommand(() => RebuildTablesFromConfig(), () => CanEditTables);
+        ReloadTablesCommand = new RelayCommand(() =>
+        {
+            RebuildTablesFromConfig();
+            RebuildGraphOptions();
+        }, () => CanEditTables);
         ReseedCommand = new RelayCommand(WriteUiToDataStore, () => IsRunning);
     }
 
@@ -192,6 +198,8 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
                 ? $"Listening — {_host.StatusMessage} (bound port {p})"
                 : $"Listening — {_host.StatusMessage}";
             LoadTablesFromDataStore(_host.DataStore);
+            _holdingEngine.Reset();
+            _inputEngine.Reset();
             StartBackgroundRefresh();
         }
         catch (Exception ex)
@@ -221,19 +229,24 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         StatusText = IsRunning ? StatusText : $"Saved configuration to {_configStore.FilePath}";
     }
 
-    private SimulatorConfig BuildConfig() => new()
+    private SimulatorConfig BuildConfig()
     {
-        Transport = Enum.Parse<SimulatorTransport>(SelectedTransport),
-        ListenAddress = ListenAddress.Trim(),
-        Port = Port,
-        UnitId = UnitId,
-        HoldingRegisterCount = HoldingRegisterCount,
-        InputRegisterCount = InputRegisterCount,
-        CoilCount = CoilCount,
-        DiscreteInputCount = DiscreteInputCount,
-        SerialPortName = SerialPortName,
-        BaudRate = BaudRate
-    };
+        var config = new SimulatorConfig
+        {
+            Transport = Enum.Parse<SimulatorTransport>(SelectedTransport),
+            ListenAddress = ListenAddress.Trim(),
+            Port = Port,
+            UnitId = UnitId,
+            HoldingRegisterCount = HoldingRegisterCount,
+            InputRegisterCount = InputRegisterCount,
+            CoilCount = CoilCount,
+            DiscreteInputCount = DiscreteInputCount,
+            SerialPortName = SerialPortName,
+            BaudRate = BaudRate
+        };
+        ApplyPatternSettingsToConfig(config);
+        return config;
+    }
 
     private void ApplyConfig(SimulatorConfig config)
     {
@@ -247,6 +260,7 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         DiscreteInputCount = config.DiscreteInputCount;
         SerialPortName = config.SerialPortName ?? "COM1";
         BaudRate = config.BaudRate;
+        LoadPatternSettingsFromConfig(config);
     }
 
     private void RebuildTablesFromConfig(SimulatorConfig? seed = null)
@@ -362,15 +376,14 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
             {
                 try
                 {
-                    await Task.Delay(750, token).ConfigureAwait(false);
+                    await Task.Delay(Math.Max(20, PatternTickMs), token).ConfigureAwait(false);
                     if (!IsRunning)
                     {
                         continue;
                     }
 
-                    var store = _host.DataStore;
-                    // UI thread updates could be marshalled; Avalonia needs dispatcher — handled in view code-behind via event.
-                    DataStoreRefreshed?.Invoke(this, store);
+                    PatternTickRequested?.Invoke(this, EventArgs.Empty);
+                    DataStoreRefreshed?.Invoke(this, _host.DataStore);
                 }
                 catch (OperationCanceledException)
                 {
@@ -381,6 +394,12 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
     }
 
     public event EventHandler<SlaveDataStore>? DataStoreRefreshed;
+
+    /// <summary>Raised on the background timer so the UI thread can advance patterns + graph.</summary>
+    public event EventHandler? PatternTickRequested;
+
+    /// <summary>Called on UI thread from MainWindow on each pattern tick.</summary>
+    public void OnPatternTick() => TickPatterns();
 
     private async Task StopBackgroundRefreshAsync()
     {

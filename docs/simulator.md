@@ -1,8 +1,16 @@
 # Modbus Slave Simulator
 
-Desktop companion app for exercising **Modbus Monitor** against a local Modbus **slave** without external hardware or PLCs.
+Built into **Modbus Monitor** — one distributeable that can **monitor**, **simulate**, or **both**.
 
-## Run
+## Run (integrated)
+
+```bash
+dotnet run --project src/ModbusMonitor.App
+```
+
+Then **Functions → Slave simulator…** (F11). Default TCP listen port **1502**.
+
+Optional standalone entry still builds:
 
 ```bash
 dotnet run --project src/ModbusMonitor.Simulator

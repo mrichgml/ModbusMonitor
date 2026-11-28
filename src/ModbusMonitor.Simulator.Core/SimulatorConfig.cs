@@ -1,4 +1,5 @@
 using System.IO.Ports;
+using ModbusMonitor.Simulator.Core.Patterns;
 
 namespace ModbusMonitor.Simulator.Core;
 
@@ -33,6 +34,27 @@ public sealed class SimulatorConfig
     public int DataBits { get; set; } = 8;
     public StopBits SerialStopBits { get; set; } = StopBits.One;
 
+    /// <summary>Milliseconds between pattern animation ticks.</summary>
+    public int PatternTickMs { get; set; } = 250;
+
+    public bool AnimateHoldingRegisters { get; set; } = true;
+    public bool AnimateInputRegisters { get; set; }
+    public bool AnimateCoils { get; set; }
+    public bool AnimateDiscreteInputs { get; set; }
+
+    public RegisterPatternSettings HoldingPattern { get; set; } = new()
+    {
+        Kind = RegisterPatternKind.Manual,
+        Count = 10,
+        Mid = 20000,
+        Amplitude = 15000,
+        PeriodTicks = 40
+    };
+
+    public RegisterPatternSettings InputPattern { get; set; } = new() { Kind = RegisterPatternKind.Manual, Count = 10 };
+    public CoilPatternSettings CoilPattern { get; set; } = new() { Kind = CoilPatternKind.Manual, Count = 10 };
+    public CoilPatternSettings DiscretePattern { get; set; } = new() { Kind = CoilPatternKind.Manual, Count = 10 };
+
     public SimulatorConfig Clone() => new()
     {
         Transport = Transport,
@@ -51,6 +73,15 @@ public sealed class SimulatorConfig
         BaudRate = BaudRate,
         SerialParity = SerialParity,
         DataBits = DataBits,
-        SerialStopBits = SerialStopBits
+        SerialStopBits = SerialStopBits,
+        PatternTickMs = PatternTickMs,
+        AnimateHoldingRegisters = AnimateHoldingRegisters,
+        AnimateInputRegisters = AnimateInputRegisters,
+        AnimateCoils = AnimateCoils,
+        AnimateDiscreteInputs = AnimateDiscreteInputs,
+        HoldingPattern = HoldingPattern.Clone(),
+        InputPattern = InputPattern.Clone(),
+        CoilPattern = CoilPattern.Clone(),
+        DiscretePattern = DiscretePattern.Clone()
     };
 }

@@ -100,6 +100,18 @@ public partial class ChartWindow : Window
             max = min + 1;
         }
 
+        for (var gi = 1; gi < 4; gi++)
+        {
+            var y = margin + plotHeight * gi / 4.0;
+            PlotCanvas.Children.Add(new Line
+            {
+                StartPoint = new Point(margin, y),
+                EndPoint = new Point(margin + plotWidth, y),
+                Stroke = Brushes.Gainsboro,
+                StrokeThickness = 1
+            });
+        }
+
         for (var index = 0; index < series.Count; index++)
         {
             var buffer = series[index];

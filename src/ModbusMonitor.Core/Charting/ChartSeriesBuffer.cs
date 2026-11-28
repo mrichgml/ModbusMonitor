@@ -5,11 +5,11 @@ namespace ModbusMonitor.Core.Charting;
 /// </summary>
 public sealed class ChartSeriesBuffer
 {
-    private readonly double[] _values;
+    private double[] _values;
     private int _count;
     private int _next;
 
-    public ChartSeriesBuffer(string key, string title, int capacity = 200)
+    public ChartSeriesBuffer(string key, string title, int capacity = 500)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
@@ -23,11 +23,37 @@ public sealed class ChartSeriesBuffer
         _values = new double[capacity];
     }
 
+    /// <summary>Replace ring capacity, keeping the newest samples.</summary>
+    public void Resize(int capacity)
+    {
+        if (capacity < 2)
+        {
+            throw new ArgumentOutOfRangeException(nameof(capacity));
+        }
+
+        if (capacity == _values.Length)
+        {
+            return;
+        }
+
+        var snapshot = Snapshot();
+        _values = new double[capacity];
+        _count = 0;
+        _next = 0;
+        var start = Math.Max(0, snapshot.Length - capacity);
+        for (var i = start; i < snapshot.Length; i++)
+        {
+            Add(snapshot[i]);
+        }
+    }
+
     public string Key { get; }
 
     public string Title { get; set; }
 
     public int Capacity => _values.Length;
+
+    public double? Latest => _count == 0 ? null : Snapshot()[^1];
 
     public int Count => _count;
 
@@ -110,7 +136,12 @@ public sealed class ChartSeriesSet
 
     public IReadOnlyList<ChartSeriesBuffer> Series => _series;
 
-    public bool TryAdd(string key, string title, out ChartSeriesBuffer series)
+    public int DefaultCapacity { get; set; } = 500;
+
+    public bool TryAdd(string key, string title, out ChartSeriesBuffer series) =>
+        TryAdd(key, title, DefaultCapacity, out series);
+
+    public bool TryAdd(string key, string title, int capacity, out ChartSeriesBuffer series)
     {
         var existing = _series.FirstOrDefault(s => s.Key == key);
         if (existing is not null)
@@ -125,9 +156,18 @@ public sealed class ChartSeriesSet
             return false;
         }
 
-        series = new ChartSeriesBuffer(key, title);
+        series = new ChartSeriesBuffer(key, title, capacity);
         _series.Add(series);
         return true;
+    }
+
+    public void ResizeAll(int capacity)
+    {
+        DefaultCapacity = capacity;
+        foreach (var series in _series)
+        {
+            series.Resize(capacity);
+        }
     }
 
     public bool Remove(string key) =>

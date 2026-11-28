@@ -35,7 +35,8 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | OLE/Automation | ➖ | Out of scope for Avalonia MVP |
 | Trial licensing | ✅ | Accumulated runtime minutes (default 30), not calendar days |
 | Single-file publish | ✅ | `scripts/publish.ps1` → win-x64 / linux-x64 |
-| Modbus slave simulator app | ✅ | `src/ModbusMonitor.Simulator` — TCP/UDP/RTU; see [simulator.md](simulator.md) |
+| Modbus slave simulator | ✅ | Built into App (F11) + optional standalone; patterns + graph; see [simulator.md](simulator.md) |
+| Data trending / chart | ✅ | Functions → Real-time chart (F12); pause + history depth |
 | Loopback integration tests | ✅ | TCP slave in-process; read/write + PollEngine |
 
 ## Design choices

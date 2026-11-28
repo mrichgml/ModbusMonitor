@@ -114,6 +114,8 @@
         <MenuItem Header="_Slave scan…" Click="OnSlaveScan" HotKey="Alt+S" />
         <MenuItem Header="Real-time _chart…" Click="OnOpenChart" HotKey="F12" />
         <MenuItem Header="A_dvanced functions…" Click="OnAdvancedFunctions" />
+        <Separator />
+        <MenuItem Header="Slave _simulator…" Click="OnOpenSimulator" HotKey="F11" />
       </MenuItem>
       <MenuItem Header="_View">
         <MenuItem Header="Show traffic" ToggleType="CheckBox" IsChecked="{Binding ShowTraffic}" />

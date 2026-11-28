@@ -9,7 +9,13 @@ public sealed class RegisterPointRowViewModel : ViewModelBase
     public ushort Value
     {
         get => _value;
-        set => SetProperty(ref _value, value);
+        set
+        {
+            if (SetProperty(ref _value, value))
+            {
+                OnPropertyChanged(nameof(Hex));
+            }
+        }
     }
 
     public string Hex => $"0x{Value:X4}";
