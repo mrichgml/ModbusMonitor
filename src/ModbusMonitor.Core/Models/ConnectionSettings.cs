@@ -4,9 +4,8 @@ using ModbusMonitor.Core.Enums;
 namespace ModbusMonitor.Core.Models;
 
 /// <summary>
-/// Per-window connection settings. Unlike classic Modbus Poll (shared connection),
-/// each MDI document owns its own connection so different slaves / ports / serial lines
-/// can be monitored side by side.
+/// Per-window connection settings. Each MDI document owns its own connection
+/// so different slaves / ports / serial lines can be monitored side by side.
 /// </summary>
 public sealed class ConnectionSettings
 {

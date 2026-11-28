@@ -152,7 +152,7 @@ Open two tabs, undock one, confirm both poll sessions stay independent.
 - Workspace save/open (`.mmws`)
 - Trial license service (30-minute accumulated runtime) + activate UI
 - MSTest coverage for formatter, workspace, license, poll cell setup
-- Docs: README, architecture, progress, issues, feature parity
+- Docs: README, architecture, progress, issues, features
 
 ### How to verify
 

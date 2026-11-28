@@ -4,7 +4,7 @@
 
 - Cross-platform desktop (Windows + Linux) on **.NET 10**
 - Classic light desktop UI (Avalonia + Fluent2 base, spreadsheet-style DataGrid)
-- Modbus Poll–class master tooling
+- Full-featured Modbus master / monitoring tooling
 - **Per-document connections** (not a single shared connection)
 - Extensible paywall (limited runtime first)
 
@@ -76,7 +76,7 @@ Writes are on-demand from the selected cell (FC05/06/0F/10).
 1. **Avalonia over WPF/MAUI** — first-class Linux desktop; classic light chrome over Fluent2.
 2. **NModbus** — mature master API covering the transports we need.
 3. **Tabbed MDI** instead of classic Win32 MDI — clearer on multi-monitor / Wayland; still “multiple documents”.
-4. **Per-window connection** — requested deviation from Modbus Poll’s shared connection.
+4. **Per-window connection** — each document owns its session so different links and slave IDs can run side by side.
 5. **Runtime trial** — simplest paywall that maps to “try before buy” without online deps in MVP.
 
 ## Extension points

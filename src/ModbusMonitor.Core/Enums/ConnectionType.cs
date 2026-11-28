@@ -1,7 +1,7 @@
 namespace ModbusMonitor.Core.Enums;
 
 /// <summary>
-/// Supported Modbus transport connection types (aligned with Modbus Poll).
+/// Supported Modbus transport connection types.
 /// </summary>
 public enum ConnectionType
 {

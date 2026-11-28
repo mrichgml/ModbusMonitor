@@ -1,13 +1,11 @@
-# Feature parity vs Modbus Poll
+# Features & roadmap
 
-Reference: [Modbus Poll User Manual](https://www.modbustools.com/mbpoll-user-manual.html)
+Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 
-Legend: ✅ done · 🟡 partial · ❌ not yet · 🔀 intentional difference
-
-| Modbus Poll capability | Status | Notes |
-|------------------------|--------|-------|
-| MDI multiple data windows | ✅ | Labeled document tabs + undockable floating windows |
-| Shared connection for all windows | 🔀 | **Each window has its own connection** |
+| Capability | Status | Notes |
+|------------|--------|-------|
+| Multiple data windows (tabbed MDI) | ✅ | Labeled document tabs + undockable floating windows |
+| Per-window connection | ✅ | Each window owns its own serial/TCP/UDP session and slave ID |
 | Serial RTU / ASCII | ✅ | |
 | Modbus TCP/IP | ✅ | |
 | Modbus UDP/IP | ✅ | |
@@ -23,7 +21,7 @@ Legend: ✅ done · 🟡 partial · ❌ not yet · 🔀 intentional difference
 | Scaling | 🟡 | Model supports; UI edit limited |
 | Name cells | 🟡 | Editable Name column |
 | Write from value cell | ✅ | Write dialog |
-| Traffic monitoring | ✅ | |
+| Traffic monitoring | ✅ | Live pane + optional logfile recording |
 | Workspace save/open | ✅ | `.mmws` JSON |
 | Address scan | ❌ | I-001 |
 | Slave scan | ❌ | I-002 |
@@ -31,11 +29,11 @@ Legend: ✅ done · 🟡 partial · ❌ not yet · 🔀 intentional difference
 | Conditional colors | ❌ | I-005 |
 | Value names | ❌ | I-005 |
 | CSV / Excel logging | ❌ | I-003 |
-| OLE/Automation | ❌ | Out of scope for Avalonia MVP |
-| 30-day evaluation license | 🔀 | Runtime-minute trial instead of calendar days |
+| OLE/Automation | ➖ | Out of scope for Avalonia MVP |
+| Trial licensing | ✅ | Accumulated runtime minutes (default 30), not calendar days |
 
-## Intentional differences
+## Design choices
 
-1. **Per-window connections** — monitor different physical links, TCP ports, and slave IDs simultaneously without juggling a global connection dialog.
+1. **Per-window connections** — monitor different physical links, TCP ports, and slave IDs simultaneously without a global connection dialog.
 2. **Cross-platform** — Linux and Windows via Avalonia; no Win32 OLE.
 3. **Paywall model** — accumulated runtime (configurable) rather than calendar evaluation, easier to wire to future online entitlements.

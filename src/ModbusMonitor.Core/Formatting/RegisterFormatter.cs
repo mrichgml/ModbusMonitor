@@ -5,7 +5,7 @@ using ModbusMonitor.Core.Enums;
 namespace ModbusMonitor.Core.Formatting;
 
 /// <summary>
-/// Formats Modbus register values into display strings (mbpoll-style formats).
+/// Formats Modbus register values into display strings (U16/S16/hex/float/…).
 /// </summary>
 public static class RegisterFormatter
 {

@@ -1,7 +1,7 @@
 # Modbus Monitor
 
 Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Avalonia**.  
-Inspired by [Modbus Poll](https://www.modbustools.com/mbpoll-user-manual.html), with an important difference: **each MDI window owns its own connection** (serial port, host/port, or slave ID).
+**Each MDI window owns its own connection** (serial port, host/port, or slave ID), so you can poll different links and devices side by side.
 
 ## Features (MVP)
 
@@ -62,7 +62,7 @@ Keys with prefix `MM-` activate the licensed state. Use `MM-DEV-…` for develop
 - [Architecture](docs/architecture.md)
 - [Progress](docs/progress.md)
 - [Issues / backlog](docs/issues.md)
-- [Feature parity vs Modbus Poll](docs/feature-parity.md)
+- [Features & roadmap](docs/features.md)
 
 ## Solution layout
 
