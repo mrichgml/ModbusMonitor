@@ -2,6 +2,16 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-28 — Modbus Slave Simulator app
+
+### Delivered
+
+- `ModbusMonitor.Simulator` Avalonia desktop app (TCP / UDP / serial RTU)
+- `ModbusMonitor.Simulator.Core` — `ModbusSimulatorHost`, JSON config, datastore seeding
+- `docs/simulator.md`; loopback tests refactored to shared host
+
+---
+
 ## 2026-11-28 — Loopback integration tests (I-014)
 
 ### Delivered

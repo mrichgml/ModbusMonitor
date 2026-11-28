@@ -1,0 +1,29 @@
+namespace ModbusMonitor.Simulator.ViewModels;
+
+public sealed class RegisterPointRowViewModel : ViewModelBase
+{
+    public int Address { get; init; }
+
+    private ushort _value;
+
+    public ushort Value
+    {
+        get => _value;
+        set => SetProperty(ref _value, value);
+    }
+
+    public string Hex => $"0x{Value:X4}";
+}
+
+public sealed class CoilPointRowViewModel : ViewModelBase
+{
+    public int Address { get; init; }
+
+    private bool _value;
+
+    public bool Value
+    {
+        get => _value;
+        set => SetProperty(ref _value, value);
+    }
+}

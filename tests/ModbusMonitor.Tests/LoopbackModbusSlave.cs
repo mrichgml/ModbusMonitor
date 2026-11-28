@@ -1,6 +1,4 @@
-using System.Net;
-using System.Net.Sockets;
-using NModbus;
+using ModbusMonitor.Simulator.Core;
 using NModbus.Data;
 
 namespace ModbusMonitor.Tests;
@@ -10,90 +8,40 @@ namespace ModbusMonitor.Tests;
 /// </summary>
 internal sealed class LoopbackModbusSlave : IAsyncDisposable
 {
-    private readonly TcpListener _listener;
-    private readonly IModbusTcpSlaveNetwork _network;
-    private readonly CancellationTokenSource _cts;
-    private readonly Task _listenTask;
+    private readonly ModbusSimulatorHost _host;
 
-    private LoopbackModbusSlave(
-        TcpListener listener,
-        IModbusTcpSlaveNetwork network,
-        SlaveDataStore dataStore,
-        CancellationTokenSource cts,
-        Task listenTask)
+    private LoopbackModbusSlave(ModbusSimulatorHost host)
     {
-        _listener = listener;
-        _network = network;
-        DataStore = dataStore;
-        _cts = cts;
-        _listenTask = listenTask;
-        Port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        _host = host;
+        Port = host.BoundPort ?? throw new InvalidOperationException("Expected bound TCP port.");
     }
 
     public int Port { get; }
 
-    public SlaveDataStore DataStore { get; }
+    public SlaveDataStore DataStore => _host.DataStore;
 
     public static LoopbackModbusSlave Start(byte unitId = 1)
     {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
+        var host = new ModbusSimulatorHost();
+        var config = new SimulatorConfig
+        {
+            Transport = SimulatorTransport.Tcp,
+            ListenAddress = "127.0.0.1",
+            Port = 0,
+            UnitId = unitId,
+            HoldingRegisterCount = 5,
+            InputRegisterCount = 3,
+            CoilCount = 4,
+            DiscreteInputCount = 0
+        };
 
-        var factory = new ModbusFactory();
-        var network = factory.CreateSlaveNetwork(listener);
-        var store = new SlaveDataStore();
-        store.HoldingRegisters.WritePoints(0, [100, 200, 300, 400, 500]);
-        store.InputRegisters.WritePoints(0, [11, 22, 33]);
-        store.CoilDiscretes.WritePoints(0, [true, false, true, false]);
-        network.AddSlave(factory.CreateSlave(unitId, store));
-
-        var cts = new CancellationTokenSource();
-        var listenTask = network.ListenAsync(cts.Token);
-        return new LoopbackModbusSlave(listener, network, store, cts, listenTask);
+        host.StartAsync(config).GetAwaiter().GetResult();
+        var slave = new LoopbackModbusSlave(host);
+        slave.DataStore.HoldingRegisters.WritePoints(0, [100, 200, 300, 400, 500]);
+        slave.DataStore.InputRegisters.WritePoints(0, [11, 22, 33]);
+        slave.DataStore.CoilDiscretes.WritePoints(0, [true, false, true, false]);
+        return slave;
     }
 
-    public async ValueTask DisposeAsync()
-    {
-        try
-        {
-            await _cts.CancelAsync().ConfigureAwait(false);
-        }
-        catch
-        {
-            // ignore
-        }
-
-        try
-        {
-            _network.Dispose();
-        }
-        catch
-        {
-            // ignore
-        }
-
-        try
-        {
-            _listener.Stop();
-        }
-        catch
-        {
-            // ignore
-        }
-
-        try
-        {
-            await _listenTask.ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            // expected
-        }
-        catch
-        {
-            // ignore shutdown races
-        }
-
-        _cts.Dispose();
-    }
+    public async ValueTask DisposeAsync() => await _host.DisposeAsync().ConfigureAwait(false);
 }

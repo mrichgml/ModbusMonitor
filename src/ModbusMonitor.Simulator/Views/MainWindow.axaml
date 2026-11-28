@@ -1,0 +1,113 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusMonitor.Simulator.ViewModels"
+        x:Class="ModbusMonitor.Simulator.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Modbus Slave Simulator"
+        Width="980"
+        Height="720"
+        MinWidth="820"
+        MinHeight="560">
+  <DockPanel Margin="8">
+  <StackPanel>
+    <Border Classes="toolbar" Padding="10" Margin="0,0,0,8">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Modbus Slave Simulator" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="Configure a local Modbus slave for testing Modbus Monitor (TCP, UDP, or serial RTU)."
+                   TextWrapping="Wrap" Opacity="0.85" />
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card" Padding="10" Margin="0,0,0,8">
+      <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Transport" />
+        <ComboBox Grid.Row="0" Grid.Column="1"
+                  ItemsSource="{Binding TransportOptions}"
+                  SelectedItem="{Binding SelectedTransport}" />
+
+        <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" Text="Unit ID" />
+        <NumericUpDown Grid.Row="0" Grid.Column="3" Minimum="0" Maximum="247" Value="{Binding UnitId}" />
+
+        <TextBlock Grid.Row="0" Grid.Column="4" VerticalAlignment="Center" Text="Listen / port" />
+        <StackPanel Grid.Row="0" Grid.Column="5" Orientation="Horizontal" Spacing="6"
+                    IsVisible="{Binding ShowNetworkFields}">
+          <TextBox Width="150" Text="{Binding ListenAddress}" PlaceholderText="0.0.0.0" />
+          <NumericUpDown Minimum="0" Maximum="65535" Value="{Binding Port}" Width="100" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="0" Grid.Column="5" Orientation="Horizontal" Spacing="6"
+                    IsVisible="{Binding ShowSerialFields}">
+          <TextBox Width="90" Text="{Binding SerialPortName}" PlaceholderText="COM1" />
+          <NumericUpDown Minimum="300" Maximum="921600" Value="{Binding BaudRate}" Width="110" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Table sizes" />
+        <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="5" Orientation="Horizontal" Spacing="8">
+          <TextBlock VerticalAlignment="Center" Text="HR" />
+          <NumericUpDown Width="90" Minimum="0" Maximum="10000" Value="{Binding HoldingRegisterCount}" />
+          <TextBlock VerticalAlignment="Center" Text="IR" />
+          <NumericUpDown Width="90" Minimum="0" Maximum="10000" Value="{Binding InputRegisterCount}" />
+          <TextBlock VerticalAlignment="Center" Text="Coils" />
+          <NumericUpDown Width="90" Minimum="0" Maximum="10000" Value="{Binding CoilCount}" />
+          <TextBlock VerticalAlignment="Center" Text="DI" />
+          <NumericUpDown Width="90" Minimum="0" Maximum="10000" Value="{Binding DiscreteInputCount}" />
+          <Button Content="Apply sizes" Command="{Binding ReloadTablesCommand}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="6" Orientation="Horizontal" Spacing="8">
+          <Button Classes="accent" Content="Start" Command="{Binding StartCommand}" MinWidth="90" />
+          <Button Content="Stop" Command="{Binding StopCommand}" MinWidth="90" />
+          <Button Content="Push values to slave" Command="{Binding ReseedCommand}" />
+          <Button Content="Save config" Command="{Binding SaveConfigCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <TabControl Margin="0,0,0,8">
+      <TabItem Header="Holding registers (FC3/6/16)">
+        <DataGrid ItemsSource="{Binding HoldingRegisters}" AutoGenerateColumns="False" IsReadOnly="False" Height="380">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
+            <DataGridTextColumn Header="Value (U16)" Binding="{Binding Value}" Width="120" />
+            <DataGridTextColumn Header="Hex" Binding="{Binding Hex}" IsReadOnly="True" Width="100" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+      <TabItem Header="Input registers (FC4)">
+        <DataGrid ItemsSource="{Binding InputRegisters}" AutoGenerateColumns="False" IsReadOnly="False" Height="380">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
+            <DataGridTextColumn Header="Value (U16)" Binding="{Binding Value}" Width="120" />
+            <DataGridTextColumn Header="Hex" Binding="{Binding Hex}" IsReadOnly="True" Width="100" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+      <TabItem Header="Coils (FC1/5/15)">
+        <DataGrid ItemsSource="{Binding Coils}" AutoGenerateColumns="False" IsReadOnly="False" Height="380">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
+            <DataGridCheckBoxColumn Header="Value" Binding="{Binding Value}" Width="100" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+      <TabItem Header="Discrete inputs (FC2)">
+        <DataGrid ItemsSource="{Binding DiscreteInputs}" AutoGenerateColumns="False" IsReadOnly="False" Height="380">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
+            <DataGridCheckBoxColumn Header="Value" Binding="{Binding Value}" Width="100" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+    </TabControl>
+
+    <Border Classes="statusbar" Padding="8,6">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding StatusText}" />
+        <TextBlock Text="{Binding ErrorText}" Foreground="DarkRed" />
+        <TextBlock Opacity="0.75" FontSize="11"
+                   Text="{Binding ConfigFilePath, StringFormat=Config file: {0}}" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+  </DockPanel>
+</Window>

@@ -1,0 +1,36 @@
+# Modbus Slave Simulator
+
+Desktop companion app for exercising **Modbus Monitor** against a local Modbus **slave** without external hardware or PLCs.
+
+## Run
+
+```bash
+dotnet run --project src/ModbusMonitor.Simulator
+```
+
+## Capabilities
+
+| Setting | Notes |
+|---------|--------|
+| Transport | Modbus **TCP**, **UDP**, or **serial RTU** (NModbus slave network) |
+| Listen address / port | TCP/UDP bind address (`0.0.0.0` = all interfaces). Port `0` picks an ephemeral port (TCP). Default **1502** avoids needing admin rights for port 502. |
+| Unit / slave ID | Single slave instance (0–247) |
+| Data tables | Holding registers, input registers, coils, discrete inputs — editable grids with configurable counts |
+| Start / Stop | Background listener via NModbus `ListenAsync` |
+| Config file | `%LocalAppData%/ModbusMonitor/Simulator/simulator-config.json` — use **Save config** in the UI |
+
+## Testing with Modbus Monitor
+
+1. Start the simulator (**Start**).
+2. In Modbus Monitor, open a poll tab → **CONNECTION** → `TcpIp`, host `127.0.0.1`, port shown in the simulator status line.
+3. Match **Slave ID** to the simulator **Unit ID**.
+4. Read holding registers (FC 3), coils (FC 1), etc.
+
+While the simulator is running, master writes update the in-memory datastore; the UI refreshes periodically. Use **Push values to slave** after bulk grid edits to apply them immediately.
+
+## Projects
+
+- `src/ModbusMonitor.Simulator.Core` — `SimulatorConfig`, `ModbusSimulatorHost`, JSON config store
+- `src/ModbusMonitor.Simulator` — Avalonia UI
+
+Integration tests in `tests/ModbusMonitor.Tests` reuse `ModbusSimulatorHost` via `LoopbackModbusSlave`.

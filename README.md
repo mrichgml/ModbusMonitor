@@ -39,6 +39,7 @@ Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Aval
 dotnet restore
 dotnet build
 dotnet run --project src/ModbusMonitor.App
+dotnet run --project src/ModbusMonitor.Simulator
 ```
 
 Tests (MSTest):
@@ -75,6 +76,7 @@ Use `MM-DEV-…` for development (banner keeps **Deactivate**). Paid/offline key
 - [Issues / backlog](docs/issues.md)
 - [Features & roadmap](docs/features.md)
 - [Publishing](docs/publishing.md)
+- [Slave simulator](docs/simulator.md)
 
 ## Solution layout
 
@@ -82,6 +84,8 @@ Use `MM-DEV-…` for development (banner keeps **Deactivate**). Paid/offline key
 src/ModbusMonitor.Core        Modbus transport, polling, formatting, workspace
 src/ModbusMonitor.Licensing   Trial / license service
 src/ModbusMonitor.App         Avalonia MVVM UI
+src/ModbusMonitor.Simulator   Avalonia Modbus slave simulator UI
+src/ModbusMonitor.Simulator.Core  Simulator host, config, datastore setup
 tests/ModbusMonitor.Tests     MSTest unit tests
 docs/                         Progress, issues, design notes
 ```

@@ -1,0 +1,74 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ModbusMonitor.Simulator.App"
+             RequestedThemeVariant="Light">
+
+  <Application.Resources>
+    <SolidColorBrush x:Key="AppBg0">#F0F0F0</SolidColorBrush>
+    <SolidColorBrush x:Key="AppBg1">#FFFFFF</SolidColorBrush>
+    <SolidColorBrush x:Key="AppBg2">#E8E8E8</SolidColorBrush>
+    <SolidColorBrush x:Key="AppBorder">#A0A0A0</SolidColorBrush>
+    <SolidColorBrush x:Key="AppAccent">#2B579A</SolidColorBrush>
+    <SolidColorBrush x:Key="AppAccentMuted">#3B6DB0</SolidColorBrush>
+    <SolidColorBrush x:Key="AppText">#1A1A1A</SolidColorBrush>
+    <SolidColorBrush x:Key="AppHeaderBg">#D4D4D4</SolidColorBrush>
+  </Application.Resources>
+
+  <Application.Styles>
+    <Fluent2Theme />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{StaticResource AppBg0}" />
+      <Setter Property="Foreground" Value="{StaticResource AppText}" />
+      <Setter Property="FontFamily" Value="Segoe UI, Tahoma, sans-serif" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{StaticResource AppBg1}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="Border.toolbar">
+      <Setter Property="Background" Value="{StaticResource AppBg2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="Button.accent">
+      <Setter Property="Background" Value="{StaticResource AppAccent}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="Button.accent:pointerover">
+      <Setter Property="Background" Value="{StaticResource AppAccentMuted}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="DataGrid">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="RowBackground" Value="White" />
+      <Setter Property="GridLinesVisibility" Value="All" />
+      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="FontFamily" Value="Consolas, Courier New, monospace" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="RowHeight" Value="22" />
+    </Style>
+
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="Background" Value="{StaticResource AppHeaderBg}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontFamily" Value="Segoe UI, Tahoma, sans-serif" />
+      <Setter Property="Padding" Value="4,2" />
+    </Style>
+
+    <Style Selector="Border.statusbar">
+      <Setter Property="Background" Value="{StaticResource AppBg2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+  </Application.Styles>
+</Application>
