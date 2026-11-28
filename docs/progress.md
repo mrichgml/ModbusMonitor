@@ -2,6 +2,15 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-28 — Loopback integration tests (I-014)
+
+### Delivered
+
+- In-process NModbus TCP slave on loopback (`LoopbackModbusSlave`)
+- MSTest coverage: holding read/write, coils, and `PollEngine` cell updates
+
+---
+
 ## 2026-11-28 — Single-file publish (I-013)
 
 ### Delivered

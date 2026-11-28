@@ -6,12 +6,13 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 
 | ID | Severity | Area | Description |
 |----|----------|------|-------------|
-| I-014 | Low | Tests | Integration tests against a loopback Modbus slave |
+| — | — | — | Backlog clear |
 
 ## Resolved
 
 | ID | Resolved | Notes |
 |----|----------|-------|
+| I-014 | 2026-11-28 | Loopback Modbus/TCP slave integration tests (read/write holdings, coils, PollEngine) |
 | I-013 | 2026-11-28 | `scripts/publish.ps1` single-file self-contained win-x64 + linux-x64; docs/publishing.md |
 | I-011 | 2026-11-28 | Enron/Daniel mode: Quantity×2 wire words, stride-2 cell mapping; Setup → Advanced poll options |
 | I-010 | 2026-11-28 | Help (F1) + About; File → Export/Print register grid (CSV / printable HTML) |
