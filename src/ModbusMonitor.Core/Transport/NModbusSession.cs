@@ -192,6 +192,131 @@ public sealed class NModbusSession : IModbusSession
             cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task MaskWriteRegisterAsync(byte slaveId, ushort address, ushort andMask, ushort orMask, CancellationToken cancellationToken = default)
+    {
+        await ExecuteWriteAsync(
+            $"FC16 slave={slaveId} addr={address} and={andMask:X4} or={orMask:X4}",
+            master => InvokeRequired(master, "MaskWriteRegister", slaveId, address, andMask, orMask),
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<ushort[]> ReadWriteMultipleRegistersAsync(
+        byte slaveId,
+        ushort readAddress,
+        ushort readQuantity,
+        ushort writeAddress,
+        ushort[] writeValues,
+        CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            EnsureConnected();
+            Log("TX", $"FC17 slave={slaveId} rd@{readAddress}x{readQuantity} wr@{writeAddress}x{writeValues.Length}", false);
+            var result = await Task.Run(
+                    () => _master!.ReadWriteMultipleRegisters(slaveId, readAddress, readQuantity, writeAddress, writeValues),
+                    cancellationToken)
+                .ConfigureAwait(false);
+            Log("RX", $"OK [{string.Join(",", result.Take(8).Select(r => r.ToString("X4")))}]", false);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            Log("ERR", ex.Message, true);
+            throw;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    public async Task<ushort> DiagnosticsAsync(byte slaveId, ushort subFunction, ushort data, CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            EnsureConnected();
+            Log("TX", $"FC08 slave={slaveId} sub={subFunction} data={data}", false);
+            var result = await Task.Run(
+                    () => (ushort)InvokeRequired(_master!, "Diagnostics", slaveId, subFunction, data)!,
+                    cancellationToken)
+                .ConfigureAwait(false);
+            Log("RX", $"OK data={result}", false);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            Log("ERR", ex.Message, true);
+            throw;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    public async Task<IReadOnlyList<string>> ReadDeviceIdentificationAsync(byte slaveId, CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            EnsureConnected();
+            Log("TX", $"FC2B/0E device ID slave={slaveId}", false);
+            // NModbus exposes ReadDeviceIdentification on some masters; fall back to a clear error if missing.
+            var master = _master!;
+            var method = master.GetType().GetMethod("ReadDeviceIdentification", [typeof(byte), typeof(byte), typeof(byte)]);
+            if (method is null)
+            {
+                throw new NotSupportedException("This NModbus build does not expose ReadDeviceIdentification (FC43/14).");
+            }
+
+            var raw = await Task.Run(() => method.Invoke(master, [slaveId, (byte)1, (byte)0]), cancellationToken)
+                .ConfigureAwait(false);
+            var lines = FormatDeviceId(raw);
+            Log("RX", $"OK ({lines.Count} objects)", false);
+            return lines;
+        }
+        catch (Exception ex)
+        {
+            Log("ERR", ex.Message, true);
+            throw;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private static object? InvokeRequired(IModbusMaster master, string methodName, params object[] args)
+    {
+        var method = master.GetType().GetMethods()
+            .FirstOrDefault(m => m.Name == methodName && m.GetParameters().Length == args.Length);
+        if (method is null)
+        {
+            throw new NotSupportedException($"This NModbus build does not expose {methodName}.");
+        }
+
+        return method.Invoke(master, args);
+    }
+
+    private static IReadOnlyList<string> FormatDeviceId(object? raw)
+    {
+        if (raw is null)
+        {
+            return ["(empty)"];
+        }
+
+        if (raw is System.Collections.IDictionary dict)
+        {
+            return dict.Keys.Cast<object>()
+                .Select(key => $"{key}={dict[key]}")
+                .ToList();
+        }
+
+        return [raw.ToString() ?? "(empty)"];
+    }
+
     public async ValueTask DisposeAsync()
     {
         if (_disposed)

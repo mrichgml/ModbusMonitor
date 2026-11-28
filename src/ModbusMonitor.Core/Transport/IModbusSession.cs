@@ -24,4 +24,18 @@ public interface IModbusSession : IAsyncDisposable
     Task WriteMultipleCoilsAsync(byte slaveId, ushort address, bool[] values, CancellationToken cancellationToken = default);
 
     Task WriteMultipleRegistersAsync(byte slaveId, ushort address, ushort[] values, CancellationToken cancellationToken = default);
+
+    Task MaskWriteRegisterAsync(byte slaveId, ushort address, ushort andMask, ushort orMask, CancellationToken cancellationToken = default);
+
+    Task<ushort[]> ReadWriteMultipleRegistersAsync(
+        byte slaveId,
+        ushort readAddress,
+        ushort readQuantity,
+        ushort writeAddress,
+        ushort[] writeValues,
+        CancellationToken cancellationToken = default);
+
+    Task<ushort> DiagnosticsAsync(byte slaveId, ushort subFunction, ushort data, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<string>> ReadDeviceIdentificationAsync(byte slaveId, CancellationToken cancellationToken = default);
 }

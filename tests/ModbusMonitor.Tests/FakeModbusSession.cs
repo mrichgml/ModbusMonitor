@@ -76,5 +76,23 @@ internal sealed class FakeModbusSession : IModbusSession
     public Task WriteMultipleRegistersAsync(byte slaveId, ushort address, ushort[] values, CancellationToken cancellationToken = default) =>
         Task.CompletedTask;
 
+    public Task MaskWriteRegisterAsync(byte slaveId, ushort address, ushort andMask, ushort orMask, CancellationToken cancellationToken = default) =>
+        Task.CompletedTask;
+
+    public Task<ushort[]> ReadWriteMultipleRegistersAsync(
+        byte slaveId,
+        ushort readAddress,
+        ushort readQuantity,
+        ushort writeAddress,
+        ushort[] writeValues,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult(Enumerable.Range(0, readQuantity).Select(i => (ushort)(readAddress + i)).ToArray());
+
+    public Task<ushort> DiagnosticsAsync(byte slaveId, ushort subFunction, ushort data, CancellationToken cancellationToken = default) =>
+        Task.FromResult(data);
+
+    public Task<IReadOnlyList<string>> ReadDeviceIdentificationAsync(byte slaveId, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<string>>(["VendorName=Fake", "ProductCode=MM"]);
+
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }

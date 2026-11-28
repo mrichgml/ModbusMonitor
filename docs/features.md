@@ -13,7 +13,7 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Modbus/TCP Security | ❌ | I-009 |
 | FC 01–04 read | ✅ | |
 | FC 05, 06, 15, 16 write | ✅ | |
-| FC 08, 11, 17, 22, 23, 43 | ❌ | I-006 |
+| FC 08, 16 (22), 17 (23), 43 | ✅ | Functions → Advanced functions (NModbus capability dependent) |
 | Scan rate / periodic poll | ✅ | |
 | Read/write once | ✅ | |
 | Disable on error | ✅ | |

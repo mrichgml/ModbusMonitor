@@ -15,6 +15,16 @@ Restart the app (close any running instance first), then confirm Slave ID / Addr
 
 ---
 
+## 2026-11-28 — Advanced function codes (I-006)
+
+### Delivered
+
+- Session APIs for mask write (FC16), read/write multiple (FC17), diagnostics (FC08), device ID (FC43)
+- **Functions → Advanced functions…** dialog
+- FC08/16/43 invoke via reflection when the NModbus build exposes them
+
+---
+
 ## 2026-11-28 — Value names & conditional colors (I-005)
 
 ### Delivered

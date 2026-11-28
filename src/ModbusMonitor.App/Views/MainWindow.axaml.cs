@@ -247,6 +247,25 @@ public partial class MainWindow : Window
         await window.ShowDialog(this);
     }
 
+    private async void OnAdvancedFunctions(object? sender, RoutedEventArgs e)
+    {
+        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        {
+            return;
+        }
+
+        var doc = Vm.ActiveDocument;
+        if (doc.ActiveSession is null || !doc.IsConnected)
+        {
+            doc.LastError = "Connect before using advanced functions.";
+            return;
+        }
+
+        var vm = new AdvancedFunctionsViewModel(doc.ActiveSession, (byte)doc.SlaveId);
+        var window = new AdvancedFunctionsWindow(vm);
+        await window.ShowDialog(this);
+    }
+
     private async void OnStartTrafficRecording(object? sender, RoutedEventArgs e)
     {
         if (Vm is null || Vm.IsTrafficRecording)

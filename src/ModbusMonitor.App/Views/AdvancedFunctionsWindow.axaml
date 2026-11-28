@@ -1,0 +1,91 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusMonitor.App.ViewModels"
+        x:Class="ModbusMonitor.App.Views.AdvancedFunctionsWindow"
+        x:DataType="vm:AdvancedFunctionsViewModel"
+        Title="Advanced Modbus functions"
+        Width="640"
+        Height="560"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="16">
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+      <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" Opacity="0.8" TextTrimming="CharacterEllipsis" />
+      <Button Grid.Column="1" Content="Close" Command="{Binding CloseCommand}" Width="90" />
+    </Grid>
+
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="Slave ID" VerticalAlignment="Center" />
+        <NumericUpDown Value="{Binding SlaveId}" Minimum="0" Maximum="255" FormatString="0" Width="100" />
+      </StackPanel>
+
+      <Border Classes="card" Padding="10">
+        <StackPanel Spacing="6">
+          <TextBlock Text="FC16 Mask write register" FontWeight="SemiBold" />
+          <WrapPanel ItemSpacing="8" LineSpacing="6">
+            <StackPanel Width="110" Spacing="2">
+              <TextBlock Text="Address" Opacity="0.7" />
+              <NumericUpDown Value="{Binding MaskAddress}" Minimum="0" Maximum="65535" FormatString="0" />
+            </StackPanel>
+            <StackPanel Width="110" Spacing="2">
+              <TextBlock Text="AND mask" Opacity="0.7" />
+              <TextBox Text="{Binding AndMaskHex}" />
+            </StackPanel>
+            <StackPanel Width="110" Spacing="2">
+              <TextBlock Text="OR mask" Opacity="0.7" />
+              <TextBox Text="{Binding OrMaskHex}" />
+            </StackPanel>
+            <Button Content="Execute" Command="{Binding MaskWriteCommand}" VerticalAlignment="Bottom" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" Padding="10">
+        <StackPanel Spacing="6">
+          <TextBlock Text="FC17 Read/write multiple registers" FontWeight="SemiBold" />
+          <WrapPanel ItemSpacing="8" LineSpacing="6">
+            <StackPanel Width="110" Spacing="2">
+              <TextBlock Text="Read addr" Opacity="0.7" />
+              <NumericUpDown Value="{Binding RwReadAddress}" Minimum="0" Maximum="65535" FormatString="0" />
+            </StackPanel>
+            <StackPanel Width="110" Spacing="2">
+              <TextBlock Text="Read qty" Opacity="0.7" />
+              <NumericUpDown Value="{Binding RwReadQuantity}" Minimum="1" Maximum="125" FormatString="0" />
+            </StackPanel>
+            <StackPanel Width="110" Spacing="2">
+              <TextBlock Text="Write addr" Opacity="0.7" />
+              <NumericUpDown Value="{Binding RwWriteAddress}" Minimum="0" Maximum="65535" FormatString="0" />
+            </StackPanel>
+            <StackPanel Width="200" Spacing="2">
+              <TextBlock Text="Write values" Opacity="0.7" />
+              <TextBox Text="{Binding RwWriteValues}" />
+            </StackPanel>
+            <Button Content="Execute" Command="{Binding ReadWriteCommand}" VerticalAlignment="Bottom" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" Padding="10">
+        <StackPanel Spacing="6">
+          <TextBlock Text="FC08 Diagnostics / FC43 Device ID" FontWeight="SemiBold" />
+          <WrapPanel ItemSpacing="8" LineSpacing="6">
+            <StackPanel Width="110" Spacing="2">
+              <TextBlock Text="Sub-function" Opacity="0.7" />
+              <NumericUpDown Value="{Binding DiagSubFunction}" Minimum="0" Maximum="65535" FormatString="0" />
+            </StackPanel>
+            <StackPanel Width="110" Spacing="2">
+              <TextBlock Text="Data" Opacity="0.7" />
+              <NumericUpDown Value="{Binding DiagData}" Minimum="0" Maximum="65535" FormatString="0" />
+            </StackPanel>
+            <Button Content="Diagnostics" Command="{Binding DiagnosticsCommand}" VerticalAlignment="Bottom" />
+            <Button Content="Device ID" Command="{Binding DeviceIdCommand}" VerticalAlignment="Bottom" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <ListBox ItemsSource="{Binding OutputLines}"
+             FontFamily="Consolas, Courier New, monospace"
+             FontSize="12" />
+  </DockPanel>
+</Window>
