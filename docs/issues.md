@@ -9,7 +9,6 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 | I-009 | Low | Transport | Modbus/TCP Security (TLS, port 802) |
 | I-010 | Low | UX | Context help (F1), print/export grid |
 | I-011 | Low | UX | Enron/Daniel 32-bit register mode |
-| I-012 | Medium | Reliability | Connection share option when multiple windows use same serial port (mutex) |
 | I-013 | Low | Packaging | Publish single-file self-contained builds for win-x64 / linux-x64 |
 | I-014 | Low | Tests | Integration tests against a loopback Modbus slave |
 
@@ -24,6 +23,7 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 | I-005 | 2026-11-28 | Value names + conditional colors (Display → Value names & colors) |
 | I-006 | 2026-11-28 | Advanced FCs: 08/16/17/43 via Functions → Advanced functions |
 | I-008 | 2026-11-28 | HMAC-signed `MM-1.` licenses + `SignedLicenseValidator.Issue` |
+| I-012 | 2026-11-28 | SerialPortGate prevents two documents opening the same COM port |
 | I-007 | 2026-11-28 | Explicit DOCUMENT TABS strip; Undock (⧉ / double-click / Ctrl+Shift+U) opens owned floating window; Redock returns to tabs |
 | I-015 | 2026-11-28 | License key entry available during trial/expired (not only when blocking) |
 | I-016 | 2026-11-28 | Classic light theme + DataGrid spreadsheet register view |

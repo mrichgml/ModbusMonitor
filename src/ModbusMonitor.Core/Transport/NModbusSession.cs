@@ -25,6 +25,7 @@ public sealed class NModbusSession : IModbusSession
     private SerialPort? _serialPort;
     private SerialPortAdapter? _serialAdapter;
     private IStreamResource? _streamResource;
+    private IDisposable? _serialLease;
     private bool _disposed;
 
     public NModbusSession(ConnectionSettings settings, TrafficLog traffic)
@@ -368,18 +369,29 @@ public sealed class NModbusSession : IModbusSession
 
     private void ConnectSerial(bool rtu)
     {
-        _serialPort = new SerialPort(Settings.PortName, Settings.BaudRate, Settings.Parity, Settings.DataBits, Settings.StopBits)
+        _serialLease?.Dispose();
+        _serialLease = SerialPortGate.Acquire(Settings.PortName, Settings.Id);
+        try
         {
-            Handshake = Settings.Handshake,
-            RtsEnable = Settings.RtsEnable,
-            DtrEnable = Settings.DtrEnable,
-            ReadTimeout = Settings.ResponseTimeoutMs,
-            WriteTimeout = Settings.ResponseTimeoutMs
-        };
-        _serialPort.Open();
-        _serialAdapter = new SerialPortAdapter(_serialPort);
-        _streamResource = _serialAdapter;
-        _master = rtu ? _factory.CreateRtuMaster(_serialAdapter) : _factory.CreateAsciiMaster(_serialAdapter);
+            _serialPort = new SerialPort(Settings.PortName, Settings.BaudRate, Settings.Parity, Settings.DataBits, Settings.StopBits)
+            {
+                Handshake = Settings.Handshake,
+                RtsEnable = Settings.RtsEnable,
+                DtrEnable = Settings.DtrEnable,
+                ReadTimeout = Settings.ResponseTimeoutMs,
+                WriteTimeout = Settings.ResponseTimeoutMs
+            };
+            _serialPort.Open();
+            _serialAdapter = new SerialPortAdapter(_serialPort);
+            _streamResource = _serialAdapter;
+            _master = rtu ? _factory.CreateRtuMaster(_serialAdapter) : _factory.CreateAsciiMaster(_serialAdapter);
+        }
+        catch
+        {
+            _serialLease.Dispose();
+            _serialLease = null;
+            throw;
+        }
     }
 
     private async Task ConnectFramedOverTcpAsync(bool rtu, CancellationToken cancellationToken)
@@ -427,6 +439,9 @@ public sealed class NModbusSession : IModbusSession
             _serialPort.Dispose();
             _serialPort = null;
         }
+
+        _serialLease?.Dispose();
+        _serialLease = null;
 
         if (_tcpClient is not null)
         {

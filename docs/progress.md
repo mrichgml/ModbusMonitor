@@ -15,6 +15,15 @@ Restart the app (close any running instance first), then confirm Slave ID / Addr
 
 ---
 
+## 2026-11-28 — Serial port mutex (I-012)
+
+### Delivered
+
+- `SerialPortGate` process-wide lock keyed by COM port name
+- Serial connect fails clearly if another document already holds the port
+
+---
+
 ## 2026-11-28 — Signed licenses (I-008)
 
 ### Delivered
