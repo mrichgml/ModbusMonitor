@@ -336,7 +336,8 @@ public partial class MainWindow : Window
             DefaultExtension = "csv",
             FileTypeChoices =
             [
-                new FilePickerFileType("CSV data log") { Patterns = ["*.csv", "*.txt"] }
+                new FilePickerFileType("CSV data log") { Patterns = ["*.csv", "*.txt"] },
+                new FilePickerFileType("Excel workbook") { Patterns = ["*.xlsx"] }
             ]
         });
 
@@ -346,6 +347,38 @@ public partial class MainWindow : Window
         }
 
         Vm.StartDataLogging(file.Path.LocalPath);
+    }
+
+    private async void OnStartExcelLogging(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is null || Vm.IsDataLogging)
+        {
+            return;
+        }
+
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Start Excel logging",
+            SuggestedFileName = $"modbus-data-{DateTime.Now:yyyyMMdd-HHmmss}.xlsx",
+            DefaultExtension = "xlsx",
+            FileTypeChoices =
+            [
+                new FilePickerFileType("Excel workbook") { Patterns = ["*.xlsx"] }
+            ]
+        });
+
+        if (file is null)
+        {
+            return;
+        }
+
+        var path = file.Path.LocalPath;
+        if (!path.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
+        {
+            path += ".xlsx";
+        }
+
+        Vm.StartDataLogging(path);
     }
 
     private async void OnSaveWorkspace(object? sender, RoutedEventArgs e)
@@ -515,18 +548,31 @@ public partial class MainWindow : Window
         return string.IsNullOrWhiteSpace(name) ? "poll" : name.Trim();
     }
 
-    private void OnFormatUnsigned(object? sender, RoutedEventArgs e) =>
-        Vm?.ActiveDocument?.SetCellFormat(DisplayFormat.Unsigned16);
+    private void OnFormatFromTag(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: string tag } ||
+            !Enum.TryParse<DisplayFormat>(tag, out var format))
+        {
+            return;
+        }
 
-    private void OnFormatSigned(object? sender, RoutedEventArgs e) =>
-        Vm?.ActiveDocument?.SetCellFormat(DisplayFormat.Signed16);
+        Vm?.ActiveDocument?.SetCellFormat(format);
+    }
 
-    private void OnFormatHex(object? sender, RoutedEventArgs e) =>
-        Vm?.ActiveDocument?.SetCellFormat(DisplayFormat.Hex16);
+    private async void OnCellProperties(object? sender, RoutedEventArgs e)
+    {
+        if (Vm?.ActiveDocument?.SelectedCell is null || Vm.IsLicenseBlocking)
+        {
+            return;
+        }
 
-    private void OnFormatFloat(object? sender, RoutedEventArgs e) =>
-        Vm?.ActiveDocument?.SetCellFormat(DisplayFormat.Float32BigEndian);
-
-    private void OnFormatInt32(object? sender, RoutedEventArgs e) =>
-        Vm?.ActiveDocument?.SetCellFormat(DisplayFormat.Int32BigEndian);
+        var cell = Vm.ActiveDocument.SelectedCell;
+        var editor = new CellPropertiesViewModel(cell);
+        var window = new CellPropertiesWindow(editor);
+        if (await window.ShowDialog<bool>(this))
+        {
+            editor.Apply(cell);
+            Vm.ActiveDocument.RefreshSelectedCell();
+        }
+    }
 }

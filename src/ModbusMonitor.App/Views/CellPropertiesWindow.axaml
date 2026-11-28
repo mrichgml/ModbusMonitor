@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusMonitor.App.ViewModels"
+        x:Class="ModbusMonitor.App.Views.CellPropertiesWindow"
+        x:DataType="vm:CellPropertiesViewModel"
+        Title="Cell properties"
+        Width="420"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+  <Grid Margin="20" RowDefinitions="*,Auto">
+    <StackPanel Spacing="10">
+      <TextBlock Text="{Binding Address, StringFormat=Address {0}}" FontWeight="SemiBold" />
+
+      <TextBlock Text="Name" Opacity="0.7" />
+      <TextBox Text="{Binding Name}" />
+
+      <TextBlock Text="Display format" Opacity="0.7" Margin="0,8,0,0" />
+      <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding Format}" HorizontalAlignment="Stretch" />
+
+      <Grid ColumnDefinitions="*,12,*" Margin="0,8,0,0">
+        <StackPanel>
+          <TextBlock Text="Scale" Opacity="0.7" />
+          <NumericUpDown Value="{Binding Scale}" Increment="0.1" FormatString="0.####" Minimum="-1000000" Maximum="1000000" />
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Text="Offset" Opacity="0.7" />
+          <NumericUpDown Value="{Binding Offset}" Increment="0.1" FormatString="0.####" Minimum="-1000000" Maximum="1000000" />
+        </StackPanel>
+      </Grid>
+      <TextBlock Text="Display = raw × scale + offset"
+                 Opacity="0.65"
+                 FontSize="12"
+                 TextWrapping="Wrap" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="1"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Spacing="8"
+                Margin="0,20,0,0">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" Width="100" />
+      <Button Content="OK" Command="{Binding AcceptCommand}" Classes="accent" Width="100" />
+    </StackPanel>
+  </Grid>
+</Window>

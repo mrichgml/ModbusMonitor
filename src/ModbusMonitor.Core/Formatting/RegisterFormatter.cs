@@ -143,10 +143,30 @@ public static class RegisterFormatter
                 return TryEncodeInt32(text, WordOrder.BigEndian, out registers);
             case DisplayFormat.Int32LittleEndian:
                 return TryEncodeInt32(text, WordOrder.LittleEndian, out registers);
+            case DisplayFormat.Int32BigEndianByteSwap:
+                return TryEncodeInt32(text, WordOrder.BigEndianByteSwap, out registers);
+            case DisplayFormat.Int32LittleEndianByteSwap:
+                return TryEncodeInt32(text, WordOrder.LittleEndianByteSwap, out registers);
             case DisplayFormat.UInt32BigEndian:
                 return TryEncodeUInt32(text, WordOrder.BigEndian, out registers);
             case DisplayFormat.UInt32LittleEndian:
                 return TryEncodeUInt32(text, WordOrder.LittleEndian, out registers);
+            case DisplayFormat.UInt32BigEndianByteSwap:
+                return TryEncodeUInt32(text, WordOrder.BigEndianByteSwap, out registers);
+            case DisplayFormat.UInt32LittleEndianByteSwap:
+                return TryEncodeUInt32(text, WordOrder.LittleEndianByteSwap, out registers);
+            case DisplayFormat.Int64BigEndian:
+                return TryEncodeInt64(text, WordOrder.BigEndian, out registers);
+            case DisplayFormat.Int64LittleEndian:
+                return TryEncodeInt64(text, WordOrder.LittleEndian, out registers);
+            case DisplayFormat.UInt64BigEndian:
+                return TryEncodeUInt64(text, WordOrder.BigEndian, out registers);
+            case DisplayFormat.UInt64LittleEndian:
+                return TryEncodeUInt64(text, WordOrder.LittleEndian, out registers);
+            case DisplayFormat.Double64BigEndian:
+                return TryEncodeDouble64(text, WordOrder.BigEndian, out registers);
+            case DisplayFormat.Double64LittleEndian:
+                return TryEncodeDouble64(text, WordOrder.LittleEndian, out registers);
 
             default:
                 if (ushort.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var raw))
@@ -316,6 +336,48 @@ public static class RegisterFormatter
 
         Span<byte> bytes = stackalloc byte[4];
         BinaryPrimitives.WriteUInt32BigEndian(bytes, value);
+        registers = FromBytes(bytes.ToArray(), order);
+        return true;
+    }
+
+    private static bool TryEncodeInt64(string text, WordOrder order, out ushort[] registers)
+    {
+        registers = [];
+        if (!long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+        {
+            return false;
+        }
+
+        Span<byte> bytes = stackalloc byte[8];
+        BinaryPrimitives.WriteInt64BigEndian(bytes, value);
+        registers = FromBytes(bytes.ToArray(), order);
+        return true;
+    }
+
+    private static bool TryEncodeUInt64(string text, WordOrder order, out ushort[] registers)
+    {
+        registers = [];
+        if (!ulong.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+        {
+            return false;
+        }
+
+        Span<byte> bytes = stackalloc byte[8];
+        BinaryPrimitives.WriteUInt64BigEndian(bytes, value);
+        registers = FromBytes(bytes.ToArray(), order);
+        return true;
+    }
+
+    private static bool TryEncodeDouble64(string text, WordOrder order, out ushort[] registers)
+    {
+        registers = [];
+        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+        {
+            return false;
+        }
+
+        Span<byte> bytes = stackalloc byte[8];
+        BinaryPrimitives.WriteDoubleBigEndian(bytes, value);
         registers = FromBytes(bytes.ToArray(), order);
         return true;
     }

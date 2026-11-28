@@ -231,7 +231,10 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
             Title = DocumentName,
             Connection = Connection.Clone(),
             Definition = Definition.Clone(),
-            CellNames = Cells.Select(c => c.Name).ToList()
+            CellNames = Cells.Select(c => c.Name).ToList(),
+            CellFormats = Cells.Select(c => c.Format).ToList(),
+            CellScales = Cells.Select(c => c.Cell.Scale).ToList(),
+            CellOffsets = Cells.Select(c => c.Cell.Offset).ToList()
         };
     }
 
@@ -255,9 +258,34 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
             Cells[i].Cell.Name = document.CellNames[i];
         }
 
+        for (var i = 0; i < Cells.Count && i < document.CellFormats.Count; i++)
+        {
+            Cells[i].Format = document.CellFormats[i];
+            Cells[i].Cell.Format = document.CellFormats[i];
+        }
+
+        for (var i = 0; i < Cells.Count && i < document.CellScales.Count; i++)
+        {
+            Cells[i].Cell.Scale = document.CellScales[i];
+            Cells[i].Scale = document.CellScales[i];
+        }
+
+        for (var i = 0; i < Cells.Count && i < document.CellOffsets.Count; i++)
+        {
+            Cells[i].Cell.Offset = document.CellOffsets[i];
+            Cells[i].Offset = document.CellOffsets[i];
+        }
+
+        foreach (var cell in Cells)
+        {
+            cell.SyncFromModel();
+        }
+
         RefreshStatus();
         UpdateTitle();
     }
+
+    public void RefreshSelectedCell() => SelectedCell?.SyncFromModel();
 
     [RelayCommand]
     private void RefreshSerialPorts()

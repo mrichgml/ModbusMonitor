@@ -1,3 +1,4 @@
+using ModbusMonitor.Core.Enums;
 using ModbusMonitor.Core.Models;
 
 namespace ModbusMonitor.Core.Workspace;
@@ -11,6 +12,12 @@ public sealed class WorkspaceDocument
     public PollDefinition Definition { get; set; } = new();
 
     public List<string> CellNames { get; set; } = [];
+
+    public List<DisplayFormat> CellFormats { get; set; } = [];
+
+    public List<double> CellScales { get; set; } = [];
+
+    public List<double> CellOffsets { get; set; } = [];
 }
 
 public sealed class WorkspaceFile

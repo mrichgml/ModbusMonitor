@@ -6,7 +6,7 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 
 | ID | Severity | Area | Description |
 |----|----------|------|-------------|
-| — | — | — | Backlog clear |
+| — | — | — | Backlog clear (soft gaps closed: formats / scaling / Excel) |
 
 ## Resolved
 

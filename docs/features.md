@@ -17,10 +17,10 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Scan rate / periodic poll | ✅ | |
 | Read/write once | ✅ | |
 | Disable on error | ✅ | |
-| Display formats 16/32/64 | 🟡 | Major formats; more endian combos possible |
+| Display formats 16/32/64 | ✅ | Display menu 16/32/64 + Cell properties (F2); write encode for all |
 | Enron/Daniel 32-bit mode | ✅ | Setup → Advanced poll options |
-| Scaling | 🟡 | Model supports; UI edit limited |
-| Name cells | 🟡 | Editable Name column |
+| Scaling | ✅ | Cell properties (F2): scale + offset; persisted in workspace |
+| Name cells | ✅ | Name column + Cell properties (F2); persisted in workspace |
 | Write from value cell | ✅ | Write dialog |
 | Traffic monitoring | ✅ | Live pane + optional logfile recording |
 | Workspace save/open | ✅ | `.mmws` JSON |
@@ -31,7 +31,7 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Conditional colors | ✅ | Display → Value names & colors |
 | Value names | ✅ | Display → Value names & colors |
 | CSV data logging | ✅ | View → Start/Stop data logging |
-| Excel logging | ❌ | Optional later |
+| Excel logging | ✅ | View → Start Excel logging (`.xlsx` via ClosedXML) |
 | OLE/Automation | ➖ | Out of scope for Avalonia MVP |
 | Trial licensing | ✅ | Accumulated runtime minutes (default 30), not calendar days |
 | Single-file publish | ✅ | `scripts/publish.ps1` → win-x64 / linux-x64 |

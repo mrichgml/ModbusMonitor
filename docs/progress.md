@@ -2,6 +2,18 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-28 — Formats, scaling, Excel log
+
+### Delivered
+
+- Display menu exposes full 16/32/64-bit format set (endian + byte-swap)
+- Cell properties (F2): name, format, scale, offset; saved in `.mmws`
+- Write-value encode covers remaining 32/64-bit formats
+- Excel data logging (`.xlsx`) via ClosedXML; View → Start Excel logging
+
+---
+
+
 ## 2026-11-28 — Modbus Slave Simulator app
 
 ### Delivered

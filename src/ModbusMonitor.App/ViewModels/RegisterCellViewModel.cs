@@ -11,6 +11,8 @@ public partial class RegisterCellViewModel : ViewModelBase
     [ObservableProperty] private string _displayValue = "—";
     [ObservableProperty] private string _foregroundHex = "#1A1A1A";
     [ObservableProperty] private bool _hasError;
+    [ObservableProperty] private double _scale = 1;
+    [ObservableProperty] private double _offset;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FormatAbbrev))]
@@ -41,6 +43,8 @@ public partial class RegisterCellViewModel : ViewModelBase
         ForegroundHex = Cell.ForegroundHex;
         HasError = Cell.HasError;
         Format = Cell.Format;
+        Scale = Cell.Scale;
+        Offset = Cell.Offset;
         OnPropertyChanged(nameof(AddressDisplay));
         OnPropertyChanged(nameof(FormatAbbrev));
     }

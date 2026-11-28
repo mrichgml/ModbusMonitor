@@ -36,7 +36,10 @@ public sealed class WorkspaceServiceTests
                             Function = ModbusFunction.ReadHoldingRegisters,
                             ScanRateMs = 500
                         },
-                        CellNames = ["Temp", "Pressure"]
+                        CellNames = ["Temp", "Pressure"],
+                        CellFormats = [DisplayFormat.Float32BigEndian, DisplayFormat.Unsigned16],
+                        CellScales = [0.1, 1],
+                        CellOffsets = [0, 5]
                     }
                 ]
             };
@@ -48,6 +51,9 @@ public sealed class WorkspaceServiceTests
             Assert.AreEqual("PLC-A", loaded.Documents[0].Connection.DisplayName);
             Assert.AreEqual((byte)3, loaded.Documents[0].Definition.SlaveId);
             Assert.AreEqual("Temp", loaded.Documents[0].CellNames[0]);
+            Assert.AreEqual(DisplayFormat.Float32BigEndian, loaded.Documents[0].CellFormats[0]);
+            Assert.AreEqual(0.1, loaded.Documents[0].CellScales[0]);
+            Assert.AreEqual(5, loaded.Documents[0].CellOffsets[1]);
         }
         finally
         {

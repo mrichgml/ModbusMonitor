@@ -75,12 +75,37 @@
         <MenuItem Header="_Read once" Command="{Binding PollOnceSelectedCommand}" HotKey="F6" />
       </MenuItem>
       <MenuItem Header="_Display">
-        <MenuItem Header="Unsigned 16" Click="OnFormatUnsigned" />
-        <MenuItem Header="Signed 16" Click="OnFormatSigned" />
-        <MenuItem Header="Hex" Click="OnFormatHex" />
-        <MenuItem Header="Float32 BE" Click="OnFormatFloat" />
-        <MenuItem Header="Int32 BE" Click="OnFormatInt32" />
+        <MenuItem Header="_16-bit">
+          <MenuItem Header="Unsigned 16" Tag="Unsigned16" Click="OnFormatFromTag" />
+          <MenuItem Header="Signed 16" Tag="Signed16" Click="OnFormatFromTag" />
+          <MenuItem Header="Hex 16" Tag="Hex16" Click="OnFormatFromTag" />
+          <MenuItem Header="Binary 16" Tag="Binary16" Click="OnFormatFromTag" />
+          <MenuItem Header="ASCII / Hex" Tag="AsciiHex" Click="OnFormatFromTag" />
+        </MenuItem>
+        <MenuItem Header="_32-bit">
+          <MenuItem Header="Int32 BE" Tag="Int32BigEndian" Click="OnFormatFromTag" />
+          <MenuItem Header="Int32 LE" Tag="Int32LittleEndian" Click="OnFormatFromTag" />
+          <MenuItem Header="Int32 BE↔" Tag="Int32BigEndianByteSwap" Click="OnFormatFromTag" />
+          <MenuItem Header="Int32 LE↔" Tag="Int32LittleEndianByteSwap" Click="OnFormatFromTag" />
+          <MenuItem Header="UInt32 BE" Tag="UInt32BigEndian" Click="OnFormatFromTag" />
+          <MenuItem Header="UInt32 LE" Tag="UInt32LittleEndian" Click="OnFormatFromTag" />
+          <MenuItem Header="UInt32 BE↔" Tag="UInt32BigEndianByteSwap" Click="OnFormatFromTag" />
+          <MenuItem Header="UInt32 LE↔" Tag="UInt32LittleEndianByteSwap" Click="OnFormatFromTag" />
+          <MenuItem Header="Float32 BE" Tag="Float32BigEndian" Click="OnFormatFromTag" />
+          <MenuItem Header="Float32 LE" Tag="Float32LittleEndian" Click="OnFormatFromTag" />
+          <MenuItem Header="Float32 BE↔" Tag="Float32BigEndianByteSwap" Click="OnFormatFromTag" />
+          <MenuItem Header="Float32 LE↔" Tag="Float32LittleEndianByteSwap" Click="OnFormatFromTag" />
+        </MenuItem>
+        <MenuItem Header="_64-bit">
+          <MenuItem Header="Int64 BE" Tag="Int64BigEndian" Click="OnFormatFromTag" />
+          <MenuItem Header="Int64 LE" Tag="Int64LittleEndian" Click="OnFormatFromTag" />
+          <MenuItem Header="UInt64 BE" Tag="UInt64BigEndian" Click="OnFormatFromTag" />
+          <MenuItem Header="UInt64 LE" Tag="UInt64LittleEndian" Click="OnFormatFromTag" />
+          <MenuItem Header="Double BE" Tag="Double64BigEndian" Click="OnFormatFromTag" />
+          <MenuItem Header="Double LE" Tag="Double64LittleEndian" Click="OnFormatFromTag" />
+        </MenuItem>
         <Separator />
+        <MenuItem Header="Cell _properties…" Click="OnCellProperties" HotKey="F2" />
         <MenuItem Header="Value names &amp; colors…" Click="OnDisplayStyles" />
       </MenuItem>
       <MenuItem Header="_Functions">
@@ -97,6 +122,7 @@
         <MenuItem Header="Save traffic snapshot…" Click="OnSaveTrafficSnapshot" />
         <Separator />
         <MenuItem Header="Start data logging…" Click="OnStartDataLogging" />
+        <MenuItem Header="Start Excel logging…" Click="OnStartExcelLogging" />
         <MenuItem Header="Stop data logging" Command="{Binding StopDataLoggingCommand}" />
       </MenuItem>
       <MenuItem Header="_Window">
