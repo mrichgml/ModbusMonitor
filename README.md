@@ -19,7 +19,7 @@ Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Aval
 | Communication traffic log | Done (live pane + file recording) |
 | Workspace save/load (`.mmws`) | Done |
 | Trial runtime paywall hook | Done (30 min default) |
-| Address / slave scan | Planned |
+| Address / slave scan | Done |
 | Real-time charting | Planned |
 | CSV / Excel logging | Planned |
 | Conditional colors / value names | Planned |

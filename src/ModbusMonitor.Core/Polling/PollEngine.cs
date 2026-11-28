@@ -28,6 +28,9 @@ public sealed class PollEngine : IAsyncDisposable
 
     public bool IsConnected => _session?.IsConnected == true;
 
+    /// <summary>Live session for tools such as address/slave scan (null when disconnected).</summary>
+    public IModbusSession? ActiveSession => _session;
+
     public bool IsPolling { get; private set; }
 
     public long TxCount { get; private set; }

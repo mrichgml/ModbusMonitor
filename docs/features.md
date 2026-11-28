@@ -23,8 +23,8 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Write from value cell | ✅ | Write dialog |
 | Traffic monitoring | ✅ | Live pane + optional logfile recording |
 | Workspace save/open | ✅ | `.mmws` JSON |
-| Address scan | ❌ | I-001 |
-| Slave scan | ❌ | I-002 |
+| Address scan | ✅ | Functions → Address scan (Alt+A) |
+| Slave scan | ✅ | Functions → Slave scan (Alt+S) |
 | Real-time charting | ❌ | I-004 |
 | Conditional colors | ❌ | I-005 |
 | Value names | ❌ | I-005 |

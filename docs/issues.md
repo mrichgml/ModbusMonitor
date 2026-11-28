@@ -6,8 +6,6 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 
 | ID | Severity | Area | Description |
 |----|----------|------|-------------|
-| I-001 | High | Feature | Address scan (Alt+A) — read address range, list OK/fail |
-| I-002 | High | Feature | Slave scan — probe slave ID range on current connection |
 | I-003 | Medium | Feature | Data logging to CSV / text (Excel optional later) |
 | I-004 | Medium | Feature | Real-time charting (up to 12 series) |
 | I-005 | Medium | Feature | Conditional colors + value names dictionaries |
@@ -24,6 +22,8 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 
 | ID | Resolved | Notes |
 |----|----------|-------|
+| I-001 | 2026-11-28 | Address scan (Alt+A) — probe address range, OK/fail + values |
+| I-002 | 2026-11-28 | Slave scan (Alt+S) — probe slave ID range on current connection |
 | I-007 | 2026-11-28 | Explicit DOCUMENT TABS strip; Undock (⧉ / double-click / Ctrl+Shift+U) opens owned floating window; Redock returns to tabs |
 | I-015 | 2026-11-28 | License key entry available during trial/expired (not only when blocking) |
 | I-016 | 2026-11-28 | Classic light theme + DataGrid spreadsheet register view |

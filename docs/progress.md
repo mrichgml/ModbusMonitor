@@ -15,6 +15,27 @@ Restart the app (close any running instance first), then confirm Slave ID / Addr
 
 ---
 
+## 2026-11-28 — Address scan (I-001)
+
+### Delivered
+
+- `ModbusScanner.ScanAddressesAsync` probes each address on a live session
+- **Functions → Address scan…** (Alt+A) dialog with live OK/Fail results
+- Unit tests via `FakeModbusSession`
+
+---
+
+## 2026-11-28 — Address scan + slave scan
+
+### Delivered
+
+- **Functions → Address scan…** (Alt+A): probe inclusive address range on the active connection
+- **Functions → Slave scan…** (Alt+S): probe slave ID range with a fixed address/function
+- Results show OK/Fail, values (hex or bits), errors, and duration; polling pauses while the dialog is open
+- Core `ModbusScanner` + MSTest coverage via fake session
+
+---
+
 ## 2026-11-28 — Editable tab names
 
 ### Delivered

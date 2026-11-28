@@ -119,6 +119,9 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
 
     public bool CanEditConnection => !IsConnected;
 
+    /// <summary>Connected Modbus session for tools (address/slave scan); null when disconnected.</summary>
+    public ModbusMonitor.Core.Transport.IModbusSession? ActiveSession => _engine.ActiveSession;
+
     /// <summary>Ask the host window to open the advanced connection dialog.</summary>
     public event EventHandler? AdvancedConnectionRequested;
 

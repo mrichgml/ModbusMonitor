@@ -80,6 +80,7 @@
       </MenuItem>
       <MenuItem Header="_Functions">
         <MenuItem Header="_Write selected value…" Click="OnWriteValue" />
+        <MenuItem Header="_Address scan…" Click="OnAddressScan" HotKey="Alt+A" />
       </MenuItem>
       <MenuItem Header="_View">
         <MenuItem Header="Show traffic" ToggleType="CheckBox" IsChecked="{Binding ShowTraffic}" />
