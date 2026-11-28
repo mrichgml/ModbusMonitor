@@ -28,7 +28,8 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Real-time charting | ❌ | I-004 |
 | Conditional colors | ❌ | I-005 |
 | Value names | ❌ | I-005 |
-| CSV / Excel logging | ❌ | I-003 |
+| CSV data logging | ✅ | View → Start/Stop data logging |
+| Excel logging | ❌ | Optional later |
 | OLE/Automation | ➖ | Out of scope for Avalonia MVP |
 | Trial licensing | ✅ | Accumulated runtime minutes (default 30), not calendar days |
 

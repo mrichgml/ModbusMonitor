@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ModbusMonitor.Core.Enums;
 using ModbusMonitor.Core.Formatting;
+using ModbusMonitor.Core.Logging;
 using ModbusMonitor.Core.Models;
 using ModbusMonitor.Core.Polling;
 using ModbusMonitor.Core.Transport;
@@ -127,6 +128,9 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
 
     /// <summary>Ask the host window to open the full poll-definition dialog.</summary>
     public event EventHandler? AdvancedDefinitionRequested;
+
+    /// <summary>Raised after register cells refresh from a successful poll cycle.</summary>
+    public event EventHandler? SamplesUpdated;
 
     partial void OnConnectionTypeChanged(ConnectionType value)
     {
@@ -509,6 +513,27 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         {
             vm.SyncFromModel();
         }
+
+        SamplesUpdated?.Invoke(this, EventArgs.Empty);
+    }
+
+    public IReadOnlyList<DataLogSample> CaptureSamples()
+    {
+        var stamp = DateTimeOffset.Now;
+        return Cells
+            .Where(c => !string.IsNullOrWhiteSpace(c.DisplayValue) && c.DisplayValue is not ("-" or "—"))
+            .Select(c => new DataLogSample
+            {
+                Timestamp = stamp,
+                Document = DocumentName,
+                Connection = ConnectionSummary,
+                SlaveId = Definition.SlaveId,
+                Address = c.Address,
+                Name = c.Name,
+                DisplayValue = c.DisplayValue,
+                Format = c.FormatAbbrev
+            })
+            .ToList();
     }
 
     private void RefreshStatus()

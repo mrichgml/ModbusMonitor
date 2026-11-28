@@ -6,7 +6,6 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 
 | ID | Severity | Area | Description |
 |----|----------|------|-------------|
-| I-003 | Medium | Feature | Data logging to CSV / text (Excel optional later) |
 | I-004 | Medium | Feature | Real-time charting (up to 12 series) |
 | I-005 | Medium | Feature | Conditional colors + value names dictionaries |
 | I-006 | Medium | Feature | Mask write (FC22), read/write multiple (FC23), diagnostics (FC08), device ID (FC43) |
@@ -24,6 +23,7 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 |----|----------|-------|
 | I-001 | 2026-11-28 | Address scan (Alt+A) — probe address range, OK/fail + values |
 | I-002 | 2026-11-28 | Slave scan (Alt+S) — probe slave ID range on current connection |
+| I-003 | 2026-11-28 | CSV data logging of polled register samples (View → Start data logging) |
 | I-007 | 2026-11-28 | Explicit DOCUMENT TABS strip; Undock (⧉ / double-click / Ctrl+Shift+U) opens owned floating window; Redock returns to tabs |
 | I-015 | 2026-11-28 | License key entry available during trial/expired (not only when blocking) |
 | I-016 | 2026-11-28 | Classic light theme + DataGrid spreadsheet register view |

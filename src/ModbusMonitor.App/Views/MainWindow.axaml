@@ -88,6 +88,9 @@
         <MenuItem Header="Start traffic recording…" Click="OnStartTrafficRecording" />
         <MenuItem Header="Stop traffic recording" Command="{Binding StopTrafficRecordingCommand}" />
         <MenuItem Header="Save traffic snapshot…" Click="OnSaveTrafficSnapshot" />
+        <Separator />
+        <MenuItem Header="Start data logging…" Click="OnStartDataLogging" />
+        <MenuItem Header="Stop data logging" Command="{Binding StopDataLoggingCommand}" />
       </MenuItem>
       <MenuItem Header="_Window">
         <MenuItem Header="_New poll tab" Command="{Binding AddDocumentCommand}" />

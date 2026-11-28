@@ -287,6 +287,32 @@ public partial class MainWindow : Window
         Vm.SaveTrafficSnapshot(file.Path.LocalPath);
     }
 
+    private async void OnStartDataLogging(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is null || Vm.IsDataLogging)
+        {
+            return;
+        }
+
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Start data logging",
+            SuggestedFileName = $"modbus-data-{DateTime.Now:yyyyMMdd-HHmmss}.csv",
+            DefaultExtension = "csv",
+            FileTypeChoices =
+            [
+                new FilePickerFileType("CSV data log") { Patterns = ["*.csv", "*.txt"] }
+            ]
+        });
+
+        if (file is null)
+        {
+            return;
+        }
+
+        Vm.StartDataLogging(file.Path.LocalPath);
+    }
+
     private async void OnSaveWorkspace(object? sender, RoutedEventArgs e)
     {
         if (Vm is null)

@@ -15,6 +15,16 @@ Restart the app (close any running instance first), then confirm Slave ID / Addr
 
 ---
 
+## 2026-11-28 — CSV data logging (I-003)
+
+### Delivered
+
+- `DataLogger` appends polled cell samples to CSV (timestamp, document, connection, slave, address, name, value, format)
+- **View → Start data logging… / Stop data logging**
+- Rows written on each document `SamplesUpdated` while logging is active
+
+---
+
 ## 2026-11-28 — Slave scan (I-002)
 
 ### Delivered

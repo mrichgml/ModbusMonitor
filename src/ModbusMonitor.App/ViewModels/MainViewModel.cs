@@ -34,6 +34,9 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         Traffic.RecordingStateChanged += (_, _) => Dispatcher.UIThread.Post(RefreshTrafficRecording);
         RefreshTrafficRecording();
 
+        DataLogger.StateChanged += (_, _) => Dispatcher.UIThread.Post(RefreshDataLogging);
+        RefreshDataLogging();
+
         _licenseTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _licenseTimer.Tick += (_, _) =>
         {
@@ -88,6 +91,14 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     [ObservableProperty] private string _trafficRecordingStatus = "Not recording";
 
+    [ObservableProperty] private bool _isDataLogging;
+
+    [ObservableProperty] private bool _canStartDataLogging = true;
+
+    [ObservableProperty] private string _dataLoggingStatus = "Data log idle";
+
+    public DataLogger DataLogger { get; } = new();
+
     [ObservableProperty] private string _documentStripHint =
         "Each tab is a separate Modbus session. Use Undock to float a window inside the app.";
 
@@ -119,6 +130,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         try
         {
             var doc = new PollDocumentViewModel(_services.SessionFactory, _nextDocument++);
+            AttachDocumentLogging(doc);
             Documents.Add(doc);
             SelectedDockedDocument = doc;
             ActiveDocument = doc;
@@ -145,6 +157,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
         var wasSelected = SelectedDockedDocument == document;
         var wasActive = ActiveDocument == document;
+        DetachDocumentLogging(document);
         Documents.Remove(document);
         await document.DisposeAsync();
 
@@ -289,6 +302,19 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     public void SaveTrafficSnapshot(string path) => Traffic.SaveSnapshot(path);
 
+    public void StartDataLogging(string path)
+    {
+        DataLogger.Start(path);
+        RefreshDataLogging();
+    }
+
+    [RelayCommand]
+    private void StopDataLogging()
+    {
+        DataLogger.Stop();
+        RefreshDataLogging();
+    }
+
     public async Task SaveWorkspaceAsync(string path)
     {
         var file = new WorkspaceFile
@@ -310,6 +336,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         {
             var doc = new PollDocumentViewModel(_services.SessionFactory, _nextDocument++);
             doc.LoadFromWorkspace(item);
+            AttachDocumentLogging(doc);
             Documents.Add(doc);
         }
 
@@ -323,6 +350,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     {
         _licenseTimer.Stop();
         Traffic.StopRecording();
+        DataLogger.Stop();
         foreach (var doc in Documents.ToList())
         {
             if (doc.IsFloating)
@@ -330,6 +358,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
                 FloatingWindowCloseRequested?.Invoke(this, doc);
             }
 
+            DetachDocumentLogging(doc);
             await doc.DisposeAsync();
         }
 
@@ -344,6 +373,38 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         TrafficRecordingStatus = Traffic.IsRecording
             ? $"Recording → {Traffic.RecordingPath}"
             : "Not recording";
+    }
+
+    private void RefreshDataLogging()
+    {
+        IsDataLogging = DataLogger.IsLogging;
+        CanStartDataLogging = !DataLogger.IsLogging;
+        DataLoggingStatus = DataLogger.IsLogging
+            ? $"Data log → {DataLogger.Path} ({DataLogger.RowsWritten} rows)"
+            : "Data log idle";
+    }
+
+    private void AttachDocumentLogging(PollDocumentViewModel document) =>
+        document.SamplesUpdated += OnDocumentSamplesUpdated;
+
+    private void DetachDocumentLogging(PollDocumentViewModel document) =>
+        document.SamplesUpdated -= OnDocumentSamplesUpdated;
+
+    private void OnDocumentSamplesUpdated(object? sender, EventArgs e)
+    {
+        if (!DataLogger.IsLogging || sender is not PollDocumentViewModel document)
+        {
+            return;
+        }
+
+        var samples = document.CaptureSamples();
+        if (samples.Count == 0)
+        {
+            return;
+        }
+
+        DataLogger.Append(samples);
+        Dispatcher.UIThread.Post(RefreshDataLogging);
     }
 
     private void OnDocumentsChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
