@@ -20,7 +20,7 @@ Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Aval
 | Workspace save/load (`.mmws`) | Done |
 | Trial runtime paywall hook | Done (30 min default) |
 | Address / slave scan | Done |
-| Real-time charting | Planned |
+| Real-time charting | Done |
 | CSV data logging | Done |
 | Conditional colors / value names | Planned |
 | Modbus/TCP Security | Planned |

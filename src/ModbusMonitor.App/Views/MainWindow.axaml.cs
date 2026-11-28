@@ -235,6 +235,18 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void OnOpenChart(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is null || Vm.IsLicenseBlocking)
+        {
+            return;
+        }
+
+        var chart = new ChartViewModel(Vm);
+        var window = new ChartWindow(chart);
+        await window.ShowDialog(this);
+    }
+
     private async void OnStartTrafficRecording(object? sender, RoutedEventArgs e)
     {
         if (Vm is null || Vm.IsTrafficRecording)

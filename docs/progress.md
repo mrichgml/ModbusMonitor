@@ -15,6 +15,15 @@ Restart the app (close any running instance first), then confirm Slave ID / Addr
 
 ---
 
+## 2026-11-28 — Real-time charting (I-004)
+
+### Delivered
+
+- Chart series buffers (max 12) with ring history
+- **Functions → Real-time chart…** (F12): pick cells, apply selection, plot while polling
+
+---
+
 ## 2026-11-28 — CSV data logging (I-003)
 
 ### Delivered

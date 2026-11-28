@@ -25,7 +25,7 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Workspace save/open | ✅ | `.mmws` JSON |
 | Address scan | ✅ | Functions → Address scan (Alt+A) |
 | Slave scan | ✅ | Functions → Slave scan (Alt+S) |
-| Real-time charting | ❌ | I-004 |
+| Real-time charting | ✅ | Up to 12 series; Functions → Real-time chart (F12) |
 | Conditional colors | ❌ | I-005 |
 | Value names | ❌ | I-005 |
 | CSV data logging | ✅ | View → Start/Stop data logging |

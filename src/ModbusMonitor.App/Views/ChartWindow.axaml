@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusMonitor.App.ViewModels"
+        x:Class="ModbusMonitor.App.Views.ChartWindow"
+        x:DataType="vm:ChartViewModel"
+        Title="Real-time chart"
+        Width="900"
+        Height="560"
+        MinWidth="640"
+        MinHeight="420"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="12">
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+      <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" Opacity="0.8" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button Content="Apply selection" Command="{Binding ApplySelectionCommand}" Classes="accent" />
+        <Button Content="Clear" Command="{Binding ClearSeriesCommand}" />
+        <Button Content="Close" Command="{Binding CloseCommand}" Width="90" />
+      </StackPanel>
+    </Grid>
+
+    <Border DockPanel.Dock="Left" Width="240" Classes="card" Padding="8" Margin="0,0,10,0">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Series (max 12)" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <ListBox ItemsSource="{Binding Options}" BorderThickness="0" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ChartSeriesOption">
+              <CheckBox Content="{Binding Title}" IsChecked="{Binding IsSelected}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <Border Classes="card" Padding="8">
+      <Canvas x:Name="PlotCanvas" Background="White" />
+    </Border>
+  </DockPanel>
+</Window>
