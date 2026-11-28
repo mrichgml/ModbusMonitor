@@ -1,0 +1,306 @@
+using ModbusMonitor.Core.Formatting;
+using ModbusMonitor.Core.Models;
+using ModbusMonitor.Core.Transport;
+
+namespace ModbusMonitor.Core.Polling;
+
+/// <summary>
+/// Periodic poll loop for a single MDI document (read or optional write-cycle later).
+/// </summary>
+public sealed class PollEngine : IAsyncDisposable
+{
+    private readonly IModbusSessionFactory _sessionFactory;
+    private readonly object _sync = new();
+    private CancellationTokenSource? _cts;
+    private Task? _loop;
+    private IModbusSession? _session;
+
+    public PollEngine(IModbusSessionFactory sessionFactory)
+    {
+        _sessionFactory = sessionFactory;
+    }
+
+    public ConnectionSettings Connection { get; private set; } = new();
+
+    public PollDefinition Definition { get; private set; } = new();
+
+    public IReadOnlyList<RegisterCell> Cells { get; private set; } = [];
+
+    public bool IsConnected => _session?.IsConnected == true;
+
+    public bool IsPolling { get; private set; }
+
+    public long TxCount { get; private set; }
+
+    public long ErrorCount { get; private set; }
+
+    public string? LastError { get; private set; }
+
+    public TimeSpan LastDuration { get; private set; }
+
+    public event EventHandler? StateChanged;
+
+    public event EventHandler? CellsUpdated;
+
+    public void Configure(ConnectionSettings connection, PollDefinition definition)
+    {
+        Connection = connection.Clone();
+        Definition = definition.Clone();
+        RebuildCells();
+        RaiseState();
+    }
+
+    public async Task ConnectAsync(CancellationToken cancellationToken = default)
+    {
+        await StopPollingAsync().ConfigureAwait(false);
+
+        if (_session is not null)
+        {
+            await _session.DisposeAsync().ConfigureAwait(false);
+            _session = null;
+        }
+
+        _session = _sessionFactory.Create(Connection);
+        await _session.ConnectAsync(cancellationToken).ConfigureAwait(false);
+        RaiseState();
+    }
+
+    public async Task DisconnectAsync()
+    {
+        await StopPollingAsync().ConfigureAwait(false);
+        if (_session is not null)
+        {
+            await _session.DisposeAsync().ConfigureAwait(false);
+            _session = null;
+        }
+
+        RaiseState();
+    }
+
+    public void StartPolling()
+    {
+        if (_session is null || !Definition.PollingEnabled)
+        {
+            return;
+        }
+
+        if (_loop is not null)
+        {
+            return;
+        }
+
+        _cts = new CancellationTokenSource();
+        IsPolling = true;
+        RaiseState();
+        _loop = Task.Run(() => RunLoopAsync(_cts.Token));
+    }
+
+    public async Task StopPollingAsync()
+    {
+        if (_cts is null)
+        {
+            IsPolling = false;
+            return;
+        }
+
+        _cts.Cancel();
+        try
+        {
+            if (_loop is not null)
+            {
+                await _loop.ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // expected
+        }
+        finally
+        {
+            _cts.Dispose();
+            _cts = null;
+            _loop = null;
+            IsPolling = false;
+            RaiseState();
+        }
+    }
+
+    public async Task PollOnceAsync(CancellationToken cancellationToken = default)
+    {
+        if (_session is null)
+        {
+            throw new InvalidOperationException("Not connected.");
+        }
+
+        var result = await _session.ReadAsync(Definition, cancellationToken).ConfigureAwait(false);
+        ApplyResult(result);
+    }
+
+    public async Task WriteAsync(ushort address, ushort[] values, bool coils, CancellationToken cancellationToken = default)
+    {
+        if (_session is null)
+        {
+            throw new InvalidOperationException("Not connected.");
+        }
+
+        if (coils)
+        {
+            var bits = values.Select(v => v != 0).ToArray();
+            if (bits.Length == 1)
+            {
+                await _session.WriteSingleCoilAsync(Definition.SlaveId, address, bits[0], cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                await _session.WriteMultipleCoilsAsync(Definition.SlaveId, address, bits, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        else if (values.Length == 1)
+        {
+            await _session.WriteSingleRegisterAsync(Definition.SlaveId, address, values[0], cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            await _session.WriteMultipleRegistersAsync(Definition.SlaveId, address, values, cancellationToken).ConfigureAwait(false);
+        }
+
+        TxCount++;
+        RaiseState();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await DisconnectAsync().ConfigureAwait(false);
+    }
+
+    private async Task RunLoopAsync(CancellationToken cancellationToken)
+    {
+        while (!cancellationToken.IsCancellationRequested)
+        {
+            var started = DateTime.UtcNow;
+            try
+            {
+                if (_session is null)
+                {
+                    break;
+                }
+
+                var result = await _session.ReadAsync(Definition, cancellationToken).ConfigureAwait(false);
+                ApplyResult(result);
+
+                if (!result.Success && Definition.DisableOnError)
+                {
+                    IsPolling = false;
+                    RaiseState();
+                    break;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+            catch (Exception ex)
+            {
+                LastError = ex.Message;
+                ErrorCount++;
+                RaiseState();
+                if (Definition.DisableOnError)
+                {
+                    IsPolling = false;
+                    RaiseState();
+                    break;
+                }
+            }
+
+            var elapsed = DateTime.UtcNow - started;
+            var delay = Math.Max(0, Definition.ScanRateMs - (int)elapsed.TotalMilliseconds);
+            delay = Math.Max(delay, Connection.DelayBetweenPollsMs);
+            if (delay > 0)
+            {
+                try
+                {
+                    await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+            }
+        }
+
+        IsPolling = false;
+        RaiseState();
+    }
+
+    private void ApplyResult(PollResult result)
+    {
+        TxCount++;
+        LastDuration = result.Duration;
+
+        if (!result.Success)
+        {
+            ErrorCount++;
+            LastError = result.ErrorMessage;
+            foreach (var cell in Cells)
+            {
+                cell.HasError = true;
+            }
+
+            RaiseState();
+            CellsUpdated?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        LastError = null;
+        lock (_sync)
+        {
+            if (Definition.IsCoilOrDiscrete)
+            {
+                for (var i = 0; i < Cells.Count && i < result.Bits.Length; i++)
+                {
+                    var cell = Cells[i];
+                    cell.BoolValue = result.Bits[i];
+                    cell.RawValue = (ushort)(result.Bits[i] ? 1 : 0);
+                    cell.DisplayValue = RegisterFormatter.Format([], i, cell.Format, bitValue: result.Bits[i], scale: cell.Scale, offset: cell.Offset);
+                    cell.HasError = false;
+                    cell.LastUpdated = result.Timestamp;
+                }
+            }
+            else
+            {
+                for (var i = 0; i < Cells.Count && i < result.Registers.Length; i++)
+                {
+                    var cell = Cells[i];
+                    cell.RawValue = result.Registers[i];
+                    cell.DisplayValue = RegisterFormatter.Format(result.Registers, i, cell.Format, scale: cell.Scale, offset: cell.Offset);
+                    cell.HasError = false;
+                    cell.LastUpdated = result.Timestamp;
+                }
+            }
+        }
+
+        RaiseState();
+        CellsUpdated?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void RebuildCells()
+    {
+        var cells = new List<RegisterCell>(Definition.Quantity);
+        for (var i = 0; i < Definition.Quantity; i++)
+        {
+            cells.Add(new RegisterCell
+            {
+                Index = i,
+                Address = (ushort)(Definition.Address + i),
+                Format = Definition.IsCoilOrDiscrete ? Enums.DisplayFormat.Boolean : Definition.DefaultDisplayFormat,
+                Name = string.Empty,
+                DisplayValue = "—"
+            });
+        }
+
+        Cells = cells;
+        CellsUpdated?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void RaiseState() => StateChanged?.Invoke(this, EventArgs.Empty);
+}

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ModbusMonitor.App/ModbusMonitor.App.csproj" />
+    <Project Path="src/ModbusMonitor.Core/ModbusMonitor.Core.csproj" />
+    <Project Path="src/ModbusMonitor.Licensing/ModbusMonitor.Licensing.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ModbusMonitor.Tests/ModbusMonitor.Tests.csproj" />
+  </Folder>
+</Solution>

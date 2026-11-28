@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusMonitor.App.ViewModels"
+        x:Class="ModbusMonitor.App.Views.PollDefinitionEditorWindow"
+        x:DataType="vm:PollDefinitionEditorViewModel"
+        Title="Read / Write Definition"
+        Width="480"
+        Height="560"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+  <DockPanel Margin="20">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" Width="100" />
+      <Button Content="OK" Command="{Binding AcceptCommand}" Classes="accent" Width="100" />
+    </StackPanel>
+
+    <StackPanel Spacing="8">
+      <TextBlock Text="Poll definition" Classes="h2" />
+
+      <TextBlock Text="Slave ID" Opacity="0.7" />
+      <NumericUpDown Value="{Binding SlaveId}" Minimum="0" Maximum="255" FormatString="0" />
+
+      <TextBlock Text="Function" Opacity="0.7" />
+      <ComboBox ItemsSource="{Binding ReadFunctions}" SelectedItem="{Binding Function}" HorizontalAlignment="Stretch" />
+
+      <TextBlock Text="Address (protocol / base 0)" Opacity="0.7" />
+      <NumericUpDown Value="{Binding Address}" Minimum="0" Maximum="65535" FormatString="0" />
+
+      <TextBlock Text="Quantity" Opacity="0.7" />
+      <NumericUpDown Value="{Binding Quantity}" Minimum="1" Maximum="2000" FormatString="0" />
+
+      <TextBlock Text="Scan rate (ms)" Opacity="0.7" />
+      <NumericUpDown Value="{Binding ScanRateMs}" Minimum="0" Maximum="3600000" FormatString="0" />
+
+      <TextBlock Text="Default display format" Opacity="0.7" />
+      <ComboBox ItemsSource="{Binding DisplayFormats}" SelectedItem="{Binding DefaultDisplayFormat}" HorizontalAlignment="Stretch" />
+
+      <CheckBox Content="Enable periodic polling" IsChecked="{Binding PollingEnabled}" Margin="0,8,0,0" />
+      <CheckBox Content="Disable on error" IsChecked="{Binding DisableOnError}" />
+      <CheckBox Content="Show PLC addresses (base 1)" IsChecked="{Binding UsePlcAddresses}" />
+    </StackPanel>
+  </DockPanel>
+</Window>

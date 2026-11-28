@@ -1,0 +1,34 @@
+# Issues & backlog
+
+Track known gaps and follow-ups. Prefer linking PRs when closing items.
+
+## Open
+
+| ID | Severity | Area | Description |
+|----|----------|------|-------------|
+| I-001 | High | Feature | Address scan (Alt+A) — read address range, list OK/fail |
+| I-002 | High | Feature | Slave scan — probe slave ID range on current connection |
+| I-003 | Medium | Feature | Data logging to CSV / text (Excel optional later) |
+| I-004 | Medium | Feature | Real-time charting (up to 12 series) |
+| I-005 | Medium | Feature | Conditional colors + value names dictionaries |
+| I-006 | Medium | Feature | Mask write (FC22), read/write multiple (FC23), diagnostics (FC08), device ID (FC43) |
+| I-007 | Medium | UX | Floating undocked document windows in addition to tabs |
+| I-008 | Medium | Licensing | Replace `MM-` placeholder with signed license / purchase flow |
+| I-009 | Low | Transport | Modbus/TCP Security (TLS, port 802) |
+| I-010 | Low | UX | Context help (F1), print/export grid |
+| I-011 | Low | UX | Enron/Daniel 32-bit register mode |
+| I-012 | Medium | Reliability | Connection share option when multiple windows use same serial port (mutex) |
+| I-013 | Low | Packaging | Publish single-file self-contained builds for win-x64 / linux-x64 |
+| I-014 | Low | Tests | Integration tests against a loopback Modbus slave |
+
+## Resolved
+
+| ID | Resolved | Notes |
+|----|----------|-------|
+| — | — | None yet (project bootstrap) |
+
+## Process
+
+1. Log bugs/gaps here when discovered during development or review.
+2. Move items to **Resolved** with date + short note when fixed.
+3. Summarize meaningful closures in `progress.md`.

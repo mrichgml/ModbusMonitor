@@ -1,0 +1,80 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ModbusMonitor.App.App"
+             xmlns:local="using:ModbusMonitor.App"
+             RequestedThemeVariant="Dark">
+
+  <Application.DataTemplates>
+    <local:ViewLocator />
+  </Application.DataTemplates>
+
+  <Application.Resources>
+    <SolidColorBrush x:Key="AppBg0">#0B1220</SolidColorBrush>
+    <SolidColorBrush x:Key="AppBg1">#121A2B</SolidColorBrush>
+    <SolidColorBrush x:Key="AppBg2">#1A2438</SolidColorBrush>
+    <SolidColorBrush x:Key="AppAccent">#2DD4BF</SolidColorBrush>
+    <SolidColorBrush x:Key="AppAccentMuted">#0F766E</SolidColorBrush>
+    <SolidColorBrush x:Key="AppText">#E8EEF8</SolidColorBrush>
+    <SolidColorBrush x:Key="AppWarn">#F59E0B</SolidColorBrush>
+  </Application.Resources>
+
+  <Application.Styles>
+    <Fluent2Theme />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{StaticResource AppBg0}" />
+      <Setter Property="Foreground" Value="{StaticResource AppText}" />
+      <Setter Property="FontFamily" Value="Segoe UI Variable, Inter, IBM Plex Sans, sans-serif" />
+    </Style>
+
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{StaticResource AppBg1}" />
+      <Setter Property="BorderBrush" Value="#243149" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="Border.toolbar">
+      <Setter Property="Background" Value="{StaticResource AppBg1}" />
+      <Setter Property="BorderBrush" Value="#243149" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="Border.license">
+      <Setter Property="Background" Value="#422006" />
+      <Setter Property="BorderBrush" Value="#F59E0B" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+
+    <Style Selector="Border.statusbar">
+      <Setter Property="Background" Value="{StaticResource AppBg1}" />
+      <Setter Property="BorderBrush" Value="#243149" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+
+    <Style Selector="Button.accent">
+      <Setter Property="Background" Value="{StaticResource AppAccentMuted}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="Button.accent:pointerover">
+      <Setter Property="Background" Value="{StaticResource AppAccent}" />
+      <Setter Property="Foreground" Value="#042F2E" />
+    </Style>
+
+    <Style Selector="DataGrid">
+      <Setter Property="Background" Value="{StaticResource AppBg1}" />
+      <Setter Property="RowBackground" Value="{StaticResource AppBg1}" />
+    </Style>
+
+    <Style Selector="TabControl">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+  </Application.Styles>
+</Application>

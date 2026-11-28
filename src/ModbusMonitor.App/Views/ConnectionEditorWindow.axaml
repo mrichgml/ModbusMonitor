@@ -1,0 +1,72 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusMonitor.App.ViewModels"
+        x:Class="ModbusMonitor.App.Views.ConnectionEditorWindow"
+        x:DataType="vm:ConnectionEditorViewModel"
+        Title="Connection"
+        Width="520"
+        Height="600"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+  <DockPanel Margin="20">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" Width="100" />
+      <Button Content="OK" Command="{Binding AcceptCommand}" Classes="accent" Width="100" />
+    </StackPanel>
+
+    <ScrollViewer>
+      <StackPanel Spacing="12">
+        <TextBlock Text="Connection setup" Classes="h2" />
+
+        <TextBlock Text="Display name" Opacity="0.7" />
+        <TextBox Text="{Binding DisplayName}" />
+
+        <TextBlock Text="Connection type" Opacity="0.7" />
+        <ComboBox ItemsSource="{Binding ConnectionTypes}" SelectedItem="{Binding ConnectionType}" HorizontalAlignment="Stretch" />
+
+        <Border IsVisible="{Binding IsEthernet}" Classes="card" Padding="12" CornerRadius="10">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Ethernet" FontWeight="SemiBold" />
+            <TextBlock Text="Host / IP" Opacity="0.7" />
+            <TextBox Text="{Binding Host}" />
+            <TextBlock Text="Port" Opacity="0.7" />
+            <NumericUpDown Value="{Binding Port}" Minimum="1" Maximum="65535" FormatString="0" />
+            <TextBlock Text="Connect timeout (ms)" Opacity="0.7" />
+            <NumericUpDown Value="{Binding ConnectTimeoutMs}" Minimum="100" Maximum="60000" FormatString="0" />
+          </StackPanel>
+        </Border>
+
+        <Border IsVisible="{Binding IsSerial}" Classes="card" Padding="12" CornerRadius="10">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Serial" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Content="Refresh ports" Command="{Binding RefreshPortsCommand}" />
+            </Grid>
+            <TextBlock Text="Port" Opacity="0.7" />
+            <ComboBox ItemsSource="{Binding SerialPorts}" SelectedItem="{Binding PortName}" HorizontalAlignment="Stretch" />
+            <TextBlock Text="Baud rate" Opacity="0.7" />
+            <ComboBox ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" HorizontalAlignment="Stretch" />
+            <TextBlock Text="Data bits" Opacity="0.7" />
+            <NumericUpDown Value="{Binding DataBits}" Minimum="5" Maximum="8" FormatString="0" />
+            <TextBlock Text="Parity" Opacity="0.7" />
+            <ComboBox ItemsSource="{Binding Parities}" SelectedItem="{Binding Parity}" HorizontalAlignment="Stretch" />
+            <TextBlock Text="Stop bits" Opacity="0.7" />
+            <ComboBox ItemsSource="{Binding StopBitsValues}" SelectedItem="{Binding StopBits}" HorizontalAlignment="Stretch" />
+            <CheckBox Content="RTS enable" IsChecked="{Binding RtsEnable}" />
+            <CheckBox Content="DTR enable" IsChecked="{Binding DtrEnable}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="12" CornerRadius="10">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Timing" FontWeight="SemiBold" />
+            <TextBlock Text="Response timeout (ms)" Opacity="0.7" />
+            <NumericUpDown Value="{Binding ResponseTimeoutMs}" Minimum="50" Maximum="60000" FormatString="0" />
+            <TextBlock Text="Delay between polls (ms)" Opacity="0.7" />
+            <NumericUpDown Value="{Binding DelayBetweenPollsMs}" Minimum="0" Maximum="60000" FormatString="0" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

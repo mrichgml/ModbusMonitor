@@ -1,0 +1,138 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusMonitor.App.ViewModels"
+        xmlns:views="using:ModbusMonitor.App.Views"
+        x:Class="ModbusMonitor.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Modbus Monitor"
+        Width="1280"
+        Height="800"
+        MinWidth="900"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+
+  <Design.DataContext>
+    <vm:MainViewModel />
+  </Design.DataContext>
+
+  <DockPanel>
+    <!-- License banner -->
+    <Border DockPanel.Dock="Top"
+            Classes="license"
+            Padding="12,8"
+            IsVisible="{Binding LicenseBanner, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+        <TextBlock Text="{Binding LicenseBanner}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1"
+                 Width="220"
+                 PlaceholderText="License key (MM-...)"
+                 Text="{Binding LicenseKeyInput}"
+                 Margin="12,0,8,0"
+                 IsVisible="{Binding IsLicenseBlocking}" />
+        <Button Grid.Column="2"
+                Content="Activate"
+                Command="{Binding ActivateLicenseCommand}"
+                Margin="0,0,8,0" />
+        <TextBlock Grid.Column="3"
+                   Text="{Binding LicenseFeedback}"
+                   VerticalAlignment="Center"
+                   Opacity="0.8" />
+      </Grid>
+    </Border>
+
+    <!-- Menu -->
+    <Menu DockPanel.Dock="Top">
+      <MenuItem Header="_File">
+        <MenuItem Header="_New poll window" Command="{Binding AddDocumentCommand}" HotKey="Ctrl+N" />
+        <MenuItem Header="_Close window" Command="{Binding CloseDocumentCommand}" HotKey="Ctrl+W" />
+        <Separator />
+        <MenuItem Header="_Save workspace…" Click="OnSaveWorkspace" />
+        <MenuItem Header="_Open workspace…" Click="OnOpenWorkspace" />
+        <Separator />
+        <MenuItem Header="E_xit" Click="OnExit" />
+      </MenuItem>
+      <MenuItem Header="_Connection">
+        <MenuItem Header="_Connection setup…" Click="OnConnectionSetup" HotKey="F3" />
+        <MenuItem Header="_Connect" Command="{Binding ConnectSelectedCommand}" />
+        <MenuItem Header="_Disconnect" Command="{Binding DisconnectSelectedCommand}" />
+      </MenuItem>
+      <MenuItem Header="_Setup">
+        <MenuItem Header="_Read/Write definition…" Click="OnPollDefinition" HotKey="F8" />
+        <MenuItem Header="_Read once" Command="{Binding PollOnceSelectedCommand}" HotKey="F6" />
+      </MenuItem>
+      <MenuItem Header="_Display">
+        <MenuItem Header="Unsigned 16" Click="OnFormatUnsigned" />
+        <MenuItem Header="Signed 16" Click="OnFormatSigned" />
+        <MenuItem Header="Hex" Click="OnFormatHex" />
+        <MenuItem Header="Float32 BE" Click="OnFormatFloat" />
+        <MenuItem Header="Int32 BE" Click="OnFormatInt32" />
+      </MenuItem>
+      <MenuItem Header="_Functions">
+        <MenuItem Header="_Write selected value…" Click="OnWriteValue" />
+      </MenuItem>
+      <MenuItem Header="_View">
+        <MenuItem Header="Show traffic" ToggleType="CheckBox" IsChecked="{Binding ShowTraffic}" />
+      </MenuItem>
+    </Menu>
+
+    <!-- Status -->
+    <Border DockPanel.Dock="Bottom" Classes="statusbar" Padding="12,6">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="Each MDI window owns its own Modbus connection (port / host / slave)." Opacity="0.7" />
+        <TextBlock Grid.Column="1" Text="{Binding LicenseBanner}" Opacity="0.7" />
+      </Grid>
+    </Border>
+
+    <!-- Traffic -->
+    <Border DockPanel.Dock="Bottom"
+            Height="160"
+            Margin="12,0,12,8"
+            Classes="card"
+            IsVisible="{Binding ShowTraffic}"
+            CornerRadius="12"
+            Padding="10">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+          <TextBlock Text="Communication traffic" FontWeight="SemiBold" />
+          <Button Grid.Column="1" Content="Clear" Command="{Binding ClearTrafficCommand}" />
+        </Grid>
+        <ListBox ItemsSource="{Binding Traffic.Entries}"
+                 FontFamily="Consolas,Menlo,monospace"
+                 FontSize="12"
+                 Background="Transparent"
+                 BorderThickness="0">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding}" TextWrapping="NoWrap" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <!-- Documents (tabbed MDI) -->
+    <DockPanel Margin="12">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
+        <Button Content="+ New window" Command="{Binding AddDocumentCommand}" Classes="accent" />
+        <Button Content="Connection…" Click="OnConnectionSetup" />
+        <Button Content="Definition…" Click="OnPollDefinition" />
+        <Button Content="Write…" Click="OnWriteValue" />
+      </StackPanel>
+
+      <TabControl ItemsSource="{Binding Documents}"
+                  SelectedItem="{Binding SelectedDocument}">
+        <TabControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PollDocumentViewModel">
+            <TextBlock Text="{Binding Title}" MaxWidth="280" TextTrimming="CharacterEllipsis" />
+          </DataTemplate>
+        </TabControl.ItemTemplate>
+        <TabControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:PollDocumentViewModel">
+            <views:PollDocumentView />
+          </DataTemplate>
+        </TabControl.ContentTemplate>
+      </TabControl>
+    </DockPanel>
+  </DockPanel>
+</Window>

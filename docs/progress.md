@@ -1,0 +1,37 @@
+# Progress
+
+Living log of what landed. Newest entries at the top.
+
+## 2026-11-28 — Initial scaffold
+
+### Delivered
+
+- Solution targeting **.NET 10**
+- Avalonia 12 MVVM desktop app (Fluent2, dark industrial theme)
+- Core library with NModbus transports:
+  - Serial RTU / ASCII
+  - Modbus TCP / UDP
+  - RTU/ASCII over TCP / UDP
+- Poll engine with configurable **scan rate** (periodic submits/reads)
+- Tabbed MDI; **each window has its own connection**
+- Read FC 01–04; write FC 05, 06, 15, 16
+- Display formats: U16, S16, Hex, Binary, ASCII-Hex, Int32/UInt32/Float32 (endian variants), Int64/UInt64/Double (subset), Boolean
+- Traffic pane
+- Workspace save/open (`.mmws`)
+- Trial license service (30-minute accumulated runtime) + activate UI
+- MSTest coverage for formatter, workspace, license, poll cell setup
+- Docs: README, architecture, progress, issues, feature parity
+
+### How to verify
+
+```bash
+dotnet test
+dotnet run --project src/ModbusMonitor.App
+```
+
+Point a window at a Modbus slave (or simulator on `127.0.0.1:502`), set definition, Connect.
+
+### Notes
+
+- Dev license keys: prefix `MM-` (example `MM-DEV-TEST-KEY`)
+- Trial state stored under local application data (`ModbusMonitor/license.json`)
