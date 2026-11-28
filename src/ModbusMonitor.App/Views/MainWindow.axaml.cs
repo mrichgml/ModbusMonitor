@@ -205,6 +205,36 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void OnSlaveScan(object? sender, RoutedEventArgs e)
+    {
+        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        {
+            return;
+        }
+
+        var doc = Vm.ActiveDocument;
+        if (doc.ActiveSession is null || !doc.IsConnected)
+        {
+            doc.LastError = "Connect before running a slave scan.";
+            return;
+        }
+
+        var wasPolling = doc.IsPolling;
+        if (wasPolling)
+        {
+            await doc.StopPollingCommand.ExecuteAsync(null);
+        }
+
+        var vm = new SlaveScanViewModel(doc.ActiveSession, doc.Function, (ushort)doc.Address);
+        var window = new SlaveScanWindow(vm);
+        await window.ShowDialog(this);
+
+        if (wasPolling)
+        {
+            doc.StartPollingCommand.Execute(null);
+        }
+    }
+
     private async void OnStartTrafficRecording(object? sender, RoutedEventArgs e)
     {
         if (Vm is null || Vm.IsTrafficRecording)

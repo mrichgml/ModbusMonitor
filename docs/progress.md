@@ -15,6 +15,15 @@ Restart the app (close any running instance first), then confirm Slave ID / Addr
 
 ---
 
+## 2026-11-28 — Slave scan (I-002)
+
+### Delivered
+
+- **Functions → Slave scan…** (Alt+S) probes a slave ID range on the active connection
+- Reuses `ModbusScanner.ScanSlavesAsync` with live OK/Fail results
+
+---
+
 ## 2026-11-28 — Address scan (I-001)
 
 ### Delivered

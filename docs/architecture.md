@@ -25,6 +25,7 @@ ModbusMonitor.Tests ──► Core + Licensing
 | `PollEngine` | Periodic read loop, counters, cell updates |
 | `RegisterFormatter` | Display / parse 16–64 bit formats + scaling |
 | `TrafficLog` | Shared TX/RX/ERR ring buffer + optional append-to-file recording |
+| `ModbusScanner` | Address range + slave ID probing over a live session |
 | `WorkspaceService` | JSON `.mmws` persistence |
 
 ### Licensing
