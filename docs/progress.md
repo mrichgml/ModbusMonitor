@@ -2,13 +2,46 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-28 — Readable NumericUpDown widths
+
+### Fixed
+
+- Global `NumericUpDown` style sets explicit width/height so spinner buttons no longer crush the value text
+- Connection + poll definition rows use a wrapping layout; **Display columns** (1–8) is labeled clearly next to Quantity
+
+### Verify
+
+Restart the app (close any running instance first), then confirm Slave ID / Address / Quantity / Display columns show their numbers.
+
+---
+
+## 2026-11-28 — Traffic recording to logfile
+
+### Delivered
+
+- Communication traffic pane: **Start recording…** / **Stop** / **Save snapshot…** / Clear
+- Start recording picks a `.log` file and appends TX/RX/ERR lines until Stop
+- Save snapshot dumps the current in-memory ring buffer without starting a session
+
+---
+
+## 2026-11-28 — License banner hide + dev deactivate
+
+### Delivered
+
+- Real license (`MM-…` but not `MM-DEV-…`) hides the activation banner
+- Development keys (`MM-DEV-…`) keep a strip with **Deactivate** only
+- Trial/expired still show key entry + Activate
+
+---
+
 ## 2026-11-28 — Classic UI + spreadsheet grid + license entry
 
 ### Delivered
 
 - Light classic chrome (flat borders, Segoe UI, blue accent) instead of dark Fluent styling
 - Register values shown in a **DataGrid** with full grid lines (Addr / Name / Value / Fmt groups)
-- License key **TextBox** and **Activate** always visible and editable (not gated on trial expiry)
+- License strip for trial/expired activation (later refined: hide when licensed)
 
 ### Verify
 
@@ -24,7 +57,7 @@ Confirm the yellow license strip accepts keys while trial is still active, and t
 
 ### Delivered
 
-- Register view supports 1–8 side-by-side **Addr / Name / Value / Format** groups via **Columns**
+- Register view supports 1–8 side-by-side **Addr / Name / Value / Format** groups via **Display columns**
 - Name column width reduced; layout fills down each group then across
 - Removed redundant toolbar **+ New tab** (tab-strip **+** remains)
 

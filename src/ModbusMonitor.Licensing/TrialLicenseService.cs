@@ -75,8 +75,9 @@ public sealed class TrialLicenseService : ILicenseService
             return false;
         }
 
-        // Placeholder validation: accept keys starting with MM- for development.
-        // Replace with signature / server check before shipping paid builds.
+        // Placeholder validation: accept keys starting with MM-.
+        // MM-DEV-… = development/test (banner keeps Deactivate).
+        // Other MM-… = treated as real (banner hides). Replace with signed checks later.
         if (!licenseKey.StartsWith("MM-", StringComparison.OrdinalIgnoreCase))
         {
             message = "Unrecognized license key format. Expected prefix MM-.";
@@ -90,7 +91,9 @@ public sealed class TrialLicenseService : ILicenseService
             RefreshStatus();
         }
 
-        message = "License activated.";
+        message = IsDevKey(licenseKey)
+            ? "Development license activated."
+            : "License activated.";
         return true;
     }
 
@@ -109,13 +112,17 @@ public sealed class TrialLicenseService : ILicenseService
         LicenseStatus status;
         if (_licenseKey is not null)
         {
+            var isDev = IsDevKey(_licenseKey);
             status = new LicenseStatus
             {
                 Kind = LicenseKind.Licensed,
                 RemainingRuntime = TimeSpan.MaxValue,
                 TrialLimit = _trialLimit,
                 LicenseKeyMasked = Mask(_licenseKey),
-                Message = "Licensed"
+                IsDevelopmentLicense = isDev,
+                Message = isDev
+                    ? $"Development license ({Mask(_licenseKey)})"
+                    : "Licensed"
             };
         }
         else
@@ -179,6 +186,9 @@ public sealed class TrialLicenseService : ILicenseService
         };
         File.WriteAllText(_storePath, JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true }));
     }
+
+    internal static bool IsDevKey(string key) =>
+        key.StartsWith("MM-DEV-", StringComparison.OrdinalIgnoreCase);
 
     private static string Mask(string key) =>
         key.Length <= 6 ? "******" : $"{key[..3]}***{key[^3..]}";

@@ -35,6 +35,48 @@ public sealed class TrialLicenseServiceTests
             Assert.IsTrue(svc.TryActivate("MM-DEV-TEST-KEY", out _));
             Assert.AreEqual(LicenseKind.Licensed, svc.Current.Kind);
             Assert.IsTrue(svc.Current.CanUseApp);
+            Assert.IsTrue(svc.Current.IsDevelopmentLicense);
+        }
+        finally
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Real_License_Is_Not_Marked_Development()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"mm-license-{Guid.NewGuid():N}.json");
+        try
+        {
+            var svc = new TrialLicenseService(path, TimeSpan.FromSeconds(1));
+            Assert.IsTrue(svc.TryActivate("MM-PROD-LICENSE-01", out _));
+            Assert.AreEqual(LicenseKind.Licensed, svc.Current.Kind);
+            Assert.IsFalse(svc.Current.IsDevelopmentLicense);
+        }
+        finally
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Deactivate_Clears_Development_License()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"mm-license-{Guid.NewGuid():N}.json");
+        try
+        {
+            var svc = new TrialLicenseService(path, TimeSpan.FromMinutes(5));
+            Assert.IsTrue(svc.TryActivate("MM-DEV-TEST-KEY", out _));
+            svc.Deactivate();
+            Assert.AreEqual(LicenseKind.Trial, svc.Current.Kind);
+            Assert.IsFalse(svc.Current.IsDevelopmentLicense);
         }
         finally
         {

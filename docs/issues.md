@@ -25,8 +25,11 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 | ID | Resolved | Notes |
 |----|----------|-------|
 | I-007 | 2026-11-28 | Explicit DOCUMENT TABS strip; Undock (⧉ / double-click / Ctrl+Shift+U) opens owned floating window; Redock returns to tabs |
-| I-015 | 2026-11-28 | License key entry always available (not only when trial expired / blocking) |
+| I-015 | 2026-11-28 | License key entry available during trial/expired (not only when blocking) |
 | I-016 | 2026-11-28 | Classic light theme + DataGrid spreadsheet register view |
+| I-017 | 2026-11-28 | Real license hides activate banner; `MM-DEV-` keys show Deactivate |
+| I-018 | 2026-11-28 | NumericUpDown fields (Slave ID, etc.) were too narrow; value text clipped by spinners |
+| I-019 | 2026-11-28 | Traffic pane Start/Stop recording to logfile + Save snapshot |
 
 ## Process
 

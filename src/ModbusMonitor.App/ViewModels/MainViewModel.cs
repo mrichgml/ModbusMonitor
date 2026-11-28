@@ -31,6 +31,9 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         _services.License.StatusChanged += (_, _) => Dispatcher.UIThread.Post(RefreshLicense);
         RefreshLicense();
 
+        Traffic.RecordingStateChanged += (_, _) => Dispatcher.UIThread.Post(RefreshTrafficRecording);
+        RefreshTrafficRecording();
+
         _licenseTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _licenseTimer.Tick += (_, _) =>
         {
@@ -64,11 +67,26 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     [ObservableProperty] private bool _isLicenseBlocking;
 
+    /// <summary>Trial/expired: show key entry. Hidden when a real license is active.</summary>
+    [ObservableProperty] private bool _isLicenseStripVisible;
+
+    /// <summary>Key + Activate controls (not shown for licensed states).</summary>
+    [ObservableProperty] private bool _showLicenseActivationControls;
+
+    /// <summary>Only for development keys (<c>MM-DEV-…</c>).</summary>
+    [ObservableProperty] private bool _showLicenseDeactivate;
+
     [ObservableProperty] private string _licenseKeyInput = string.Empty;
 
     [ObservableProperty] private string _licenseFeedback = string.Empty;
 
     [ObservableProperty] private bool _showTraffic = true;
+
+    [ObservableProperty] private bool _isTrafficRecording;
+
+    [ObservableProperty] private bool _canStartTrafficRecording = true;
+
+    [ObservableProperty] private string _trafficRecordingStatus = "Not recording";
 
     [ObservableProperty] private string _documentStripHint =
         "Each tab is a separate Modbus session. Use Undock to float a window inside the app.";
@@ -233,7 +251,30 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     }
 
     [RelayCommand]
+    private void DeactivateLicense()
+    {
+        _services.License.Deactivate();
+        LicenseFeedback = "Development license deactivated.";
+        RefreshLicense();
+    }
+
+    [RelayCommand]
     private void ClearTraffic() => Traffic.Clear();
+
+    [RelayCommand]
+    private void StopTrafficRecording()
+    {
+        Traffic.StopRecording();
+        RefreshTrafficRecording();
+    }
+
+    public void StartTrafficRecording(string path)
+    {
+        Traffic.StartRecording(path);
+        RefreshTrafficRecording();
+    }
+
+    public void SaveTrafficSnapshot(string path) => Traffic.SaveSnapshot(path);
 
     public async Task SaveWorkspaceAsync(string path)
     {
@@ -268,6 +309,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         _licenseTimer.Stop();
+        Traffic.StopRecording();
         foreach (var doc in Documents.ToList())
         {
             if (doc.IsFloating)
@@ -280,6 +322,15 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
         Documents.Clear();
         DockedDocuments.Clear();
+    }
+
+    private void RefreshTrafficRecording()
+    {
+        IsTrafficRecording = Traffic.IsRecording;
+        CanStartTrafficRecording = !Traffic.IsRecording;
+        TrafficRecordingStatus = Traffic.IsRecording
+            ? $"Recording → {Traffic.RecordingPath}"
+            : "Not recording";
     }
 
     private void OnDocumentsChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
@@ -329,5 +380,16 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         var status = _services.License.Current;
         LicenseBanner = status.Message;
         IsLicenseBlocking = !status.CanUseApp;
+
+        var isLicensed = status.Kind == LicenseKind.Licensed;
+        ShowLicenseDeactivate = isLicensed && status.IsDevelopmentLicense;
+        ShowLicenseActivationControls = !isLicensed;
+        // Real licenses hide the strip; trial/expired and development licenses keep it.
+        IsLicenseStripVisible = !isLicensed || status.IsDevelopmentLicense;
+
+        if (isLicensed && !status.IsDevelopmentLicense)
+        {
+            LicenseFeedback = string.Empty;
+        }
     }
 }

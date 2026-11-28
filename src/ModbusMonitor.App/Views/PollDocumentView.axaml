@@ -25,8 +25,8 @@
           </StackPanel>
         </Grid>
 
-        <Grid ColumnDefinitions="180,*,100,110" ColumnSpacing="8">
-          <StackPanel Spacing="2">
+        <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="8">
+          <StackPanel Spacing="2" Width="180">
             <TextBlock Text="Transport" Opacity="0.7" />
             <ComboBox ItemsSource="{Binding ConnectionTypes}"
                       SelectedItem="{Binding ConnectionType}"
@@ -34,14 +34,14 @@
                       HorizontalAlignment="Stretch" />
           </StackPanel>
 
-          <StackPanel Grid.Column="1" Spacing="2" IsVisible="{Binding IsEthernet}">
+          <StackPanel Spacing="2" MinWidth="220" Width="280" IsVisible="{Binding IsEthernet}">
             <TextBlock Text="IP address / host" Opacity="0.7" />
             <TextBox Text="{Binding Host}"
                      PlaceholderText="e.g. 192.168.1.10"
                      IsEnabled="{Binding CanEditConnection}" />
           </StackPanel>
 
-          <StackPanel Grid.Column="1" Spacing="2" IsVisible="{Binding IsSerial}">
+          <StackPanel Spacing="2" MinWidth="220" Width="280" IsVisible="{Binding IsSerial}">
             <TextBlock Text="Serial port" Opacity="0.7" />
             <Grid ColumnDefinitions="*,Auto">
               <ComboBox ItemsSource="{Binding SerialPorts}"
@@ -54,14 +54,14 @@
             </Grid>
           </StackPanel>
 
-          <StackPanel Grid.Column="2" Spacing="2" IsVisible="{Binding IsEthernet}">
+          <StackPanel Spacing="2" Width="130" IsVisible="{Binding IsEthernet}">
             <TextBlock Text="Port" Opacity="0.7" />
             <NumericUpDown Value="{Binding Port}"
                            Minimum="1" Maximum="65535" FormatString="0"
                            IsEnabled="{Binding CanEditConnection}" />
           </StackPanel>
 
-          <StackPanel Grid.Column="2" Spacing="2" IsVisible="{Binding IsSerial}">
+          <StackPanel Spacing="2" Width="130" IsVisible="{Binding IsSerial}">
             <TextBlock Text="Baud" Opacity="0.7" />
             <ComboBox ItemsSource="{Binding BaudRates}"
                       SelectedItem="{Binding BaudRate}"
@@ -69,13 +69,13 @@
                       HorizontalAlignment="Stretch" />
           </StackPanel>
 
-          <StackPanel Grid.Column="3" Spacing="2">
+          <StackPanel Spacing="2" Width="130">
             <TextBlock Text="Timeout (ms)" Opacity="0.7" />
             <NumericUpDown Value="{Binding ResponseTimeoutMs}"
                            Minimum="50" Maximum="60000" FormatString="0"
                            IsEnabled="{Binding CanEditConnection}" />
           </StackPanel>
-        </Grid>
+        </WrapPanel>
 
         <Border Height="1" Background="{StaticResource AppBorder}" />
 
@@ -87,34 +87,34 @@
                   Command="{Binding OpenAdvancedDefinitionCommand}" />
         </Grid>
 
-        <Grid ColumnDefinitions="80,190,90,90,70,110,Auto" ColumnSpacing="8">
-          <StackPanel Spacing="2">
+        <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="8">
+          <StackPanel Spacing="2" Width="130">
             <TextBlock Text="Slave ID" Opacity="0.7" />
             <NumericUpDown Value="{Binding SlaveId}" Minimum="0" Maximum="255" FormatString="0" />
           </StackPanel>
-          <StackPanel Grid.Column="1" Spacing="2">
+          <StackPanel Spacing="2" MinWidth="200" Width="240">
             <TextBlock Text="Function" Opacity="0.7" />
             <ComboBox ItemsSource="{Binding ReadFunctions}" SelectedItem="{Binding Function}" HorizontalAlignment="Stretch" />
           </StackPanel>
-          <StackPanel Grid.Column="2" Spacing="2">
+          <StackPanel Spacing="2" Width="130">
             <TextBlock Text="Address" Opacity="0.7" />
             <NumericUpDown Value="{Binding Address}" Minimum="0" Maximum="65535" FormatString="0" />
           </StackPanel>
-          <StackPanel Grid.Column="3" Spacing="2">
+          <StackPanel Spacing="2" Width="130">
             <TextBlock Text="Quantity" Opacity="0.7" />
             <NumericUpDown Value="{Binding Quantity}" Minimum="1" Maximum="2000" FormatString="0" />
           </StackPanel>
-          <StackPanel Grid.Column="4" Spacing="2">
-            <TextBlock Text="Columns" Opacity="0.7"
-                       ToolTip.Tip="Number of Addr / Name / Value / Format groups shown side by side" />
+          <StackPanel Spacing="2" Width="140">
+            <TextBlock Text="Display columns" Opacity="0.7"
+                       ToolTip.Tip="How many Addr / Name / Value / Format groups to show side by side (1–8)" />
             <NumericUpDown Value="{Binding DisplayColumns}" Minimum="1" Maximum="8" FormatString="0" />
           </StackPanel>
-          <StackPanel Grid.Column="5" Spacing="2">
+          <StackPanel Spacing="2" Width="140">
             <TextBlock Text="Scan rate (ms)" Opacity="0.7" />
             <NumericUpDown Value="{Binding ScanRateMs}" Minimum="0" Maximum="3600000" FormatString="0" />
           </StackPanel>
-          <CheckBox Grid.Column="6" Content="Auto poll" IsChecked="{Binding PollingEnabled}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
-        </Grid>
+          <CheckBox Content="Auto poll" IsChecked="{Binding PollingEnabled}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+        </WrapPanel>
       </StackPanel>
     </Border>
 

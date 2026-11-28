@@ -17,27 +17,32 @@
   </Design.DataContext>
 
   <DockPanel>
-    <!-- License strip — key entry always available -->
+    <!-- License strip: trial/expired activation, or Deactivate for MM-DEV- keys only -->
     <Border DockPanel.Dock="Top"
             Classes="license"
-            Padding="8,6">
-      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+            Padding="8,6"
+            IsVisible="{Binding IsLicenseStripVisible}">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
         <TextBlock Text="{Binding LicenseBanner}" VerticalAlignment="Center" />
         <TextBox Grid.Column="1"
                  Width="260"
                  MinHeight="26"
-                 PlaceholderText="License key (MM-...)"
+                 PlaceholderText="License key (MM-… or MM-DEV-…)"
                  Text="{Binding LicenseKeyInput}"
                  Margin="12,0,8,0"
-                 IsEnabled="True"
-                 IsReadOnly="False"
-                 Focusable="True" />
+                 IsVisible="{Binding ShowLicenseActivationControls}" />
         <Button Grid.Column="2"
                 Content="Activate"
                 Command="{Binding ActivateLicenseCommand}"
-                IsEnabled="True"
-                Margin="0,0,8,0" />
-        <TextBlock Grid.Column="3"
+                Margin="0,0,8,0"
+                IsVisible="{Binding ShowLicenseActivationControls}" />
+        <Button Grid.Column="3"
+                Content="Deactivate"
+                Command="{Binding DeactivateLicenseCommand}"
+                Margin="0,0,8,0"
+                IsVisible="{Binding ShowLicenseDeactivate}"
+                ToolTip.Tip="Remove this development license and return to trial" />
+        <TextBlock Grid.Column="4"
                    Text="{Binding LicenseFeedback}"
                    VerticalAlignment="Center"
                    Opacity="0.8" />
@@ -78,6 +83,9 @@
       </MenuItem>
       <MenuItem Header="_View">
         <MenuItem Header="Show traffic" ToggleType="CheckBox" IsChecked="{Binding ShowTraffic}" />
+        <MenuItem Header="Start traffic recording…" Click="OnStartTrafficRecording" />
+        <MenuItem Header="Stop traffic recording" Command="{Binding StopTrafficRecordingCommand}" />
+        <MenuItem Header="Save traffic snapshot…" Click="OnSaveTrafficSnapshot" />
       </MenuItem>
       <MenuItem Header="_Window">
         <MenuItem Header="_New poll tab" Command="{Binding AddDocumentCommand}" />
@@ -103,8 +111,23 @@
             Padding="6">
       <DockPanel>
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
-          <TextBlock Text="Communication traffic" FontWeight="SemiBold" />
-          <Button Grid.Column="1" Content="Clear" Command="{Binding ClearTrafficCommand}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Text="Communication traffic" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding TrafficRecordingStatus}"
+                       Opacity="0.7"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+            <Button Content="Start recording…"
+                    Click="OnStartTrafficRecording"
+                    IsEnabled="{Binding CanStartTrafficRecording}" />
+            <Button Content="Stop"
+                    Command="{Binding StopTrafficRecordingCommand}"
+                    IsEnabled="{Binding IsTrafficRecording}" />
+            <Button Content="Save snapshot…" Click="OnSaveTrafficSnapshot" />
+            <Button Content="Clear" Command="{Binding ClearTrafficCommand}" />
+          </StackPanel>
         </Grid>
         <ListBox ItemsSource="{Binding Traffic.Entries}"
                  FontFamily="Consolas,Menlo,monospace"

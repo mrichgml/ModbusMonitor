@@ -16,7 +16,7 @@ Inspired by [Modbus Poll](https://www.modbustools.com/mbpoll-user-manual.html), 
 | FC 01–04 read, 05/06/15/16 write | Done |
 | Display formats (U16/S16/Hex/Float32/Int32/…) | Done |
 | Multi-column register groups (1–8) | Done |
-| Communication traffic log | Done |
+| Communication traffic log | Done (live pane + file recording) |
 | Workspace save/load (`.mmws`) | Done |
 | Trial runtime paywall hook | Done (30 min default) |
 | Address / slave scan | Planned |
@@ -55,7 +55,7 @@ dotnet test
 ## Licensing (paywall stub)
 
 Unlicensed sessions accumulate a **30-minute trial runtime** (persisted under the local app data folder).  
-Development keys with prefix `MM-` activate the licensed state. Replace validation before any paid release — see `docs/architecture.md`.
+Keys with prefix `MM-` activate the licensed state. Use `MM-DEV-…` for development (banner keeps **Deactivate**); other `MM-…` keys hide the banner. Replace validation before any paid release — see `docs/architecture.md`.
 
 ## Documentation
 

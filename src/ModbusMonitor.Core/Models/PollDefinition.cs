@@ -17,7 +17,7 @@ public sealed class PollDefinition
     public ModbusFunction Function { get; set; } = ModbusFunction.ReadHoldingRegisters;
 
     /// <summary>Scan rate in milliseconds (0 = as fast as possible).</summary>
-    public int ScanRateMs { get; set; } = 1000;
+    public int ScanRateMs { get; set; } = 500;
 
     public bool PollingEnabled { get; set; } = true;
 
@@ -30,7 +30,7 @@ public sealed class PollDefinition
     /// <summary>
     /// How many Addr/Name/Value/Format column groups to show side by side (1–8).
     /// </summary>
-    public int DisplayColumns { get; set; } = 1;
+    public int DisplayColumns { get; set; } = 3;
 
     public PollDefinition Clone() => new()
     {

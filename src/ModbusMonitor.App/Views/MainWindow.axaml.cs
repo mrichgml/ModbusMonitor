@@ -171,6 +171,58 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void OnStartTrafficRecording(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is null || Vm.IsTrafficRecording)
+        {
+            return;
+        }
+
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Start traffic recording",
+            SuggestedFileName = $"modbus-traffic-{DateTime.Now:yyyyMMdd-HHmmss}.log",
+            DefaultExtension = "log",
+            FileTypeChoices =
+            [
+                new FilePickerFileType("Traffic log") { Patterns = ["*.log", "*.txt"] }
+            ]
+        });
+
+        if (file is null)
+        {
+            return;
+        }
+
+        Vm.StartTrafficRecording(file.Path.LocalPath);
+    }
+
+    private async void OnSaveTrafficSnapshot(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is null)
+        {
+            return;
+        }
+
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save traffic snapshot",
+            SuggestedFileName = $"modbus-traffic-snapshot-{DateTime.Now:yyyyMMdd-HHmmss}.log",
+            DefaultExtension = "log",
+            FileTypeChoices =
+            [
+                new FilePickerFileType("Traffic log") { Patterns = ["*.log", "*.txt"] }
+            ]
+        });
+
+        if (file is null)
+        {
+            return;
+        }
+
+        Vm.SaveTrafficSnapshot(file.Path.LocalPath);
+    }
+
     private async void OnSaveWorkspace(object? sender, RoutedEventArgs e)
     {
         if (Vm is null)

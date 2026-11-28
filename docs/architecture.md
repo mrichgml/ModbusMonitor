@@ -24,7 +24,7 @@ ModbusMonitor.Tests ──► Core + Licensing
 | `NModbusSession` | Transport (TCP/UDP/serial/framed) via NModbus |
 | `PollEngine` | Periodic read loop, counters, cell updates |
 | `RegisterFormatter` | Display / parse 16–64 bit formats + scaling |
-| `TrafficLog` | Shared TX/RX/ERR ring buffer |
+| `TrafficLog` | Shared TX/RX/ERR ring buffer + optional append-to-file recording |
 | `WorkspaceService` | JSON `.mmws` persistence |
 
 ### Licensing
@@ -33,8 +33,10 @@ ModbusMonitor.Tests ──► Core + Licensing
 
 - **Trial**: usable until accumulated runtime ≥ limit (default 30 minutes)
 - **Licensed**: keys starting with `MM-` (placeholder validation)
+  - `MM-DEV-…` = development/test → strip stays with **Deactivate**
+  - other `MM-…` = real placeholder → activation banner **hides**
 - UI blocks connect / new windows when expired
-- License key field + Activate remain available at all times (not only when expired)
+- License strip shows key entry during trial/expired; disappears after a real activation
 
 Swap `ILicenseService` for an online entitlement client without changing ViewModels.
 

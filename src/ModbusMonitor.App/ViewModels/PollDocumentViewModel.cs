@@ -84,9 +84,9 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     [ObservableProperty] private ModbusFunction _function = ModbusFunction.ReadHoldingRegisters;
     [ObservableProperty] private decimal _address;
     [ObservableProperty] private decimal _quantity = 10;
-    [ObservableProperty] private decimal _scanRateMs = 1000;
+    [ObservableProperty] private decimal _scanRateMs = 500;
     [ObservableProperty] private bool _pollingEnabled = true;
-    [ObservableProperty] private decimal _displayColumns = 1;
+    [ObservableProperty] private decimal _displayColumns = 3;
 
     public int DocumentNumber => _documentNumber;
 
