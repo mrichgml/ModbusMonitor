@@ -13,7 +13,15 @@ public sealed class SerialPortGateTests
         var second = Guid.NewGuid();
 
         using var lease = SerialPortGate.Acquire(port, first);
-        Assert.ThrowsException<InvalidOperationException>(() => SerialPortGate.Acquire(port, second));
+        try
+        {
+            SerialPortGate.Acquire(port, second);
+            Assert.Fail("Expected InvalidOperationException");
+        }
+        catch (InvalidOperationException)
+        {
+            // expected
+        }
     }
 
     [TestMethod]
