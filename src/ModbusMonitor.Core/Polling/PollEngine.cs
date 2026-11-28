@@ -1,3 +1,4 @@
+using ModbusMonitor.Core.Display;
 using ModbusMonitor.Core.Formatting;
 using ModbusMonitor.Core.Models;
 using ModbusMonitor.Core.Transport;
@@ -264,7 +265,8 @@ public sealed class PollEngine : IAsyncDisposable
                     var cell = Cells[i];
                     cell.BoolValue = result.Bits[i];
                     cell.RawValue = (ushort)(result.Bits[i] ? 1 : 0);
-                    cell.DisplayValue = RegisterFormatter.Format([], i, cell.Format, bitValue: result.Bits[i], scale: cell.Scale, offset: cell.Offset);
+                    var formatted = RegisterFormatter.Format([], i, cell.Format, bitValue: result.Bits[i], scale: cell.Scale, offset: cell.Offset);
+                    ApplyDisplayStyle(cell, cell.RawValue, formatted);
                     cell.HasError = false;
                     cell.LastUpdated = result.Timestamp;
                 }
@@ -275,7 +277,8 @@ public sealed class PollEngine : IAsyncDisposable
                 {
                     var cell = Cells[i];
                     cell.RawValue = result.Registers[i];
-                    cell.DisplayValue = RegisterFormatter.Format(result.Registers, i, cell.Format, scale: cell.Scale, offset: cell.Offset);
+                    var formatted = RegisterFormatter.Format(result.Registers, i, cell.Format, scale: cell.Scale, offset: cell.Offset);
+                    ApplyDisplayStyle(cell, cell.RawValue, formatted);
                     cell.HasError = false;
                     cell.LastUpdated = result.Timestamp;
                 }
@@ -303,6 +306,12 @@ public sealed class PollEngine : IAsyncDisposable
 
         Cells = cells;
         CellsUpdated?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void ApplyDisplayStyle(RegisterCell cell, double numeric, string formatted)
+    {
+        cell.DisplayValue = DisplayStyleResolver.ResolveLabel(numeric, formatted, Definition.ValueNames);
+        cell.ForegroundHex = DisplayStyleResolver.ResolveForeground(numeric, Definition.ColorRules);
     }
 
     private void RaiseState() => StateChanged?.Invoke(this, EventArgs.Empty);

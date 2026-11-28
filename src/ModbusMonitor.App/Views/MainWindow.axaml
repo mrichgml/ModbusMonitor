@@ -77,6 +77,8 @@
         <MenuItem Header="Hex" Click="OnFormatHex" />
         <MenuItem Header="Float32 BE" Click="OnFormatFloat" />
         <MenuItem Header="Int32 BE" Click="OnFormatInt32" />
+        <Separator />
+        <MenuItem Header="Value names &amp; colors…" Click="OnDisplayStyles" />
       </MenuItem>
       <MenuItem Header="_Functions">
         <MenuItem Header="_Write selected value…" Click="OnWriteValue" />

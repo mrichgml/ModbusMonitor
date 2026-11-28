@@ -22,7 +22,7 @@ Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Aval
 | Address / slave scan | Done |
 | Real-time charting | Done |
 | CSV data logging | Done |
-| Conditional colors / value names | Planned |
+| Conditional colors / value names | Done |
 | Modbus/TCP Security | Planned |
 
 ## Requirements

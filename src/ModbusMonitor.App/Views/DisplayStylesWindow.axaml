@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusMonitor.App.ViewModels"
+        x:Class="ModbusMonitor.App.Views.DisplayStylesWindow"
+        x:DataType="vm:DisplayStylesViewModel"
+        Title="Value names &amp; colors"
+        Width="520"
+        Height="480"
+        WindowStartupLocation="CenterOwner">
+  <Grid Margin="16" RowDefinitions="*,Auto">
+    <ScrollViewer>
+      <StackPanel Spacing="10">
+        <TextBlock Text="Value names" FontWeight="SemiBold" />
+        <TextBlock Text="One per line: value=Name  (example: 0=Off)" Opacity="0.7" TextWrapping="Wrap" />
+        <TextBox Text="{Binding ValueNamesText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120"
+                 FontFamily="Consolas, Courier New, monospace" />
+
+        <TextBlock Text="Conditional colors" FontWeight="SemiBold" Margin="0,8,0,0" />
+        <TextBlock Text="One per line: min:max:#RRGGBB  (use * for open bound). First match wins."
+                   Opacity="0.7" TextWrapping="Wrap" />
+        <TextBox Text="{Binding ColorRulesText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120"
+                 FontFamily="Consolas, Courier New, monospace" />
+
+        <TextBlock Text="{Binding Feedback}" Foreground="#B00020" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" Width="100" />
+      <Button Content="OK" Command="{Binding AcceptCommand}" Classes="accent" Width="100" />
+    </StackPanel>
+  </Grid>
+</Window>

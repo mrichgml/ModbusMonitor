@@ -25,6 +25,9 @@ public sealed class RegisterCell
 
     public string DisplayValue { get; set; } = "—";
 
+    /// <summary>Resolved foreground hex for conditional colors.</summary>
+    public string ForegroundHex { get; set; } = "#1A1A1A";
+
     public bool HasError { get; set; }
 
     public DateTimeOffset? LastUpdated { get; set; }

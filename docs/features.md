@@ -26,8 +26,8 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Address scan | ✅ | Functions → Address scan (Alt+A) |
 | Slave scan | ✅ | Functions → Slave scan (Alt+S) |
 | Real-time charting | ✅ | Up to 12 series; Functions → Real-time chart (F12) |
-| Conditional colors | ❌ | I-005 |
-| Value names | ❌ | I-005 |
+| Conditional colors | ✅ | Display → Value names & colors |
+| Value names | ✅ | Display → Value names & colors |
 | CSV data logging | ✅ | View → Start/Stop data logging |
 | Excel logging | ❌ | Optional later |
 | OLE/Automation | ➖ | Out of scope for Avalonia MVP |

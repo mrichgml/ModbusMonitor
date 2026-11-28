@@ -1,3 +1,4 @@
+using ModbusMonitor.Core.Display;
 using ModbusMonitor.Core.Enums;
 
 namespace ModbusMonitor.Core.Models;
@@ -32,6 +33,10 @@ public sealed class PollDefinition
     /// </summary>
     public int DisplayColumns { get; set; } = 3;
 
+    public List<ValueNameEntry> ValueNames { get; set; } = [];
+
+    public List<ConditionalColorRule> ColorRules { get; set; } = [];
+
     public PollDefinition Clone() => new()
     {
         SlaveId = SlaveId,
@@ -43,7 +48,14 @@ public sealed class PollDefinition
         DisableOnError = DisableOnError,
         UsePlcAddresses = UsePlcAddresses,
         DefaultDisplayFormat = DefaultDisplayFormat,
-        DisplayColumns = DisplayColumns
+        DisplayColumns = DisplayColumns,
+        ValueNames = ValueNames.Select(v => new ValueNameEntry { Value = v.Value, Name = v.Name }).ToList(),
+        ColorRules = ColorRules.Select(r => new ConditionalColorRule
+        {
+            Min = r.Min,
+            Max = r.Max,
+            Foreground = r.Foreground
+        }).ToList()
     };
 
     public bool IsCoilOrDiscrete =>

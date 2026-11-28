@@ -5,6 +5,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
+using ModbusMonitor.App.Converters;
 using ModbusMonitor.App.ViewModels;
 
 namespace ModbusMonitor.App.Views;
@@ -90,13 +91,13 @@ public partial class PollDocumentView : UserControl
                 Width = new DataGridLength(88),
                 MinWidth = 48
             });
-            RegisterGrid.Columns.Add(new DataGridTextColumn
+            RegisterGrid.Columns.Add(new DataGridTemplateColumn
             {
                 Header = "Value",
-                Binding = new Binding($"Slots[{index}].Cell.DisplayValue"),
                 Width = new DataGridLength(88),
                 MinWidth = 56,
-                IsReadOnly = true
+                IsReadOnly = true,
+                CellTemplate = CreateValueCellTemplate(index)
             });
             RegisterGrid.Columns.Add(new DataGridTextColumn
             {
@@ -108,6 +109,20 @@ public partial class PollDocumentView : UserControl
             });
         }
     }
+
+    private static FuncDataTemplate<object> CreateValueCellTemplate(int slotIndex) =>
+        new((_, _) =>
+        {
+            var text = new TextBlock
+            {
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(4, 0)
+            };
+            text.Bind(TextBlock.TextProperty, new Binding($"Slots[{slotIndex}].Cell.DisplayValue"));
+            text.Bind(TextBlock.ForegroundProperty,
+                new Binding($"Slots[{slotIndex}].Cell.ForegroundHex") { Converter = HexToBrushConverter.Instance });
+            return text;
+        });
 
     /// <summary>
     /// Narrow solid bar between Addr/Name/Value/Fmt groups (layout: 4 data + optional sep).

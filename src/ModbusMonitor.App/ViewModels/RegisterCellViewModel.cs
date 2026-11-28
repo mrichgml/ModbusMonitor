@@ -9,6 +9,7 @@ public partial class RegisterCellViewModel : ViewModelBase
 {
     [ObservableProperty] private string _name = string.Empty;
     [ObservableProperty] private string _displayValue = "—";
+    [ObservableProperty] private string _foregroundHex = "#1A1A1A";
     [ObservableProperty] private bool _hasError;
 
     [ObservableProperty]
@@ -37,6 +38,7 @@ public partial class RegisterCellViewModel : ViewModelBase
     {
         Name = Cell.Name;
         DisplayValue = Cell.DisplayValue;
+        ForegroundHex = Cell.ForegroundHex;
         HasError = Cell.HasError;
         Format = Cell.Format;
         OnPropertyChanged(nameof(AddressDisplay));

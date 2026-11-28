@@ -15,6 +15,16 @@ Restart the app (close any running instance first), then confirm Slave ID / Addr
 
 ---
 
+## 2026-11-28 — Value names & conditional colors (I-005)
+
+### Delivered
+
+- Per-document value→name map and min/max color rules on `PollDefinition`
+- Grid Value cells show resolved names and foreground colors
+- **Display → Value names & colors…** editor
+
+---
+
 ## 2026-11-28 — Real-time charting (I-004)
 
 ### Delivered

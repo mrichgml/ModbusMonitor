@@ -377,6 +377,22 @@ public partial class MainWindow : Window
 
     private void OnExit(object? sender, RoutedEventArgs e) => Close();
 
+    private async void OnDisplayStyles(object? sender, RoutedEventArgs e)
+    {
+        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        {
+            return;
+        }
+
+        var doc = Vm.ActiveDocument;
+        var editor = new DisplayStylesViewModel(doc.Definition);
+        var window = new DisplayStylesWindow(editor);
+        if (await window.ShowDialog<bool>(this) && editor.TryApply(doc.Definition))
+        {
+            doc.ApplyDefinition(doc.Definition);
+        }
+    }
+
     private void OnFormatUnsigned(object? sender, RoutedEventArgs e) =>
         Vm?.ActiveDocument?.SetCellFormat(DisplayFormat.Unsigned16);
 
