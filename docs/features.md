@@ -10,7 +10,7 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Modbus TCP/IP | ✅ | |
 | Modbus UDP/IP | ✅ | |
 | RTU/ASCII over TCP/UDP | ✅ | |
-| Modbus/TCP Security | ❌ | I-009 |
+| Modbus/TCP Security | ✅ | TcpIpSecure — TLS on typical port 802 |
 | FC 01–04 read | ✅ | |
 | FC 05, 06, 15, 16 write | ✅ | |
 | FC 08, 16 (22), 17 (23), 43 | ✅ | Functions → Advanced functions (NModbus capability dependent) |

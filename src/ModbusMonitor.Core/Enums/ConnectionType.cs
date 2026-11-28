@@ -12,5 +12,7 @@ public enum ConnectionType
     RtuOverTcp = 4,
     AsciiOverTcp = 5,
     RtuOverUdp = 6,
-    AsciiOverUdp = 7
+    AsciiOverUdp = 7,
+    /// <summary>Modbus/TCP Security (TLS), typically port 802.</summary>
+    TcpIpSecure = 8
 }

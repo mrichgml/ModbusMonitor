@@ -136,6 +136,18 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     {
         OnPropertyChanged(nameof(IsSerial));
         OnPropertyChanged(nameof(IsEthernet));
+        if (!_syncingFromModel)
+        {
+            Port = value switch
+            {
+                ConnectionType.TcpIpSecure => 802,
+                ConnectionType.TcpIp or ConnectionType.UdpIp
+                    or ConnectionType.RtuOverTcp or ConnectionType.AsciiOverTcp
+                    or ConnectionType.RtuOverUdp or ConnectionType.AsciiOverUdp => 502,
+                _ => Port
+            };
+        }
+
         PushConnectionFromUi();
     }
 

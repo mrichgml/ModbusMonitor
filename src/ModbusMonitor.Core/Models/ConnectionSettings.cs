@@ -20,6 +20,12 @@ public sealed class ConnectionSettings
     public int Port { get; set; } = 502;
     public int ConnectTimeoutMs { get; set; } = 1000;
 
+    /// <summary>
+    /// When true (default), TLS connections accept self-signed / incomplete chains
+    /// typical of industrial Modbus/TCP Security devices.
+    /// </summary>
+    public bool AcceptInvalidCertificates { get; set; } = true;
+
     // Serial
     public string PortName { get; set; } = "COM1";
     public int BaudRate { get; set; } = 9600;
@@ -41,6 +47,7 @@ public sealed class ConnectionSettings
         Host = Host,
         Port = Port,
         ConnectTimeoutMs = ConnectTimeoutMs,
+        AcceptInvalidCertificates = AcceptInvalidCertificates,
         PortName = PortName,
         BaudRate = BaudRate,
         DataBits = DataBits,
@@ -56,6 +63,7 @@ public sealed class ConnectionSettings
     public string Summarize() => ConnectionType switch
     {
         ConnectionType.TcpIp => $"TCP {Host}:{Port}",
+        ConnectionType.TcpIpSecure => $"TCP/TLS {Host}:{Port}",
         ConnectionType.UdpIp => $"UDP {Host}:{Port}",
         ConnectionType.RtuOverTcp => $"RTU/TCP {Host}:{Port}",
         ConnectionType.AsciiOverTcp => $"ASCII/TCP {Host}:{Port}",

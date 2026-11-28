@@ -2,6 +2,16 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-28 — Modbus/TCP Security (I-009)
+
+### Delivered
+
+- New `ConnectionType.TcpIpSecure` — MBAP over TLS 1.2/1.3 (`SslStream` + NModbus IP transport)
+- Selecting TcpIpSecure defaults the port to **802**
+- `AcceptInvalidCertificates` (default true) for typical industrial self-signed certs
+
+---
+
 ## 2026-11-28 — Readable NumericUpDown widths
 
 ### Fixed

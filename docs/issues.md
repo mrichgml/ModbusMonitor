@@ -6,7 +6,6 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 
 | ID | Severity | Area | Description |
 |----|----------|------|-------------|
-| I-009 | Low | Transport | Modbus/TCP Security (TLS, port 802) |
 | I-010 | Low | UX | Context help (F1), print/export grid |
 | I-011 | Low | UX | Enron/Daniel 32-bit register mode |
 | I-013 | Low | Packaging | Publish single-file self-contained builds for win-x64 / linux-x64 |
@@ -16,6 +15,7 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 
 | ID | Resolved | Notes |
 |----|----------|-------|
+| I-009 | 2026-11-28 | TcpIpSecure (TLS 1.2/1.3) via SslStream + Modbus IP framing; UI defaults port 802 |
 | I-001 | 2026-11-28 | Address scan (Alt+A) — probe address range, OK/fail + values |
 | I-002 | 2026-11-28 | Slave scan (Alt+S) — probe slave ID range on current connection |
 | I-003 | 2026-11-28 | CSV data logging of polled register samples (View → Start data logging) |

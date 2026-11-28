@@ -1,10 +1,13 @@
 using System.Diagnostics;
 using System.IO.Ports;
+using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Authentication;
 using ModbusMonitor.Core.Enums;
 using ModbusMonitor.Core.Logging;
 using ModbusMonitor.Core.Models;
 using NModbus;
+using NModbus.Device;
 using NModbus.IO;
 using NModbus.Serial;
 
@@ -25,6 +28,7 @@ public sealed class NModbusSession : IModbusSession
     private SerialPort? _serialPort;
     private SerialPortAdapter? _serialAdapter;
     private IStreamResource? _streamResource;
+    private SslStream? _sslStream;
     private IDisposable? _serialLease;
     private bool _disposed;
 
@@ -49,6 +53,9 @@ public sealed class NModbusSession : IModbusSession
             {
                 case ConnectionType.TcpIp:
                     await ConnectTcpAsync(cancellationToken).ConfigureAwait(false);
+                    break;
+                case ConnectionType.TcpIpSecure:
+                    await ConnectTcpSecureAsync(cancellationToken).ConfigureAwait(false);
                     break;
                 case ConnectionType.UdpIp:
                     ConnectUdp();
@@ -360,6 +367,33 @@ public sealed class NModbusSession : IModbusSession
         _master = _factory.CreateMaster(_tcpClient);
     }
 
+    private async Task ConnectTcpSecureAsync(CancellationToken cancellationToken)
+    {
+        _tcpClient = new TcpClient();
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        cts.CancelAfter(Settings.ConnectTimeoutMs);
+        await _tcpClient.ConnectAsync(Settings.Host, Settings.Port, cts.Token).ConfigureAwait(false);
+
+        var acceptInvalid = Settings.AcceptInvalidCertificates;
+        _sslStream = new SslStream(
+            _tcpClient.GetStream(),
+            leaveInnerStreamOpen: false,
+            userCertificateValidationCallback: (_, _, _, errors) =>
+                errors == SslPolicyErrors.None || acceptInvalid);
+
+        await _sslStream.AuthenticateAsClientAsync(
+            new SslClientAuthenticationOptions
+            {
+                TargetHost = Settings.Host,
+                EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13
+            },
+            cts.Token).ConfigureAwait(false);
+
+        _streamResource = new SslStreamResource(_sslStream);
+        var transport = _factory.CreateIpTransport(_streamResource);
+        _master = new ModbusIpMaster(transport);
+    }
+
     private void ConnectUdp()
     {
         _udpClient = new UdpClient();
@@ -427,6 +461,17 @@ public sealed class NModbusSession : IModbusSession
 
         _serialAdapter?.Dispose();
         _serialAdapter = null;
+
+        try
+        {
+            _sslStream?.Dispose();
+        }
+        catch
+        {
+            // ignore dispose races
+        }
+
+        _sslStream = null;
         _streamResource = null;
 
         if (_serialPort is not null)
