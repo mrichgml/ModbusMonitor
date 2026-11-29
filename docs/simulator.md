@@ -8,7 +8,7 @@ Built into **Modbus Monitor** — one distributeable that can **monitor**, **sim
 dotnet run --project src/ModbusMonitor.App
 ```
 
-Then **Functions → Slave simulator…** (F11). Default TCP listen port **1502**.
+Then **Functions → Slave simulator…** (F11). Default TCP listen port **502**.
 
 Optional standalone entry still builds:
 
@@ -21,7 +21,7 @@ dotnet run --project src/ModbusMonitor.Simulator
 | Setting | Notes |
 |---------|--------|
 | Transport | Modbus **TCP**, **UDP**, or **serial RTU** (NModbus slave network) |
-| Listen address / port | TCP/UDP bind address (`0.0.0.0` = all interfaces). Port `0` picks an ephemeral port (TCP). Default **1502** avoids needing admin rights for port 502. |
+| Listen address / port | TCP/UDP bind address (`0.0.0.0` = all interfaces). Port `0` picks an ephemeral port (TCP). Default **502** (Modbus standard; may need elevation on some systems). |
 | Unit / slave ID | Single slave instance (0–247) |
 | Data tables | Holding registers, input registers, coils, discrete inputs — editable grids with configurable counts |
 | Start / Stop | Background listener via NModbus `ListenAsync` |

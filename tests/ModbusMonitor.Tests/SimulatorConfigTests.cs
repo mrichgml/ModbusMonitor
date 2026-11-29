@@ -6,6 +6,12 @@ namespace ModbusMonitor.Tests;
 public sealed class SimulatorConfigTests
 {
     [TestMethod]
+    public void Default_Port_Is_502()
+    {
+        Assert.AreEqual(502, new SimulatorConfig().Port);
+    }
+
+    [TestMethod]
     public void Clone_Copies_Table_Seeds_And_Transport()
     {
         var original = new SimulatorConfig

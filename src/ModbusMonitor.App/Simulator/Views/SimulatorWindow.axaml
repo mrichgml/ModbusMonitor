@@ -21,7 +21,7 @@
     <ScrollViewer>
       <StackPanel Spacing="8">
         <Border Classes="toolbar" Padding="10">
-          <TextBlock Text="Built-in Modbus slave — run alongside monitor tabs (TCP default port 1502)."
+          <TextBlock Text="Built-in Modbus slave — run alongside monitor tabs (TCP default port 502)."
                      TextWrapping="Wrap" />
         </Border>
 

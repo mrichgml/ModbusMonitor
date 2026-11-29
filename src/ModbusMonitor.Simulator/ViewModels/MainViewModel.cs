@@ -27,7 +27,7 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     private string _selectedTransport = nameof(SimulatorTransport.Tcp);
     private string _listenAddress = "0.0.0.0";
-    private int _port = 1502;
+    private int _port = 502;
     private byte _unitId = 1;
     private int _holdingRegisterCount = 100;
     private int _inputRegisterCount = 100;

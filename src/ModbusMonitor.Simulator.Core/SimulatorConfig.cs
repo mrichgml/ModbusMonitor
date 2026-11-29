@@ -14,7 +14,7 @@ public sealed class SimulatorConfig
     public string ListenAddress { get; set; } = "0.0.0.0";
 
     /// <summary>TCP/UDP port. Use 0 to pick an ephemeral port (TCP).</summary>
-    public int Port { get; set; } = 1502;
+    public int Port { get; set; } = 502;
 
     public byte UnitId { get; set; } = 1;
 
