@@ -147,4 +147,47 @@ public sealed class RegisterPatternEngineTests
         engine.ApplyRegisters(table, settings, advanceTick: true);
         Assert.AreEqual((ushort)0, table[0]);
     }
+
+    [TestMethod]
+    public void Multiple_Rules_Animate_Independent_Registers()
+    {
+        var engine = new RegisterPatternEngine();
+        var table = new ushort[4];
+        var rules = new[]
+        {
+            new RegisterPatternSettings
+            {
+                Kind = RegisterPatternKind.Increment,
+                StartAddress = 0,
+                Count = 1,
+                Min = 0,
+                Max = 1000,
+                Step = 5
+            },
+            new RegisterPatternSettings
+            {
+                Kind = RegisterPatternKind.Constant,
+                StartAddress = 1,
+                Count = 1,
+                Min = 42
+            },
+            new RegisterPatternSettings
+            {
+                Kind = RegisterPatternKind.Random,
+                StartAddress = 2,
+                Count = 1,
+                Min = 10,
+                Max = 20
+            }
+        };
+
+        engine.ApplyRegisters(table, rules, advanceTick: true);
+        engine.ApplyRegisters(table, rules, advanceTick: true);
+        engine.ApplyRegisters(table, rules, advanceTick: true);
+
+        Assert.AreEqual((ushort)10, table[0]); // 0 → 5 → 10
+        Assert.AreEqual((ushort)42, table[1]);
+        Assert.IsTrue(table[2] is >= 10 and <= 20);
+        Assert.AreEqual((ushort)0, table[3]); // untouched
+    }
 }

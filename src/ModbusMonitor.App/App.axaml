@@ -52,12 +52,6 @@
       <Setter Property="CornerRadius" Value="0" />
     </Style>
 
-    <Style Selector="Border.license">
-      <Setter Property="Background" Value="{StaticResource AppWarn}" />
-      <Setter Property="BorderBrush" Value="#D0A800" />
-      <Setter Property="BorderThickness" Value="0,0,0,1" />
-    </Style>
-
     <Style Selector="Border.statusbar">
       <Setter Property="Background" Value="{StaticResource AppBg2}" />
       <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />

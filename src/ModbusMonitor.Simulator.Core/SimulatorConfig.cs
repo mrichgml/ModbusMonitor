@@ -35,13 +35,14 @@ public sealed class SimulatorConfig
     public StopBits SerialStopBits { get; set; } = StopBits.One;
 
     /// <summary>Milliseconds between pattern animation ticks.</summary>
-    public int PatternTickMs { get; set; } = 250;
+    public int PatternTickMs { get; set; } = 500;
 
     public bool AnimateHoldingRegisters { get; set; } = true;
     public bool AnimateInputRegisters { get; set; }
     public bool AnimateCoils { get; set; }
     public bool AnimateDiscreteInputs { get; set; }
 
+    /// <summary>Legacy single holding pattern — migrated into <see cref="HoldingPatterns"/> on load.</summary>
     public RegisterPatternSettings HoldingPattern { get; set; } = new()
     {
         Kind = RegisterPatternKind.Manual,
@@ -51,9 +52,33 @@ public sealed class SimulatorConfig
         PeriodTicks = 40
     };
 
+    /// <summary>Legacy single input pattern — migrated into <see cref="InputPatterns"/> on load.</summary>
     public RegisterPatternSettings InputPattern { get; set; } = new() { Kind = RegisterPatternKind.Manual, Count = 10 };
+
+    /// <summary>Independent holding-register pattern rules (per address / range).</summary>
+    public List<RegisterPatternSettings> HoldingPatterns { get; set; } = [];
+
+    /// <summary>Independent input-register pattern rules (per address / range).</summary>
+    public List<RegisterPatternSettings> InputPatterns { get; set; } = [];
+
     public CoilPatternSettings CoilPattern { get; set; } = new() { Kind = CoilPatternKind.Manual, Count = 10 };
     public CoilPatternSettings DiscretePattern { get; set; } = new() { Kind = CoilPatternKind.Manual, Count = 10 };
+
+    /// <summary>
+    /// Ensures list-based patterns are populated when only legacy single patterns exist.
+    /// </summary>
+    public void NormalizePatternLists()
+    {
+        if (HoldingPatterns.Count == 0 && HoldingPattern.Kind != RegisterPatternKind.Manual)
+        {
+            HoldingPatterns.Add(HoldingPattern.Clone());
+        }
+
+        if (InputPatterns.Count == 0 && InputPattern.Kind != RegisterPatternKind.Manual)
+        {
+            InputPatterns.Add(InputPattern.Clone());
+        }
+    }
 
     public SimulatorConfig Clone() => new()
     {
@@ -81,6 +106,8 @@ public sealed class SimulatorConfig
         AnimateDiscreteInputs = AnimateDiscreteInputs,
         HoldingPattern = HoldingPattern.Clone(),
         InputPattern = InputPattern.Clone(),
+        HoldingPatterns = HoldingPatterns.Select(p => p.Clone()).ToList(),
+        InputPatterns = InputPatterns.Select(p => p.Clone()).ToList(),
         CoilPattern = CoilPattern.Clone(),
         DiscretePattern = DiscretePattern.Clone()
     };

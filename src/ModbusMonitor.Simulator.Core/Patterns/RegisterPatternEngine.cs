@@ -5,27 +5,54 @@ namespace ModbusMonitor.Simulator.Core.Patterns;
 
 /// <summary>
 /// Generates / advances register and coil pattern values for the simulator.
+/// Each pattern rule keeps independent tick / jump / walk state.
 /// </summary>
 public sealed class RegisterPatternEngine
 {
     private readonly Random _random = new();
-    private long _tick;
-    private bool _jumped;
-    private ushort[]? _state;
-    private bool[]? _coilState;
+    private readonly Dictionary<string, ChannelState> _channels = new(StringComparer.Ordinal);
 
-    public long Tick => _tick;
-    public bool HasJumped => _jumped;
+    /// <summary>Tick of the first active register channel (compat for single-pattern callers).</summary>
+    public long Tick => _channels.TryGetValue("r:0", out var c) ? c.Tick : 0;
 
-    public void Reset()
+    /// <summary>Whether the first active register channel has jumped.</summary>
+    public bool HasJumped => _channels.TryGetValue("r:0", out var c) && c.Jumped;
+
+    public void Reset() => _channels.Clear();
+
+    public void ApplyRegisters(Span<ushort> table, RegisterPatternSettings settings, bool advanceTick) =>
+        ApplyRegisters(table, [settings], advanceTick);
+
+    public void ApplyRegisters(
+        Span<ushort> table,
+        IReadOnlyList<RegisterPatternSettings> patterns,
+        bool advanceTick)
     {
-        _tick = 0;
-        _jumped = false;
-        _state = null;
-        _coilState = null;
+        for (var i = 0; i < patterns.Count; i++)
+        {
+            ApplyOneRegisterPattern(table, patterns[i], $"r:{i}", advanceTick);
+        }
     }
 
-    public void ApplyRegisters(Span<ushort> table, RegisterPatternSettings settings, bool advanceTick)
+    public void ApplyCoils(Span<bool> table, CoilPatternSettings settings, bool advanceTick) =>
+        ApplyCoils(table, [settings], advanceTick);
+
+    public void ApplyCoils(
+        Span<bool> table,
+        IReadOnlyList<CoilPatternSettings> patterns,
+        bool advanceTick)
+    {
+        for (var i = 0; i < patterns.Count; i++)
+        {
+            ApplyOneCoilPattern(table, patterns[i], $"c:{i}", advanceTick);
+        }
+    }
+
+    private void ApplyOneRegisterPattern(
+        Span<ushort> table,
+        RegisterPatternSettings settings,
+        string channelKey,
+        bool advanceTick)
     {
         if (settings.Kind == RegisterPatternKind.Manual || settings.Count <= 0)
         {
@@ -40,37 +67,42 @@ public sealed class RegisterPatternEngine
         }
 
         var slice = table.Slice(start, count);
-        EnsureState(count);
+        var channel = GetOrCreate(channelKey);
+        EnsureState(channel, count);
 
-        var active = ResolveActiveRegisterKind(settings);
-        FillRegisters(slice, settings, active, _tick);
+        var active = ResolveActiveRegisterKind(settings, channel);
+        FillRegisters(slice, settings, active, channel);
 
         if (advanceTick)
         {
-            _tick++;
+            channel.Tick++;
             if (settings.Kind == RegisterPatternKind.TimedJump &&
-                !_jumped &&
-                _tick >= Math.Max(1, settings.JumpAfterTicks))
+                !channel.Jumped &&
+                channel.Tick >= Math.Max(1, settings.JumpAfterTicks))
             {
-                _jumped = true;
+                channel.Jumped = true;
                 if (settings.JumpToConstant)
                 {
                     slice.Fill(settings.JumpConstantValue);
                     for (var i = 0; i < count; i++)
                     {
-                        _state![i] = settings.JumpConstantValue;
+                        channel.State![i] = settings.JumpConstantValue;
                     }
                 }
                 else
                 {
-                    var after = ResolveActiveRegisterKind(settings);
-                    FillRegisters(slice, settings, after, _tick);
+                    var after = ResolveActiveRegisterKind(settings, channel);
+                    FillRegisters(slice, settings, after, channel);
                 }
             }
         }
     }
 
-    public void ApplyCoils(Span<bool> table, CoilPatternSettings settings, bool advanceTick)
+    private void ApplyOneCoilPattern(
+        Span<bool> table,
+        CoilPatternSettings settings,
+        string channelKey,
+        bool advanceTick)
     {
         if (settings.Kind == CoilPatternKind.Manual || settings.Count <= 0)
         {
@@ -85,39 +117,53 @@ public sealed class RegisterPatternEngine
         }
 
         var slice = table.Slice(start, count);
-        EnsureCoilState(count);
+        var channel = GetOrCreate(channelKey);
+        EnsureCoilState(channel, count);
 
-        var active = ResolveActiveCoilKind(settings);
-        FillCoils(slice, settings, active, _tick);
+        var active = ResolveActiveCoilKind(settings, channel);
+        FillCoils(slice, settings, active, channel);
 
         if (advanceTick)
         {
-            _tick++;
+            channel.Tick++;
             if (settings.Kind == CoilPatternKind.TimedJump &&
-                !_jumped &&
-                _tick >= Math.Max(1, settings.JumpAfterTicks))
+                !channel.Jumped &&
+                channel.Tick >= Math.Max(1, settings.JumpAfterTicks))
             {
-                _jumped = true;
+                channel.Jumped = true;
                 if (settings.JumpToConstant)
                 {
                     slice.Fill(settings.JumpConstantValue);
                     for (var i = 0; i < count; i++)
                     {
-                        _coilState![i] = settings.JumpConstantValue;
+                        channel.CoilState![i] = settings.JumpConstantValue;
                     }
                 }
             }
         }
     }
 
-    private RegisterPatternKind ResolveActiveRegisterKind(RegisterPatternSettings settings)
+    private ChannelState GetOrCreate(string key)
+    {
+        if (!_channels.TryGetValue(key, out var channel))
+        {
+            channel = new ChannelState();
+            _channels[key] = channel;
+        }
+
+        return channel;
+    }
+
+    private static RegisterPatternKind ResolveActiveRegisterKind(
+        RegisterPatternSettings settings,
+        ChannelState channel)
     {
         if (settings.Kind != RegisterPatternKind.TimedJump)
         {
             return settings.Kind;
         }
 
-        if (!_jumped)
+        if (!channel.Jumped)
         {
             return settings.PrimaryKind == RegisterPatternKind.TimedJump
                 ? RegisterPatternKind.Sine
@@ -139,14 +185,16 @@ public sealed class RegisterPatternEngine
             : settings.JumpToKind;
     }
 
-    private CoilPatternKind ResolveActiveCoilKind(CoilPatternSettings settings)
+    private static CoilPatternKind ResolveActiveCoilKind(
+        CoilPatternSettings settings,
+        ChannelState channel)
     {
         if (settings.Kind != CoilPatternKind.TimedJump)
         {
             return settings.Kind;
         }
 
-        if (!_jumped)
+        if (!channel.Jumped)
         {
             return settings.PrimaryKind == CoilPatternKind.TimedJump
                 ? CoilPatternKind.Pulse
@@ -168,8 +216,13 @@ public sealed class RegisterPatternEngine
             : settings.JumpToKind;
     }
 
-    private void FillRegisters(Span<ushort> slice, RegisterPatternSettings s, RegisterPatternKind kind, long tick)
+    private void FillRegisters(
+        Span<ushort> slice,
+        RegisterPatternSettings s,
+        RegisterPatternKind kind,
+        ChannelState channel)
     {
+        var tick = channel.Tick;
         var period = Math.Max(1.0, s.PeriodTicks);
         var spatial = s.SpatialPeriod <= 0 ? 0 : s.SpatialPeriod;
         var phase = s.PhaseDegrees * Math.PI / 180.0;
@@ -188,7 +241,7 @@ public sealed class RegisterPatternEngine
 
             case RegisterPatternKind.Constant:
                 {
-                    var v = s.Kind == RegisterPatternKind.TimedJump && _jumped && s.JumpToConstant
+                    var v = s.Kind == RegisterPatternKind.TimedJump && channel.Jumped && s.JumpToConstant
                         ? s.JumpConstantValue
                         : min;
                     slice.Fill(v);
@@ -214,11 +267,11 @@ public sealed class RegisterPatternEngine
                         }
                         else
                         {
-                            var next = _state![i] + step;
+                            var next = channel.State![i] + step;
                             slice[i] = next > max ? min : (ushort)next;
                         }
 
-                        _state![i] = slice[i];
+                        channel.State![i] = slice[i];
                     }
 
                     break;
@@ -235,11 +288,11 @@ public sealed class RegisterPatternEngine
                         }
                         else
                         {
-                            var next = _state![i] - step;
+                            var next = channel.State![i] - step;
                             slice[i] = next < min ? max : (ushort)next;
                         }
 
-                        _state![i] = slice[i];
+                        channel.State![i] = slice[i];
                     }
 
                     break;
@@ -332,13 +385,13 @@ public sealed class RegisterPatternEngine
             case RegisterPatternKind.RandomWalk:
                 for (var i = 0; i < slice.Length; i++)
                 {
-                    var cur = tick == 0 ? (int)Math.Round((min + max) / 2.0) : _state![i];
+                    var cur = tick == 0 ? (int)Math.Round((min + max) / 2.0) : channel.State![i];
                     var delta = _random.Next(0, 2) == 0
                         ? -(int)Math.Max(1, Math.Round(s.Step))
                         : (int)Math.Max(1, Math.Round(s.Step));
                     var next = Math.Clamp(cur + delta, min, max);
                     slice[i] = (ushort)next;
-                    _state![i] = slice[i];
+                    channel.State![i] = slice[i];
                 }
 
                 break;
@@ -361,8 +414,13 @@ public sealed class RegisterPatternEngine
         }
     }
 
-    private void FillCoils(Span<bool> slice, CoilPatternSettings s, CoilPatternKind kind, long tick)
+    private void FillCoils(
+        Span<bool> slice,
+        CoilPatternSettings s,
+        CoilPatternKind kind,
+        ChannelState channel)
     {
+        var tick = channel.Tick;
         var period = Math.Max(1.0, s.PeriodTicks);
         var duty = Math.Clamp(s.DutyPercent, 1, 99) / 100.0;
 
@@ -371,7 +429,7 @@ public sealed class RegisterPatternEngine
             case CoilPatternKind.Manual:
                 break;
             case CoilPatternKind.Constant:
-                slice.Fill(s.Kind == CoilPatternKind.TimedJump && _jumped && s.JumpToConstant
+                slice.Fill(s.Kind == CoilPatternKind.TimedJump && channel.Jumped && s.JumpToConstant
                     ? s.JumpConstantValue
                     : s.ConstantValue);
                 break;
@@ -413,19 +471,19 @@ public sealed class RegisterPatternEngine
         }
     }
 
-    private void EnsureState(int count)
+    private static void EnsureState(ChannelState channel, int count)
     {
-        if (_state is null || _state.Length != count)
+        if (channel.State is null || channel.State.Length != count)
         {
-            _state = new ushort[count];
+            channel.State = new ushort[count];
         }
     }
 
-    private void EnsureCoilState(int count)
+    private static void EnsureCoilState(ChannelState channel, int count)
     {
-        if (_coilState is null || _coilState.Length != count)
+        if (channel.CoilState is null || channel.CoilState.Length != count)
         {
-            _coilState = new bool[count];
+            channel.CoilState = new bool[count];
         }
     }
 
@@ -436,5 +494,13 @@ public sealed class RegisterPatternEngine
     {
         var f = x - Math.Floor(x);
         return f < 0 ? f + 1 : f;
+    }
+
+    private sealed class ChannelState
+    {
+        public long Tick;
+        public bool Jumped;
+        public ushort[]? State;
+        public bool[]? CoilState;
     }
 }

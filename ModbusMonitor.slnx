@@ -2,7 +2,6 @@
   <Folder Name="/src/">
     <Project Path="src/ModbusMonitor.App/ModbusMonitor.App.csproj" />
     <Project Path="src/ModbusMonitor.Core/ModbusMonitor.Core.csproj" />
-    <Project Path="src/ModbusMonitor.Licensing/ModbusMonitor.Licensing.csproj" />
     <Project Path="src/ModbusMonitor.Simulator/ModbusMonitor.Simulator.csproj" />
     <Project Path="src/ModbusMonitor.Simulator.Core/ModbusMonitor.Simulator.Core.csproj" />
   </Folder>

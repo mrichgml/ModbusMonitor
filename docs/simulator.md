@@ -24,6 +24,7 @@ dotnet run --project src/ModbusMonitor.Simulator
 | Listen address / port | TCP/UDP bind address (`0.0.0.0` = all interfaces). Port `0` picks an ephemeral port (TCP). Default **502** (Modbus standard; may need elevation on some systems). |
 | Unit / slave ID | Single slave instance (0–247) |
 | Data tables | Holding registers, input registers, coils, discrete inputs — editable grids with configurable counts |
+| Pattern rules | Select one or more Holding/Input rows → **right-click → Configure pattern…**. One row = single register; multi-select = group (min–max). Pattern column shows active kind |
 | Start / Stop | Background listener via NModbus `ListenAsync` |
 | Config file | `%LocalAppData%/ModbusMonitor/Simulator/simulator-config.json` — use **Save config** in the UI |
 

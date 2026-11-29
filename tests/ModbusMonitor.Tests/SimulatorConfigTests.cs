@@ -12,6 +12,26 @@ public sealed class SimulatorConfigTests
     }
 
     [TestMethod]
+    public void NormalizePatternLists_Migrates_Legacy_Single_Patterns()
+    {
+        var config = new SimulatorConfig
+        {
+            HoldingPattern = new ModbusMonitor.Simulator.Core.Patterns.RegisterPatternSettings
+            {
+                Kind = ModbusMonitor.Simulator.Core.Patterns.RegisterPatternKind.Sine,
+                StartAddress = 3,
+                Count = 2
+            }
+        };
+
+        config.NormalizePatternLists();
+
+        Assert.AreEqual(1, config.HoldingPatterns.Count);
+        Assert.AreEqual(ModbusMonitor.Simulator.Core.Patterns.RegisterPatternKind.Sine, config.HoldingPatterns[0].Kind);
+        Assert.AreEqual(3, config.HoldingPatterns[0].StartAddress);
+    }
+
+    [TestMethod]
     public void Clone_Copies_Table_Seeds_And_Transport()
     {
         var original = new SimulatorConfig

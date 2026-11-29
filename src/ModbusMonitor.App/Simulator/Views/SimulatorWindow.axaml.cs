@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using ModbusMonitor.App.Simulator.ViewModels;
@@ -45,6 +46,66 @@ public partial class SimulatorWindow : Window
             }
         };
         PlotCanvas.SizeChanged += (_, _) => RedrawGraph();
+    }
+
+    private async void OnConfigureHoldingPattern(object? sender, RoutedEventArgs e) =>
+        await ConfigurePatternAsync(HoldingGrid, isHolding: true);
+
+    private async void OnConfigureInputPattern(object? sender, RoutedEventArgs e) =>
+        await ConfigurePatternAsync(InputGrid, isHolding: false);
+
+    private void OnClearHoldingPattern(object? sender, RoutedEventArgs e) =>
+        ClearPattern(HoldingGrid, isHolding: true);
+
+    private void OnClearInputPattern(object? sender, RoutedEventArgs e) =>
+        ClearPattern(InputGrid, isHolding: false);
+
+    private async Task ConfigurePatternAsync(DataGrid grid, bool isHolding)
+    {
+        if (_vm is null)
+        {
+            return;
+        }
+
+        var addresses = GetSelectedAddresses(grid);
+        var draft = _vm.PrepareRuleForSelection(addresses, isHolding);
+        if (draft is null)
+        {
+            return;
+        }
+
+        var editor = new PatternConfigViewModel(draft, _vm.PatternKinds, _vm.JumpPatternKinds);
+        var window = new PatternConfigWindow(editor);
+        var ok = await window.ShowDialog<bool>(this);
+        if (ok)
+        {
+            _vm.UpsertPatternRule(draft);
+        }
+    }
+
+    private void ClearPattern(DataGrid grid, bool isHolding)
+    {
+        if (_vm is null)
+        {
+            return;
+        }
+
+        _vm.ClearPatternsForAddresses(GetSelectedAddresses(grid), isHolding);
+    }
+
+    private static IReadOnlyList<int> GetSelectedAddresses(DataGrid grid)
+    {
+        var selected = grid.SelectedItems
+            .OfType<RegisterPointRowViewModel>()
+            .Select(r => r.Address)
+            .ToList();
+
+        if (selected.Count == 0 && grid.SelectedItem is RegisterPointRowViewModel row)
+        {
+            selected.Add(row.Address);
+        }
+
+        return selected;
     }
 
     private void OnPatternTickRequested(object? sender, EventArgs e)

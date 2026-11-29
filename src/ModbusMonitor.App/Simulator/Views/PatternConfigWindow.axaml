@@ -1,0 +1,98 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusMonitor.App.Simulator.ViewModels"
+        x:Class="ModbusMonitor.App.Simulator.Views.PatternConfigWindow"
+        x:DataType="vm:PatternConfigViewModel"
+        Title="Configure pattern"
+        Width="520"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+  <Grid Margin="20" RowDefinitions="*,Auto">
+    <StackPanel Spacing="10">
+      <TextBlock Text="{Binding RangeDescription}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <TextBlock Text="Set how these register values animate. Count &gt; 1 applies the same pattern across the group."
+                 Opacity="0.7" TextWrapping="Wrap" FontSize="12" />
+
+      <StackPanel Spacing="2">
+        <TextBlock Text="Kind" Opacity="0.7" />
+        <ComboBox ItemsSource="{Binding PatternKinds}"
+                  SelectedItem="{Binding Rule.Kind}"
+                  HorizontalAlignment="Stretch" />
+      </StackPanel>
+
+      <WrapPanel ItemSpacing="10" LineSpacing="8" IsVisible="{Binding Rule.ShowRangeParams}">
+        <StackPanel Width="140" Spacing="2">
+          <TextBlock Text="Min" Opacity="0.7" />
+          <NumericUpDown Value="{Binding Rule.Min}" Minimum="0" Maximum="65535" FormatString="0" />
+        </StackPanel>
+        <StackPanel Width="140" Spacing="2">
+          <TextBlock Text="Max" Opacity="0.7" />
+          <NumericUpDown Value="{Binding Rule.Max}" Minimum="0" Maximum="65535" FormatString="0" />
+        </StackPanel>
+        <StackPanel Width="140" Spacing="2">
+          <TextBlock Text="Step" Opacity="0.7" />
+          <NumericUpDown Value="{Binding Rule.Step}" Minimum="1" Maximum="65535" FormatString="0" />
+        </StackPanel>
+      </WrapPanel>
+
+      <WrapPanel ItemSpacing="10" LineSpacing="8" IsVisible="{Binding Rule.ShowWaveParams}">
+        <StackPanel Width="140" Spacing="2">
+          <TextBlock Text="Mid" Opacity="0.7" />
+          <NumericUpDown Value="{Binding Rule.Mid}" FormatString="0.####" />
+        </StackPanel>
+        <StackPanel Width="140" Spacing="2">
+          <TextBlock Text="Amplitude" Opacity="0.7" />
+          <NumericUpDown Value="{Binding Rule.Amplitude}" Minimum="0" FormatString="0.####" />
+        </StackPanel>
+        <StackPanel Width="140" Spacing="2">
+          <TextBlock Text="Period (ticks)" Opacity="0.7" />
+          <NumericUpDown Value="{Binding Rule.Period}" Minimum="1" FormatString="0" />
+        </StackPanel>
+        <StackPanel Width="140" Spacing="2">
+          <TextBlock Text="Spatial" Opacity="0.7" />
+          <NumericUpDown Value="{Binding Rule.Spatial}" Minimum="0" FormatString="0" />
+        </StackPanel>
+        <StackPanel Width="140" Spacing="2">
+          <TextBlock Text="Duty %" Opacity="0.7" />
+          <NumericUpDown Value="{Binding Rule.Duty}" Minimum="1" Maximum="99" FormatString="0" />
+        </StackPanel>
+      </WrapPanel>
+
+      <StackPanel IsVisible="{Binding Rule.ShowAsciiParams}" Spacing="2">
+        <TextBlock Text="ASCII" Opacity="0.7" />
+        <TextBox Text="{Binding Rule.Ascii}" />
+      </StackPanel>
+
+      <WrapPanel ItemSpacing="10" LineSpacing="8" IsVisible="{Binding Rule.ShowJumpParams}">
+        <StackPanel Width="160" Spacing="2">
+          <TextBlock Text="Primary" Opacity="0.7" />
+          <ComboBox ItemsSource="{Binding JumpPatternKinds}" SelectedItem="{Binding Rule.PrimaryKind}" />
+        </StackPanel>
+        <StackPanel Width="120" Spacing="2">
+          <TextBlock Text="After ticks" Opacity="0.7" />
+          <NumericUpDown Value="{Binding Rule.JumpAfterTicks}" Minimum="1" FormatString="0" />
+        </StackPanel>
+        <StackPanel Width="160" Spacing="2">
+          <TextBlock Text="Jump to" Opacity="0.7" />
+          <ComboBox ItemsSource="{Binding JumpPatternKinds}" SelectedItem="{Binding Rule.JumpToKind}" />
+        </StackPanel>
+        <CheckBox Content="Constant jump" IsChecked="{Binding Rule.JumpToConstant}" VerticalAlignment="Bottom" />
+        <StackPanel Width="120" Spacing="2">
+          <TextBlock Text="Const" Opacity="0.7" />
+          <NumericUpDown Value="{Binding Rule.JumpConstant}" Minimum="0" Maximum="65535" FormatString="0" />
+        </StackPanel>
+        <CheckBox Content="Continue after" IsChecked="{Binding Rule.ContinueAfterJump}" VerticalAlignment="Bottom" />
+      </WrapPanel>
+    </StackPanel>
+
+    <StackPanel Grid.Row="1"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Spacing="8"
+                Margin="0,20,0,0">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" Width="100" />
+      <Button Content="OK" Command="{Binding AcceptCommand}" Classes="accent" Width="100" IsDefault="True" />
+    </StackPanel>
+  </Grid>
+</Window>

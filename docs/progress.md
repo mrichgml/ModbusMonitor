@@ -2,6 +2,39 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-29 — Simulator pattern via grid context menu
+
+### Delivered
+
+- Holding/Input grids: multi-select + right-click **Configure pattern…** / **Clear pattern**
+- Dialog configures one register or a contiguous group (min–max of selection)
+- Pattern column shows active kind per register
+
+---
+
+
+## 2026-11-29 — Open source (MIT); remove licensing
+
+### Delivered
+
+- Removed `ModbusMonitor.Licensing`, trial paywall, activate/deactivate UI, and license tests
+- Added root `LICENSE` (MIT, Copyright 2026 Mark Richardson)
+- Docs/help/about updated for open-source status
+
+---
+
+
+## 2026-11-29 — Independent simulator pattern rules
+
+### Delivered
+
+- Pattern engine applies **multiple independent rules** (own tick/jump state each)
+- Simulator UI: add/remove rules; set table, address, count, kind, and params per rule
+- Config persists `holdingPatterns` / `inputPatterns` lists (legacy single pattern migrated on load)
+
+---
+
+
 ## 2026-11-28 — Integrated simulator + trending
 
 ### Delivered

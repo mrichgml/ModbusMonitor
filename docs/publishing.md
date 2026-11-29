@@ -40,4 +40,4 @@ Swap `win-x64` for `linux-x64` as needed. Cross-publishing from Windows to Linux
 
 - First launch extracts native Avalonia libraries next to the executable (or into a temp cache depending on runtime).
 - `artifacts/` is gitignored — publish locally or in CI, then attach release binaries.
-- Trial/license files still live under the user’s application data folder, not beside the exe.
+- User data (workspaces, simulator config) lives under the application data folder, not beside the exe.

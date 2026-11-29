@@ -31,8 +31,10 @@ public sealed class SimulatorConfigStore
         }
 
         await using var stream = File.OpenRead(FilePath);
-        return await JsonSerializer.DeserializeAsync<SimulatorConfig>(stream, JsonOptions, cancellationToken)
+        var loaded = await JsonSerializer.DeserializeAsync<SimulatorConfig>(stream, JsonOptions, cancellationToken)
             .ConfigureAwait(false);
+        loaded?.NormalizePatternLists();
+        return loaded;
     }
 
     public SimulatorConfig? TryLoad()
@@ -43,7 +45,9 @@ public sealed class SimulatorConfigStore
         }
 
         var json = File.ReadAllText(FilePath);
-        return JsonSerializer.Deserialize<SimulatorConfig>(json, JsonOptions);
+        var loaded = JsonSerializer.Deserialize<SimulatorConfig>(json, JsonOptions);
+        loaded?.NormalizePatternLists();
+        return loaded;
     }
 
     public async Task SaveAsync(SimulatorConfig config, CancellationToken cancellationToken = default)

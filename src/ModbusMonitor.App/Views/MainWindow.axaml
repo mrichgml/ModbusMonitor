@@ -17,38 +17,6 @@
   </Design.DataContext>
 
   <DockPanel>
-    <!-- License strip: trial/expired activation, or Deactivate for MM-DEV- keys only -->
-    <Border DockPanel.Dock="Top"
-            Classes="license"
-            Padding="8,6"
-            IsVisible="{Binding IsLicenseStripVisible}">
-      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
-        <TextBlock Text="{Binding LicenseBanner}" VerticalAlignment="Center" />
-        <TextBox Grid.Column="1"
-                 Width="260"
-                 MinHeight="26"
-                 PlaceholderText="License key (MM-1.… or MM-DEV-…)"
-                 Text="{Binding LicenseKeyInput}"
-                 Margin="12,0,8,0"
-                 IsVisible="{Binding ShowLicenseActivationControls}" />
-        <Button Grid.Column="2"
-                Content="Activate"
-                Command="{Binding ActivateLicenseCommand}"
-                Margin="0,0,8,0"
-                IsVisible="{Binding ShowLicenseActivationControls}" />
-        <Button Grid.Column="3"
-                Content="Deactivate"
-                Command="{Binding DeactivateLicenseCommand}"
-                Margin="0,0,8,0"
-                IsVisible="{Binding ShowLicenseDeactivate}"
-                ToolTip.Tip="Remove this development license and return to trial" />
-        <TextBlock Grid.Column="4"
-                   Text="{Binding LicenseFeedback}"
-                   VerticalAlignment="Center"
-                   Opacity="0.8" />
-      </Grid>
-    </Border>
-
     <!-- Menu -->
     <Menu DockPanel.Dock="Top">
       <MenuItem Header="_File">
@@ -142,7 +110,7 @@
     <Border DockPanel.Dock="Bottom" Classes="statusbar" Padding="12,6">
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Text="{Binding DocumentStripHint}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
-        <TextBlock Grid.Column="1" Text="{Binding LicenseBanner}" Opacity="0.7" Margin="12,0,0,0" />
+        <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Opacity="0.7" Margin="12,0,0,0" />
       </Grid>
     </Border>
 

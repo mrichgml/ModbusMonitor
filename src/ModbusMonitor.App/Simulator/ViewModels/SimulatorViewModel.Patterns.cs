@@ -13,171 +13,60 @@ public sealed partial class SimulatorViewModel
     private readonly Dictionary<string, SeriesRingBuffer> _graphBuffers = new();
     private int _graphRevision;
 
-    public Array PatternKinds { get; } = Enum.GetValues(typeof(RegisterPatternKind));
+    public Array PatternKinds { get; } = Enum.GetValues(typeof(RegisterPatternKind))
+        .Cast<RegisterPatternKind>()
+        .Where(k => k != RegisterPatternKind.Manual)
+        .ToArray();
+
     public Array JumpPatternKinds { get; } = Enum.GetValues(typeof(RegisterPatternKind))
         .Cast<RegisterPatternKind>()
         .Where(k => k != RegisterPatternKind.TimedJump && k != RegisterPatternKind.Manual)
         .ToArray();
 
+    public Array TableOptions { get; } = new[] { "HR", "IR" };
+
+    public ObservableCollection<PatternRuleViewModel> PatternRules { get; } = [];
     public ObservableCollection<GraphSeriesOption> GraphOptions { get; } = [];
     public IReadOnlyList<SeriesRingBuffer> GraphSeries => _graphBuffers.Values.ToList();
 
-    private RegisterPatternKind _patternKind = RegisterPatternKind.Sine;
-    private int _patternStart;
-    private int _patternCount = 10;
-    private decimal _patternMin;
-    private decimal _patternMax = 100;
-    private decimal _patternStep = 1;
-    private decimal _patternMid = 20000;
-    private decimal _patternAmplitude = 15000;
-    private decimal _patternPeriod = 40;
-    private decimal _patternSpatial = 20;
-    private decimal _patternPhase;
-    private decimal _patternDuty = 50;
-    private string _patternAscii = "HELLO";
-    private decimal _patternOffset;
-    private RegisterPatternKind _primaryKind = RegisterPatternKind.Sine;
-    private int _jumpAfterTicks = 40;
-    private RegisterPatternKind _jumpToKind = RegisterPatternKind.Sawtooth;
-    private bool _jumpToConstant;
-    private decimal _jumpConstant;
-    private bool _continueAfterJump = true;
-    private int _patternTickMs = 250;
+    private PatternRuleViewModel? _selectedPatternRule;
+    private int _patternTickMs = 500;
     private bool _animateHolding = true;
     private bool _animateInput;
     private bool _patternRunning;
-    private string _patternStatus = "Pattern idle";
+    private string _patternStatus = "Pattern idle — add rules for independent registers";
     private int _graphStart;
     private int _graphCount = 4;
     private bool _graphFromHolding = true;
+    private int _nextRuleAddress;
 
-    public RegisterPatternKind PatternKind
+    public PatternRuleViewModel? SelectedPatternRule
     {
-        get => _patternKind;
+        get => _selectedPatternRule;
         set
         {
-            if (SetProperty(ref _patternKind, value))
+            if (SetProperty(ref _selectedPatternRule, value))
             {
-                OnPropertyChanged(nameof(ShowWaveParams));
-                OnPropertyChanged(nameof(ShowRangeParams));
-                OnPropertyChanged(nameof(ShowAsciiParams));
-                OnPropertyChanged(nameof(ShowJumpParams));
+                OnPropertyChanged(nameof(HasSelectedPatternRule));
+                OnPropertyChanged(nameof(SelectedTableLabel));
             }
         }
     }
 
-    public int PatternStart
-    {
-        get => _patternStart;
-        set => SetProperty(ref _patternStart, Math.Max(0, value));
-    }
+    public bool HasSelectedPatternRule => SelectedPatternRule is not null;
 
-    public int PatternCount
+    public string SelectedTableLabel
     {
-        get => _patternCount;
-        set => SetProperty(ref _patternCount, Math.Max(1, value));
-    }
+        get => SelectedPatternRule?.TableLabel ?? "HR";
+        set
+        {
+            if (SelectedPatternRule is null)
+            {
+                return;
+            }
 
-    public decimal PatternMin
-    {
-        get => _patternMin;
-        set => SetProperty(ref _patternMin, value);
-    }
-
-    public decimal PatternMax
-    {
-        get => _patternMax;
-        set => SetProperty(ref _patternMax, value);
-    }
-
-    public decimal PatternStep
-    {
-        get => _patternStep;
-        set => SetProperty(ref _patternStep, value);
-    }
-
-    public decimal PatternMid
-    {
-        get => _patternMid;
-        set => SetProperty(ref _patternMid, value);
-    }
-
-    public decimal PatternAmplitude
-    {
-        get => _patternAmplitude;
-        set => SetProperty(ref _patternAmplitude, value);
-    }
-
-    public decimal PatternPeriod
-    {
-        get => _patternPeriod;
-        set => SetProperty(ref _patternPeriod, value);
-    }
-
-    public decimal PatternSpatial
-    {
-        get => _patternSpatial;
-        set => SetProperty(ref _patternSpatial, value);
-    }
-
-    public decimal PatternPhase
-    {
-        get => _patternPhase;
-        set => SetProperty(ref _patternPhase, value);
-    }
-
-    public decimal PatternDuty
-    {
-        get => _patternDuty;
-        set => SetProperty(ref _patternDuty, value);
-    }
-
-    public string PatternAscii
-    {
-        get => _patternAscii;
-        set => SetProperty(ref _patternAscii, value);
-    }
-
-    public decimal PatternOffset
-    {
-        get => _patternOffset;
-        set => SetProperty(ref _patternOffset, value);
-    }
-
-    public RegisterPatternKind PrimaryKind
-    {
-        get => _primaryKind;
-        set => SetProperty(ref _primaryKind, value);
-    }
-
-    public int JumpAfterTicks
-    {
-        get => _jumpAfterTicks;
-        set => SetProperty(ref _jumpAfterTicks, Math.Max(1, value));
-    }
-
-    public RegisterPatternKind JumpToKind
-    {
-        get => _jumpToKind;
-        set => SetProperty(ref _jumpToKind, value);
-    }
-
-    public bool JumpToConstant
-    {
-        get => _jumpToConstant;
-        set => SetProperty(ref _jumpToConstant, value);
-    }
-
-    public decimal JumpConstant
-    {
-        get => _jumpConstant;
-        set => SetProperty(ref _jumpConstant, value);
-    }
-
-    public bool ContinueAfterJump
-    {
-        get => _continueAfterJump;
-        set => SetProperty(ref _continueAfterJump, value);
+            SelectedPatternRule.IsHolding = value == "HR";
+        }
     }
 
     public int PatternTickMs
@@ -234,21 +123,8 @@ public sealed partial class SimulatorViewModel
         private set => SetProperty(ref _graphRevision, value);
     }
 
-    public bool ShowWaveParams =>
-        PatternKind is RegisterPatternKind.Sine or RegisterPatternKind.Sawtooth
-            or RegisterPatternKind.Triangle or RegisterPatternKind.Square
-            or RegisterPatternKind.Float32Sine
-            or RegisterPatternKind.TimedJump;
-
-    public bool ShowRangeParams =>
-        PatternKind is RegisterPatternKind.Random or RegisterPatternKind.Increment
-            or RegisterPatternKind.Decrement or RegisterPatternKind.Ramp
-            or RegisterPatternKind.RandomWalk or RegisterPatternKind.Constant
-            or RegisterPatternKind.TimedJump;
-
-    public bool ShowAsciiParams => PatternKind == RegisterPatternKind.Ascii;
-    public bool ShowJumpParams => PatternKind == RegisterPatternKind.TimedJump;
-
+    public ICommand AddPatternRuleCommand { get; private set; } = null!;
+    public ICommand RemovePatternRuleCommand { get; private set; } = null!;
     public ICommand ApplyPatternOnceCommand { get; private set; } = null!;
     public ICommand ResetPatternCommand { get; private set; } = null!;
     public ICommand RebuildGraphSeriesCommand { get; private set; } = null!;
@@ -256,6 +132,8 @@ public sealed partial class SimulatorViewModel
 
     private void InitPatternCommands()
     {
+        AddPatternRuleCommand = new RelayCommand(AddPatternRule);
+        RemovePatternRuleCommand = new RelayCommand(RemoveSelectedPatternRule, () => SelectedPatternRule is not null);
         ApplyPatternOnceCommand = new RelayCommand(ApplyPatternOnce);
         ResetPatternCommand = new RelayCommand(() =>
         {
@@ -273,76 +151,245 @@ public sealed partial class SimulatorViewModel
 
             GraphRevision++;
         });
+
+        PatternRules.CollectionChanged += (_, _) => RefreshRegisterPatternLabels();
+        PatternStatus = "Select registers in Holding/Input → right-click → Configure pattern…";
+        RefreshRegisterPatternLabels();
     }
 
-    private RegisterPatternSettings BuildPatternSettings() => new()
+    private void AttachRule(PatternRuleViewModel rule)
     {
-        Kind = PatternKind,
-        StartAddress = PatternStart,
-        Count = PatternCount,
-        Min = (double)PatternMin,
-        Max = (double)PatternMax,
-        Step = (double)PatternStep,
-        Mid = (double)PatternMid,
-        Amplitude = (double)PatternAmplitude,
-        PeriodTicks = (double)PatternPeriod,
-        SpatialPeriod = (double)PatternSpatial,
-        PhaseDegrees = (double)PatternPhase,
-        DutyPercent = (double)PatternDuty,
-        AsciiText = PatternAscii,
-        Offset = (double)PatternOffset,
-        PrimaryKind = PrimaryKind,
-        JumpAfterTicks = JumpAfterTicks,
-        JumpToKind = JumpToKind,
-        JumpToConstant = JumpToConstant,
-        JumpConstantValue = (ushort)Math.Clamp((int)JumpConstant, 0, 65535),
-        ContinueAfterJump = ContinueAfterJump
-    };
+        rule.PropertyChanged += OnPatternRulePropertyChanged;
+    }
+
+    private void DetachRule(PatternRuleViewModel rule)
+    {
+        rule.PropertyChanged -= OnPatternRulePropertyChanged;
+    }
+
+    private void OnPatternRulePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(PatternRuleViewModel.StartAddress)
+            or nameof(PatternRuleViewModel.Count)
+            or nameof(PatternRuleViewModel.Kind)
+            or nameof(PatternRuleViewModel.IsHolding)
+            or nameof(PatternRuleViewModel.DisplayTitle))
+        {
+            RefreshRegisterPatternLabels();
+        }
+    }
+
+    private void AddPatternRule()
+    {
+        var address = PatternRules.Count == 0
+            ? 0
+            : PatternRules.Max(r => r.StartAddress + r.Count);
+        var rule = PatternRuleViewModel.CreateDefault(isHolding: true, address: address);
+        AttachRule(rule);
+        PatternRules.Add(rule);
+        SelectedPatternRule = rule;
+        _holdingEngine.Reset();
+        _inputEngine.Reset();
+        RefreshRegisterPatternLabels();
+        PatternStatus = $"Added {rule.DisplayTitle} — set Start address / Count for any register or group";
+    }
+
+    private void RemoveSelectedPatternRule()
+    {
+        if (SelectedPatternRule is null)
+        {
+            return;
+        }
+
+        var idx = PatternRules.IndexOf(SelectedPatternRule);
+        DetachRule(SelectedPatternRule);
+        PatternRules.Remove(SelectedPatternRule);
+        SelectedPatternRule = PatternRules.Count == 0
+            ? null
+            : PatternRules[Math.Clamp(idx, 0, PatternRules.Count - 1)];
+        _holdingEngine.Reset();
+        _inputEngine.Reset();
+        RefreshRegisterPatternLabels();
+        PatternStatus = PatternRules.Count == 0
+            ? "No pattern rules — values stay manual"
+            : $"Selected {SelectedPatternRule!.DisplayTitle}";
+    }
+
+    /// <summary>
+    /// Builds a draft rule for the dialog from selected addresses (min…max inclusive).
+    /// Prefills from an existing exact-match rule when present.
+    /// </summary>
+    public PatternRuleViewModel? PrepareRuleForSelection(IEnumerable<int> addresses, bool isHolding)
+    {
+        var sorted = addresses.Distinct().OrderBy(a => a).ToList();
+        if (sorted.Count == 0)
+        {
+            PatternStatus = "Select one or more register rows first";
+            return null;
+        }
+
+        var start = sorted[0];
+        var count = sorted[^1] - start + 1;
+        var existing = PatternRules.FirstOrDefault(r =>
+            r.IsHolding == isHolding && r.StartAddress == start && r.Count == count);
+
+        if (existing is not null)
+        {
+            return PatternRuleViewModel.FromSettings(existing.ToSettings(), isHolding);
+        }
+
+        var draft = PatternRuleViewModel.CreateDefault(isHolding, start);
+        draft.Count = count;
+        return draft;
+    }
+
+    /// <summary>Inserts or replaces overlapping rules for the same table/range.</summary>
+    public void UpsertPatternRule(PatternRuleViewModel rule)
+    {
+        var overlapping = PatternRules
+            .Where(r => r.IsHolding == rule.IsHolding && RangesOverlap(r, rule))
+            .ToList();
+
+        foreach (var old in overlapping)
+        {
+            DetachRule(old);
+            PatternRules.Remove(old);
+        }
+
+        AttachRule(rule);
+        PatternRules.Add(rule);
+        SelectedPatternRule = rule;
+        _holdingEngine.Reset();
+        _inputEngine.Reset();
+        RefreshRegisterPatternLabels();
+        PatternStatus = $"Pattern set: {rule.DisplayTitle}";
+    }
+
+    /// <summary>Removes any pattern rules that overlap the selected address span.</summary>
+    public void ClearPatternsForAddresses(IEnumerable<int> addresses, bool isHolding)
+    {
+        var sorted = addresses.Distinct().OrderBy(a => a).ToList();
+        if (sorted.Count == 0)
+        {
+            PatternStatus = "Select one or more register rows first";
+            return;
+        }
+
+        var start = sorted[0];
+        var end = sorted[^1];
+        var probe = PatternRuleViewModel.CreateDefault(isHolding, start);
+        probe.Count = end - start + 1;
+
+        var overlapping = PatternRules
+            .Where(r => r.IsHolding == isHolding && RangesOverlap(r, probe))
+            .ToList();
+
+        foreach (var old in overlapping)
+        {
+            DetachRule(old);
+            PatternRules.Remove(old);
+        }
+
+        if (SelectedPatternRule is not null && !PatternRules.Contains(SelectedPatternRule))
+        {
+            SelectedPatternRule = PatternRules.FirstOrDefault();
+        }
+
+        _holdingEngine.Reset();
+        _inputEngine.Reset();
+        RefreshRegisterPatternLabels();
+        PatternStatus = overlapping.Count == 0
+            ? "No patterns covered that selection"
+            : $"Cleared {overlapping.Count} pattern rule(s)";
+    }
+
+    private static bool RangesOverlap(PatternRuleViewModel a, PatternRuleViewModel b)
+    {
+        var aEnd = a.StartAddress + a.Count;
+        var bEnd = b.StartAddress + b.Count;
+        return a.StartAddress < bEnd && b.StartAddress < aEnd;
+    }
+
+    public void RefreshRegisterPatternLabels()
+    {
+        ApplyPatternLabels(HoldingRegisters, isHolding: true);
+        ApplyPatternLabels(InputRegisters, isHolding: false);
+    }
+
+    private void ApplyPatternLabels(
+        ObservableCollection<RegisterPointRowViewModel> rows,
+        bool isHolding)
+    {
+        var rules = PatternRules.Where(r => r.IsHolding == isHolding).ToList();
+        foreach (var row in rows)
+        {
+            var match = rules.LastOrDefault(r =>
+                row.Address >= r.StartAddress &&
+                row.Address < r.StartAddress + r.Count);
+            row.PatternLabel = match?.Kind.ToString() ?? "—";
+        }
+    }
 
     private void ApplyPatternSettingsToConfig(SimulatorConfig config)
     {
         config.PatternTickMs = PatternTickMs;
         config.AnimateHoldingRegisters = AnimateHolding;
         config.AnimateInputRegisters = AnimateInput;
-        config.HoldingPattern = BuildPatternSettings();
-        config.InputPattern = BuildPatternSettings();
+        config.HoldingPatterns = PatternRules.Where(r => r.IsHolding).Select(r => r.ToSettings()).ToList();
+        config.InputPatterns = PatternRules.Where(r => !r.IsHolding).Select(r => r.ToSettings()).ToList();
+        config.HoldingPattern = config.HoldingPatterns.FirstOrDefault()?.Clone()
+            ?? new RegisterPatternSettings { Kind = RegisterPatternKind.Manual };
+        config.InputPattern = config.InputPatterns.FirstOrDefault()?.Clone()
+            ?? new RegisterPatternSettings { Kind = RegisterPatternKind.Manual };
     }
 
     private void LoadPatternSettingsFromConfig(SimulatorConfig config)
     {
+        config.NormalizePatternLists();
         PatternTickMs = config.PatternTickMs;
         AnimateHolding = config.AnimateHoldingRegisters;
         AnimateInput = config.AnimateInputRegisters;
-        var p = config.HoldingPattern;
-        PatternKind = p.Kind;
-        PatternStart = p.StartAddress;
-        PatternCount = Math.Max(1, p.Count);
-        PatternMin = (decimal)p.Min;
-        PatternMax = (decimal)p.Max;
-        PatternStep = (decimal)p.Step;
-        PatternMid = (decimal)p.Mid;
-        PatternAmplitude = (decimal)p.Amplitude;
-        PatternPeriod = (decimal)p.PeriodTicks;
-        PatternSpatial = (decimal)p.SpatialPeriod;
-        PatternPhase = (decimal)p.PhaseDegrees;
-        PatternDuty = (decimal)p.DutyPercent;
-        PatternAscii = p.AsciiText;
-        PatternOffset = (decimal)p.Offset;
-        PrimaryKind = p.PrimaryKind;
-        JumpAfterTicks = p.JumpAfterTicks;
-        JumpToKind = p.JumpToKind;
-        JumpToConstant = p.JumpToConstant;
-        JumpConstant = p.JumpConstantValue;
-        ContinueAfterJump = p.ContinueAfterJump;
+
+        foreach (var existing in PatternRules)
+        {
+            DetachRule(existing);
+        }
+
+        PatternRules.Clear();
+        foreach (var p in config.HoldingPatterns)
+        {
+            var rule = PatternRuleViewModel.FromSettings(p, isHolding: true);
+            AttachRule(rule);
+            PatternRules.Add(rule);
+        }
+
+        foreach (var p in config.InputPatterns)
+        {
+            var rule = PatternRuleViewModel.FromSettings(p, isHolding: false);
+            AttachRule(rule);
+            PatternRules.Add(rule);
+        }
+
+        SelectedPatternRule = PatternRules.FirstOrDefault();
+        _nextRuleAddress = PatternRules.Count == 0
+            ? 0
+            : PatternRules.Max(r => r.StartAddress + r.Count);
+        RefreshRegisterPatternLabels();
     }
 
-    private void ApplyPatternOnce()
+    private void ApplyPatternOnce() => ApplyAllRules(advanceTick: true, updateStatus: true);
+
+    private void TickPatterns() => ApplyAllRules(advanceTick: true, updateStatus: true);
+
+    private void ApplyAllRules(bool advanceTick, bool updateStatus)
     {
-        var settings = BuildPatternSettings();
-        if (AnimateHolding || !IsRunning)
+        var holdingRules = PatternRules.Where(r => r.IsHolding).Select(r => r.ToSettings()).ToList();
+        var inputRules = PatternRules.Where(r => !r.IsHolding).Select(r => r.ToSettings()).ToList();
+
+        if ((AnimateHolding || !IsRunning) && holdingRules.Count > 0 && HoldingRegisters.Count > 0)
         {
             var table = HoldingRegisters.Select(r => r.Value).ToArray();
-            _holdingEngine.ApplyRegisters(table, settings, advanceTick: true);
+            _holdingEngine.ApplyRegisters(table, holdingRules, advanceTick);
             for (var i = 0; i < table.Length && i < HoldingRegisters.Count; i++)
             {
                 HoldingRegisters[i].Value = table[i];
@@ -354,10 +401,10 @@ public sealed partial class SimulatorViewModel
             }
         }
 
-        if (AnimateInput)
+        if (AnimateInput && inputRules.Count > 0 && InputRegisters.Count > 0)
         {
             var table = InputRegisters.Select(r => r.Value).ToArray();
-            _inputEngine.ApplyRegisters(table, settings, advanceTick: true);
+            _inputEngine.ApplyRegisters(table, inputRules, advanceTick);
             for (var i = 0; i < table.Length && i < InputRegisters.Count; i++)
             {
                 InputRegisters[i].Value = table[i];
@@ -370,54 +417,16 @@ public sealed partial class SimulatorViewModel
         }
 
         SampleGraph();
-        PatternStatus = $"Tick {_holdingEngine.Tick}" +
-                        (_holdingEngine.HasJumped ? " (jumped)" : string.Empty);
-    }
-
-    private void TickPatterns()
-    {
-        if (PatternKind == RegisterPatternKind.Manual)
+        if (updateStatus)
         {
-            SampleGraph();
-            return;
+            PatternRunning = PatternRules.Count > 0;
+            var jumped = _holdingEngine.HasJumped || _inputEngine.HasJumped;
+            PatternStatus = PatternRules.Count == 0
+                ? "No pattern rules"
+                : $"Animating {PatternRules.Count} rule(s) · tick {_holdingEngine.Tick}" +
+                  (jumped ? " · jumped" : string.Empty);
+            GraphRevision++;
         }
-
-        var settings = BuildPatternSettings();
-        if (AnimateHolding && HoldingRegisters.Count > 0)
-        {
-            var table = HoldingRegisters.Select(r => r.Value).ToArray();
-            _holdingEngine.ApplyRegisters(table, settings, advanceTick: true);
-            for (var i = 0; i < table.Length && i < HoldingRegisters.Count; i++)
-            {
-                HoldingRegisters[i].Value = table[i];
-            }
-
-            if (IsRunning)
-            {
-                _host.DataStore.HoldingRegisters.WritePoints(0, table);
-            }
-        }
-
-        if (AnimateInput && InputRegisters.Count > 0)
-        {
-            var table = InputRegisters.Select(r => r.Value).ToArray();
-            _inputEngine.ApplyRegisters(table, settings, advanceTick: true);
-            for (var i = 0; i < table.Length && i < InputRegisters.Count; i++)
-            {
-                InputRegisters[i].Value = table[i];
-            }
-
-            if (IsRunning)
-            {
-                _host.DataStore.InputRegisters.WritePoints(0, table);
-            }
-        }
-
-        SampleGraph();
-        PatternRunning = true;
-        PatternStatus = $"Animating tick {_holdingEngine.Tick}" +
-                        (_holdingEngine.HasJumped ? " · jumped" : string.Empty);
-        GraphRevision++;
     }
 
     public void RebuildGraphOptions()

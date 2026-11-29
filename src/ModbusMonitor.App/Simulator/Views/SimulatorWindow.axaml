@@ -66,70 +66,70 @@
         <Border Classes="card" Padding="10">
           <StackPanel Spacing="8">
             <TextBlock Text="Value patterns" FontWeight="SemiBold" />
+            <TextBlock Text="In Holding/Input: select one or more rows (Shift/Ctrl), then right-click → Configure pattern…  One row = single register; a range = group."
+                       Opacity="0.75" TextWrapping="Wrap" />
             <WrapPanel ItemSpacing="10" LineSpacing="8">
-              <StackPanel Width="180" Spacing="2">
-                <TextBlock Text="Kind" Opacity="0.7" />
-                <ComboBox ItemsSource="{Binding PatternKinds}" SelectedItem="{Binding PatternKind}" />
-              </StackPanel>
-              <StackPanel Width="120" Spacing="2">
-                <TextBlock Text="Start" Opacity="0.7" />
-                <NumericUpDown Value="{Binding PatternStart}" Minimum="0" Maximum="65535" FormatString="0" />
-              </StackPanel>
-              <StackPanel Width="120" Spacing="2">
-                <TextBlock Text="Count" Opacity="0.7" />
-                <NumericUpDown Value="{Binding PatternCount}" Minimum="1" Maximum="10000" FormatString="0" />
-              </StackPanel>
               <StackPanel Width="120" Spacing="2">
                 <TextBlock Text="Tick ms" Opacity="0.7" />
                 <NumericUpDown Value="{Binding PatternTickMs}" Minimum="20" Maximum="60000" FormatString="0" />
               </StackPanel>
               <CheckBox Content="Animate HR" IsChecked="{Binding AnimateHolding}" VerticalAlignment="Bottom" />
               <CheckBox Content="Animate IR" IsChecked="{Binding AnimateInput}" VerticalAlignment="Bottom" />
+              <Button Content="Apply once" Command="{Binding ApplyPatternOnceCommand}" VerticalAlignment="Bottom" />
+              <Button Content="Reset engines" Command="{Binding ResetPatternCommand}" VerticalAlignment="Bottom" />
+              <Button Content="Remove selected rule" Command="{Binding RemovePatternRuleCommand}" VerticalAlignment="Bottom" />
             </WrapPanel>
-            <WrapPanel ItemSpacing="10" IsVisible="{Binding ShowRangeParams}">
-              <StackPanel Width="120" Spacing="2"><TextBlock Text="Min" Opacity="0.7"/><NumericUpDown Value="{Binding PatternMin}" Minimum="0" Maximum="65535" FormatString="0"/></StackPanel>
-              <StackPanel Width="120" Spacing="2"><TextBlock Text="Max" Opacity="0.7"/><NumericUpDown Value="{Binding PatternMax}" Minimum="0" Maximum="65535" FormatString="0"/></StackPanel>
-              <StackPanel Width="120" Spacing="2"><TextBlock Text="Step" Opacity="0.7"/><NumericUpDown Value="{Binding PatternStep}" Minimum="1" Maximum="65535" FormatString="0"/></StackPanel>
-            </WrapPanel>
-            <WrapPanel ItemSpacing="10" IsVisible="{Binding ShowWaveParams}">
-              <StackPanel Width="120" Spacing="2"><TextBlock Text="Mid" Opacity="0.7"/><NumericUpDown Value="{Binding PatternMid}" FormatString="0.####"/></StackPanel>
-              <StackPanel Width="120" Spacing="2"><TextBlock Text="Amplitude" Opacity="0.7"/><NumericUpDown Value="{Binding PatternAmplitude}" Minimum="0" FormatString="0.####"/></StackPanel>
-              <StackPanel Width="120" Spacing="2"><TextBlock Text="Period" Opacity="0.7"/><NumericUpDown Value="{Binding PatternPeriod}" Minimum="1" FormatString="0"/></StackPanel>
-              <StackPanel Width="120" Spacing="2"><TextBlock Text="Spatial" Opacity="0.7"/><NumericUpDown Value="{Binding PatternSpatial}" Minimum="0" FormatString="0"/></StackPanel>
-              <StackPanel Width="120" Spacing="2"><TextBlock Text="Duty %" Opacity="0.7"/><NumericUpDown Value="{Binding PatternDuty}" Minimum="1" Maximum="99" FormatString="0"/></StackPanel>
-            </WrapPanel>
-            <StackPanel IsVisible="{Binding ShowAsciiParams}" MaxWidth="400"><TextBlock Text="ASCII" Opacity="0.7"/><TextBox Text="{Binding PatternAscii}"/></StackPanel>
-            <WrapPanel ItemSpacing="10" IsVisible="{Binding ShowJumpParams}">
-              <StackPanel Width="160" Spacing="2"><TextBlock Text="Primary" Opacity="0.7"/><ComboBox ItemsSource="{Binding JumpPatternKinds}" SelectedItem="{Binding PrimaryKind}"/></StackPanel>
-              <StackPanel Width="120" Spacing="2"><TextBlock Text="After ticks" Opacity="0.7"/><NumericUpDown Value="{Binding JumpAfterTicks}" Minimum="1" FormatString="0"/></StackPanel>
-              <StackPanel Width="160" Spacing="2"><TextBlock Text="Jump to" Opacity="0.7"/><ComboBox ItemsSource="{Binding JumpPatternKinds}" SelectedItem="{Binding JumpToKind}"/></StackPanel>
-              <CheckBox Content="Constant jump" IsChecked="{Binding JumpToConstant}" VerticalAlignment="Bottom"/>
-              <StackPanel Width="120" Spacing="2"><TextBlock Text="Const" Opacity="0.7"/><NumericUpDown Value="{Binding JumpConstant}" Minimum="0" Maximum="65535" FormatString="0"/></StackPanel>
-              <CheckBox Content="Continue after" IsChecked="{Binding ContinueAfterJump}" VerticalAlignment="Bottom"/>
-            </WrapPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button Content="Apply once" Command="{Binding ApplyPatternOnceCommand}"/>
-              <Button Content="Reset engines" Command="{Binding ResetPatternCommand}"/>
-            </StackPanel>
+            <ListBox ItemsSource="{Binding PatternRules}"
+                     SelectedItem="{Binding SelectedPatternRule}"
+                     MaxHeight="120"
+                     MinHeight="48">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PatternRuleViewModel">
+                  <TextBlock Text="{Binding DisplayTitle}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
           </StackPanel>
         </Border>
 
         <TabControl MinHeight="340">
           <TabItem Header="Holding">
-            <DataGrid ItemsSource="{Binding HoldingRegisters}" AutoGenerateColumns="False" Height="300">
+            <DataGrid x:Name="HoldingGrid"
+                      ItemsSource="{Binding HoldingRegisters}"
+                      AutoGenerateColumns="False"
+                      Height="300"
+                      SelectionMode="Extended">
+              <DataGrid.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Configure pattern…" Click="OnConfigureHoldingPattern" />
+                  <MenuItem Header="Clear pattern" Click="OnClearHoldingPattern" />
+                </ContextMenu>
+              </DataGrid.ContextMenu>
               <DataGrid.Columns>
                 <DataGridTextColumn Header="Addr" Binding="{Binding Address}" IsReadOnly="True" Width="80"/>
                 <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="100"/>
                 <DataGridTextColumn Header="Hex" Binding="{Binding Hex}" IsReadOnly="True" Width="90"/>
+                <DataGridTextColumn Header="Pattern" Binding="{Binding PatternLabel}" IsReadOnly="True" Width="120"/>
               </DataGrid.Columns>
             </DataGrid>
           </TabItem>
           <TabItem Header="Input">
-            <DataGrid ItemsSource="{Binding InputRegisters}" AutoGenerateColumns="False" Height="300">
+            <DataGrid x:Name="InputGrid"
+                      ItemsSource="{Binding InputRegisters}"
+                      AutoGenerateColumns="False"
+                      Height="300"
+                      SelectionMode="Extended">
+              <DataGrid.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Configure pattern…" Click="OnConfigureInputPattern" />
+                  <MenuItem Header="Clear pattern" Click="OnClearInputPattern" />
+                </ContextMenu>
+              </DataGrid.ContextMenu>
               <DataGrid.Columns>
                 <DataGridTextColumn Header="Addr" Binding="{Binding Address}" IsReadOnly="True" Width="80"/>
                 <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="100"/>
                 <DataGridTextColumn Header="Hex" Binding="{Binding Hex}" IsReadOnly="True" Width="90"/>
+                <DataGridTextColumn Header="Pattern" Binding="{Binding PatternLabel}" IsReadOnly="True" Width="120"/>
               </DataGrid.Columns>
             </DataGrid>
           </TabItem>

@@ -121,7 +121,7 @@ public partial class MainWindow : Window
 
     private async void OnConnectionSetup(object? sender, RoutedEventArgs e)
     {
-        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        if (Vm?.ActiveDocument is null)
         {
             return;
         }
@@ -137,7 +137,7 @@ public partial class MainWindow : Window
 
     private async void OnPollDefinition(object? sender, RoutedEventArgs e)
     {
-        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        if (Vm?.ActiveDocument is null)
         {
             return;
         }
@@ -153,7 +153,7 @@ public partial class MainWindow : Window
 
     private async void OnWriteValue(object? sender, RoutedEventArgs e)
     {
-        if (Vm?.ActiveDocument?.SelectedCell is null || Vm.IsLicenseBlocking)
+        if (Vm?.ActiveDocument?.SelectedCell is null)
         {
             return;
         }
@@ -180,7 +180,7 @@ public partial class MainWindow : Window
 
     private async void OnAddressScan(object? sender, RoutedEventArgs e)
     {
-        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        if (Vm?.ActiveDocument is null)
         {
             return;
         }
@@ -214,7 +214,7 @@ public partial class MainWindow : Window
 
     private async void OnSlaveScan(object? sender, RoutedEventArgs e)
     {
-        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        if (Vm?.ActiveDocument is null)
         {
             return;
         }
@@ -244,7 +244,7 @@ public partial class MainWindow : Window
 
     private async void OnOpenChart(object? sender, RoutedEventArgs e)
     {
-        if (Vm is null || Vm.IsLicenseBlocking)
+        if (Vm is null)
         {
             return;
         }
@@ -256,7 +256,7 @@ public partial class MainWindow : Window
 
     private void OnOpenSimulator(object? sender, RoutedEventArgs e)
     {
-        if (Vm is null || Vm.IsLicenseBlocking)
+        if (Vm is null)
         {
             return;
         }
@@ -278,7 +278,7 @@ public partial class MainWindow : Window
 
     private async void OnAdvancedFunctions(object? sender, RoutedEventArgs e)
     {
-        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        if (Vm?.ActiveDocument is null)
         {
             return;
         }
@@ -460,7 +460,7 @@ public partial class MainWindow : Window
 
     private async void OnDisplayStyles(object? sender, RoutedEventArgs e)
     {
-        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        if (Vm?.ActiveDocument is null)
         {
             return;
         }
@@ -476,7 +476,7 @@ public partial class MainWindow : Window
 
     private async void OnExportGrid(object? sender, RoutedEventArgs e)
     {
-        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        if (Vm?.ActiveDocument is null)
         {
             return;
         }
@@ -505,7 +505,7 @@ public partial class MainWindow : Window
 
     private async void OnPrintGrid(object? sender, RoutedEventArgs e)
     {
-        if (Vm?.ActiveDocument is null || Vm.IsLicenseBlocking)
+        if (Vm?.ActiveDocument is null)
         {
             return;
         }
@@ -549,7 +549,8 @@ public partial class MainWindow : Window
                 {
                     new TextBlock { Text = "ModbusMonitor", FontSize = 18, FontWeight = Avalonia.Media.FontWeight.SemiBold },
                     new TextBlock { Text = $"Version {version}" },
-                    new TextBlock { Text = "Modbus master monitor for serial and Ethernet.", TextWrapping = Avalonia.Media.TextWrapping.Wrap }
+                    new TextBlock { Text = "Modbus master monitor for serial and Ethernet.", TextWrapping = Avalonia.Media.TextWrapping.Wrap },
+                    new TextBlock { Text = "Open source — MIT License.", Opacity = 0.75 }
                 }
             }
         };
@@ -586,7 +587,7 @@ public partial class MainWindow : Window
 
     private async void OnCellProperties(object? sender, RoutedEventArgs e)
     {
-        if (Vm?.ActiveDocument?.SelectedCell is null || Vm.IsLicenseBlocking)
+        if (Vm?.ActiveDocument?.SelectedCell is null)
         {
             return;
         }

@@ -41,7 +41,7 @@ public sealed partial class MainViewModel
     private bool _jumpToConstant;
     private decimal _jumpConstant;
     private bool _continueAfterJump = true;
-    private int _patternTickMs = 250;
+    private int _patternTickMs = 500;
     private bool _animateHolding = true;
     private bool _animateInput;
     private bool _patternRunning;

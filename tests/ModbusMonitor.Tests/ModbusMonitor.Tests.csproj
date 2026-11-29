@@ -17,7 +17,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ModbusMonitor.Core\ModbusMonitor.Core.csproj" />
-    <ProjectReference Include="..\..\src\ModbusMonitor.Licensing\ModbusMonitor.Licensing.csproj" />
     <ProjectReference Include="..\..\src\ModbusMonitor.Simulator.Core\ModbusMonitor.Simulator.Core.csproj" />
   </ItemGroup>
 

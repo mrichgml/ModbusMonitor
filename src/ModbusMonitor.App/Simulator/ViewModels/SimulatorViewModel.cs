@@ -57,6 +57,7 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
         ReloadTablesCommand = new RelayCommand(() =>
         {
             RebuildTablesFromConfig();
+            RefreshRegisterPatternLabels();
             RebuildGraphOptions();
         }, () => CanEditTables);
         ReseedCommand = new RelayCommand(WriteUiToDataStore, () => IsRunning);

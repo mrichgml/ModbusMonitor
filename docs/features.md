@@ -33,7 +33,7 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | CSV data logging | ✅ | View → Start/Stop data logging |
 | Excel logging | ✅ | View → Start Excel logging (`.xlsx` via ClosedXML) |
 | OLE/Automation | ➖ | Out of scope for Avalonia MVP |
-| Trial licensing | ✅ | Accumulated runtime minutes (default 30), not calendar days |
+| MIT open source | ✅ | No trial/paywall; see `LICENSE` |
 | Single-file publish | ✅ | `scripts/publish.ps1` → win-x64 / linux-x64 |
 | Modbus slave simulator | ✅ | Built into App (F11) + optional standalone; patterns + graph; see [simulator.md](simulator.md) |
 | Data trending / chart | ✅ | Functions → Real-time chart (F12); pause + history depth |

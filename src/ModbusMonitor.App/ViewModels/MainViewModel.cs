@@ -6,14 +6,12 @@ using CommunityToolkit.Mvvm.Input;
 using ModbusMonitor.App.Services;
 using ModbusMonitor.Core.Logging;
 using ModbusMonitor.Core.Workspace;
-using ModbusMonitor.Licensing;
 
 namespace ModbusMonitor.App.ViewModels;
 
 public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 {
     private readonly AppServices _services;
-    private readonly DispatcherTimer _licenseTimer;
     private int _nextDocument = 1;
 
     public MainViewModel() : this(new AppServices())
@@ -28,26 +26,11 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         DockedDocuments = [];
         Documents.CollectionChanged += OnDocumentsChanged;
 
-        _services.License.StatusChanged += (_, _) => Dispatcher.UIThread.Post(RefreshLicense);
-        RefreshLicense();
-
         Traffic.RecordingStateChanged += (_, _) => Dispatcher.UIThread.Post(RefreshTrafficRecording);
         RefreshTrafficRecording();
 
         DataLogger.StateChanged += (_, _) => Dispatcher.UIThread.Post(RefreshDataLogging);
         RefreshDataLogging();
-
-        _licenseTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _licenseTimer.Tick += (_, _) =>
-        {
-            _services.License.Tick();
-            RefreshLicense();
-            if (!_services.License.Current.CanUseApp)
-            {
-                _ = StopAllPollingAsync();
-            }
-        };
-        _licenseTimer.Start();
 
         AddDocument();
     }
@@ -66,22 +49,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     /// <summary>Selected tab in the main document strip.</summary>
     [ObservableProperty] private PollDocumentViewModel? _selectedDockedDocument;
 
-    [ObservableProperty] private string _licenseBanner = string.Empty;
-
-    [ObservableProperty] private bool _isLicenseBlocking;
-
-    /// <summary>Trial/expired: show key entry. Hidden when a real license is active.</summary>
-    [ObservableProperty] private bool _isLicenseStripVisible;
-
-    /// <summary>Key + Activate controls (not shown for licensed states).</summary>
-    [ObservableProperty] private bool _showLicenseActivationControls;
-
-    /// <summary>Only for development keys (<c>MM-DEV-…</c>).</summary>
-    [ObservableProperty] private bool _showLicenseDeactivate;
-
-    [ObservableProperty] private string _licenseKeyInput = string.Empty;
-
-    [ObservableProperty] private string _licenseFeedback = string.Empty;
+    [ObservableProperty] private string _statusMessage = string.Empty;
 
     [ObservableProperty] private bool _showTraffic = true;
 
@@ -119,14 +87,6 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     [RelayCommand]
     private void AddDocument()
     {
-        // Always keep at least one document so the shell is usable (activate, edit settings).
-        // Extra tabs stay gated by the trial/license paywall.
-        if (IsLicenseBlocking && Documents.Count > 0)
-        {
-            LicenseFeedback = "Trial expired — activate a license to open more windows.";
-            return;
-        }
-
         try
         {
             var doc = new PollDocumentViewModel(_services.SessionFactory, _nextDocument++);
@@ -134,10 +94,11 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
             Documents.Add(doc);
             SelectedDockedDocument = doc;
             ActiveDocument = doc;
+            StatusMessage = string.Empty;
         }
         catch (Exception ex)
         {
-            LicenseFeedback = $"Could not create document: {ex.Message}";
+            StatusMessage = $"Could not create document: {ex.Message}";
         }
     }
 
@@ -226,7 +187,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     [RelayCommand]
     private async Task ConnectSelectedAsync()
     {
-        if (IsLicenseBlocking || ActiveDocument is null)
+        if (ActiveDocument is null)
         {
             return;
         }
@@ -248,40 +209,12 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     [RelayCommand]
     private async Task PollOnceSelectedAsync()
     {
-        if (IsLicenseBlocking || ActiveDocument is null)
+        if (ActiveDocument is null)
         {
             return;
         }
 
         await ActiveDocument.PollOnceCommand.ExecuteAsync(null);
-    }
-
-    [RelayCommand]
-    private void ActivateLicense()
-    {
-        if (_services.License.TryActivate(LicenseKeyInput, out var message))
-        {
-            LicenseFeedback = message;
-            LicenseKeyInput = string.Empty;
-        }
-        else
-        {
-            LicenseFeedback = message;
-        }
-
-        RefreshLicense();
-        if (!IsLicenseBlocking && Documents.Count == 0)
-        {
-            AddDocument();
-        }
-    }
-
-    [RelayCommand]
-    private void DeactivateLicense()
-    {
-        _services.License.Deactivate();
-        LicenseFeedback = "Development license deactivated.";
-        RefreshLicense();
     }
 
     [RelayCommand]
@@ -348,7 +281,6 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        _licenseTimer.Stop();
         Traffic.StopRecording();
         DataLogger.Stop();
         foreach (var doc in Documents.ToList())
@@ -437,33 +369,6 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
             {
                 DockedDocuments.Move(currentIndex, i);
             }
-        }
-    }
-
-    private async Task StopAllPollingAsync()
-    {
-        foreach (var doc in Documents)
-        {
-            await doc.StopPollingCommand.ExecuteAsync(null);
-            await doc.DisconnectCommand.ExecuteAsync(null);
-        }
-    }
-
-    private void RefreshLicense()
-    {
-        var status = _services.License.Current;
-        LicenseBanner = status.Message;
-        IsLicenseBlocking = !status.CanUseApp;
-
-        var isLicensed = status.Kind == LicenseKind.Licensed;
-        ShowLicenseDeactivate = isLicensed && status.IsDevelopmentLicense;
-        ShowLicenseActivationControls = !isLicensed;
-        // Real licenses hide the strip; trial/expired and development licenses keep it.
-        IsLicenseStripVisible = !isLicensed || status.IsDevelopmentLicense;
-
-        if (isLicensed && !status.IsDevelopmentLicense)
-        {
-            LicenseFeedback = string.Empty;
         }
     }
 }

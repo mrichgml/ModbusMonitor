@@ -5,6 +5,7 @@ public sealed class RegisterPointRowViewModel : SimulatorViewModelBase
     public int Address { get; init; }
 
     private ushort _value;
+    private string _patternLabel = "—";
 
     public ushort Value
     {
@@ -19,6 +20,13 @@ public sealed class RegisterPointRowViewModel : SimulatorViewModelBase
     }
 
     public string Hex => $"0x{Value:X4}";
+
+    /// <summary>Which pattern rule covers this address, if any.</summary>
+    public string PatternLabel
+    {
+        get => _patternLabel;
+        set => SetProperty(ref _patternLabel, value);
+    }
 }
 
 public sealed class CoilPointRowViewModel : SimulatorViewModelBase

@@ -18,7 +18,6 @@ Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Aval
 | Multi-column register groups (1–8) | Done |
 | Communication traffic log | Done (live pane + file recording) |
 | Workspace save/load (`.mmws`) | Done |
-| Trial runtime paywall hook | Done (30 min default) |
 | Address / slave scan | Done |
 | Real-time charting | Done |
 | CSV data logging | Done |
@@ -64,10 +63,9 @@ See [docs/publishing.md](docs/publishing.md).
 4. Use **More settings…** for serial parity, RTS/DTR, and other advanced options.
 5. **+ New tab** — open another document aimed at a different host, COM port, or slave ID.
 
-## Licensing (paywall stub)
+## License
 
-Unlicensed sessions accumulate a **30-minute trial runtime** (persisted under the local app data folder).  
-Use `MM-DEV-…` for development (banner keeps **Deactivate**). Paid/offline keys are HMAC-signed `MM-1.{payload}.{signature}` (see `docs/architecture.md`). Issue test keys with `SignedLicenseValidator.Issue(...)`.
+Open source under the [MIT License](LICENSE).
 
 ## Documentation
 
@@ -81,11 +79,10 @@ Use `MM-DEV-…` for development (banner keeps **Deactivate**). Paid/offline key
 ## Solution layout
 
 ```
-src/ModbusMonitor.Core        Modbus transport, polling, formatting, workspace
-src/ModbusMonitor.Licensing   Trial / license service
-src/ModbusMonitor.App         Avalonia MVVM UI
-src/ModbusMonitor.Simulator   Avalonia Modbus slave simulator UI
+src/ModbusMonitor.Core            Modbus transport, polling, formatting, workspace
+src/ModbusMonitor.App             Avalonia MVVM UI
+src/ModbusMonitor.Simulator       Avalonia Modbus slave simulator UI
 src/ModbusMonitor.Simulator.Core  Simulator host, config, datastore setup
-tests/ModbusMonitor.Tests     MSTest unit tests
-docs/                         Progress, issues, design notes
+tests/ModbusMonitor.Tests         MSTest unit tests
+docs/                             Progress, issues, design notes
 ```

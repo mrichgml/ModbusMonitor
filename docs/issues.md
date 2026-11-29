@@ -23,12 +23,12 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 | I-004 | 2026-11-28 | Real-time chart (up to 12 series) via Functions → Real-time chart |
 | I-005 | 2026-11-28 | Value names + conditional colors (Display → Value names & colors) |
 | I-006 | 2026-11-28 | Advanced FCs: 08/16/17/43 via Functions → Advanced functions |
-| I-008 | 2026-11-28 | HMAC-signed `MM-1.` licenses + `SignedLicenseValidator.Issue` |
+| I-008 | 2026-11-29 | Licensing removed — app is MIT open source (was HMAC `MM-1.` / trial) |
 | I-012 | 2026-11-28 | SerialPortGate prevents two documents opening the same COM port |
 | I-007 | 2026-11-28 | Explicit DOCUMENT TABS strip; Undock (⧉ / double-click / Ctrl+Shift+U) opens owned floating window; Redock returns to tabs |
-| I-015 | 2026-11-28 | License key entry available during trial/expired (not only when blocking) |
+| I-015 | 2026-11-29 | Superseded — licensing UI removed with open-source release |
 | I-016 | 2026-11-28 | Classic light theme + DataGrid spreadsheet register view |
-| I-017 | 2026-11-28 | Real license hides activate banner; `MM-DEV-` keys show Deactivate |
+| I-017 | 2026-11-29 | Superseded — licensing UI removed with open-source release |
 | I-018 | 2026-11-28 | NumericUpDown fields (Slave ID, etc.) were too narrow; value text clipped by spinners |
 | I-019 | 2026-11-28 | Traffic pane Start/Stop recording to logfile + Save snapshot |
 | I-020 | 2026-11-28 | Serial data bits / parity / stop / handshake / RTS / DTR on document panel |

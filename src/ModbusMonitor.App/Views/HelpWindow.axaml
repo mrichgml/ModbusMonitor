@@ -22,9 +22,9 @@
         <TextBlock TextWrapping="Wrap"
                    Text="File → Export register grid… saves the active tab as CSV. File → Print register grid… opens a printable HTML view in your browser." />
 
-        <TextBlock Text="Licensing" FontWeight="SemiBold" Margin="0,8,0,0" />
+        <TextBlock Text="License" FontWeight="SemiBold" Margin="0,8,0,0" />
         <TextBlock TextWrapping="Wrap"
-                   Text="Trial time is accumulated runtime. Activate with a signed MM-1. key, or use Help → About for version info." />
+                   Text="ModbusMonitor is open source under the MIT License. See LICENSE in the repository." />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>
