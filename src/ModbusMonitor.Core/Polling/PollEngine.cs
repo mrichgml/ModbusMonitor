@@ -15,6 +15,7 @@ public sealed class PollEngine : IAsyncDisposable
     private CancellationTokenSource? _cts;
     private Task? _loop;
     private IModbusSession? _session;
+    private ushort[] _lastRegisters = [];
 
     public PollEngine(IModbusSessionFactory sessionFactory)
     {
@@ -291,31 +292,36 @@ public sealed class PollEngine : IAsyncDisposable
             }
             else
             {
-                var stride = Math.Max(1, Definition.RegisterStride);
-                for (var i = 0; i < Cells.Count; i++)
-                {
-                    var registerIndex = i * stride;
-                    if (registerIndex >= result.Registers.Length)
-                    {
-                        break;
-                    }
-
-                    var cell = Cells[i];
-                    cell.RawValue = result.Registers[registerIndex];
-                    var formatted = RegisterFormatter.Format(
-                        result.Registers,
-                        registerIndex,
-                        cell.Format,
-                        scale: cell.Scale,
-                        offset: cell.Offset);
-                    ApplyDisplayStyle(cell, cell.RawValue, formatted);
-                    cell.HasError = false;
-                    cell.LastUpdated = result.Timestamp;
-                }
+                _lastRegisters = result.Registers.ToArray();
+                RegisterGroupDisplay.Apply(
+                    Cells,
+                    _lastRegisters,
+                    Definition.RegisterStride,
+                    Definition.ValueNames,
+                    Definition.ColorRules,
+                    result.Timestamp);
             }
         }
 
         RaiseState();
+        CellsUpdated?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Re-apply display formats to the last polled words (after a format change).</summary>
+    public void RepaintRegisterDisplay()
+    {
+        if (Definition.IsCoilOrDiscrete || Cells.Count == 0)
+        {
+            return;
+        }
+
+        RegisterGroupDisplay.Apply(
+            Cells,
+            _lastRegisters,
+            Definition.RegisterStride,
+            Definition.ValueNames,
+            Definition.ColorRules,
+            DateTimeOffset.Now);
         CellsUpdated?.Invoke(this, EventArgs.Empty);
     }
 

@@ -387,18 +387,32 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
 
     public async Task WriteValueAsync(string text)
     {
-        if (SelectedCell is null)
+        var cell = GroupHead(SelectedCell);
+        if (cell is null)
         {
             throw new InvalidOperationException("Select a cell first.");
         }
 
-        if (!RegisterFormatter.TryParseWriteValue(text, SelectedCell.Format, out var registers))
+        if (!RegisterFormatter.TryParseWriteValue(text, cell.Format, out var registers))
         {
             throw new FormatException("Could not parse value for the selected display format.");
         }
 
-        await _engine.WriteAsync(SelectedCell.Address, registers, Definition.IsCoilOrDiscrete);
+        await _engine.WriteAsync(cell.Address, registers, Definition.IsCoilOrDiscrete);
         await _engine.PollOnceAsync();
+    }
+
+    /// <summary>Head cell of the multi-word group that owns <paramref name="cell"/>.</summary>
+    public RegisterCellViewModel? GroupHead(RegisterCellViewModel? cell)
+    {
+        if (cell is null || Cells.Count == 0)
+        {
+            return cell;
+        }
+
+        var formats = Cells.Select(c => c.Cell.Format).ToList();
+        var head = RegisterGroupLayout.HeadIndex(formats, cell.Cell.Index, Definition.RegisterStride);
+        return head >= 0 && head < Cells.Count ? Cells[head] : cell;
     }
 
     /// <summary>
@@ -423,6 +437,11 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
             return;
         }
 
+        if (field is RegisterGridFillField.Format or RegisterGridFillField.Value)
+        {
+            source = GroupHead(source) ?? source;
+        }
+
         switch (field)
         {
             case RegisterGridFillField.Name:
@@ -440,6 +459,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
                     target.Format = source.Format;
                 }
 
+                RepaintRegisterGroups();
                 return;
 
             case RegisterGridFillField.Value:
@@ -456,9 +476,17 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
                 }
 
                 LastError = null;
-                foreach (var target in targets)
+                var span = RegisterGroupLayout.CellCountFor(source.Format, Definition.RegisterStride);
+                var writtenHeads = new List<int>();
+                foreach (var target in targets.OrderBy(t => t.Cell.Index))
                 {
+                    if (writtenHeads.Any(head => target.Cell.Index >= head && target.Cell.Index < head + span))
+                    {
+                        continue;
+                    }
+
                     await _engine.WriteAsync(target.Address, registers, Definition.IsCoilOrDiscrete);
+                    writtenHeads.Add(target.Cell.Index);
                 }
 
                 await _engine.PollOnceAsync();
@@ -501,40 +529,51 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
             return;
         }
 
+        var formats = Cells.Select(c => c.Cell.Format).ToList();
+        var heads = new HashSet<int>();
         foreach (var cell in targets)
         {
-            cell.Cell.Format = format;
-            cell.Format = format;
-            ReformatCell(cell);
+            heads.Add(RegisterGroupLayout.HeadIndex(formats, cell.Cell.Index, Definition.RegisterStride));
         }
-    }
 
-    private void ReformatCell(RegisterCellViewModel cell)
-    {
-        var model = cell.Cell;
-        if (Definition.IsCoilOrDiscrete)
+        foreach (var head in heads)
         {
-            var formatted = RegisterFormatter.Format([], 0, model.Format, bitValue: model.BoolValue, scale: model.Scale, offset: model.Offset);
-            model.FormattedValue = formatted;
-            model.DisplayValue = Core.Display.DisplayStyleResolver.ResolveLabel(model.RawValue, formatted, Definition.ValueNames);
-            model.ForegroundHex = Core.Display.DisplayStyleResolver.ResolveForeground(model.RawValue, Definition.ColorRules);
-        }
-        else
-        {
-            // Single-register formats use RawValue; multi-register formats need neighbors.
-            var regs = new ushort[Math.Max(4, Cells.Count)];
-            for (var i = 0; i < Cells.Count; i++)
+            if (head < 0 || head >= Cells.Count)
             {
-                regs[i] = Cells[i].Cell.RawValue;
+                continue;
             }
 
-            var formatted = RegisterFormatter.Format(regs, model.Index, model.Format, scale: model.Scale, offset: model.Offset);
-            model.FormattedValue = formatted;
-            model.DisplayValue = Core.Display.DisplayStyleResolver.ResolveLabel(model.RawValue, formatted, Definition.ValueNames);
-            model.ForegroundHex = Core.Display.DisplayStyleResolver.ResolveForeground(model.RawValue, Definition.ColorRules);
+            Cells[head].Cell.Format = format;
+            Cells[head].Format = format;
         }
 
-        cell.SyncFromModel();
+        if (Definition.IsCoilOrDiscrete)
+        {
+            foreach (var head in heads)
+            {
+                if (head < 0 || head >= Cells.Count)
+                {
+                    continue;
+                }
+
+                var model = Cells[head].Cell;
+                var formatted = RegisterFormatter.Format([], 0, model.Format, bitValue: model.BoolValue, scale: model.Scale, offset: model.Offset);
+                model.FormattedValue = formatted;
+                model.DisplayValue = Core.Display.DisplayStyleResolver.ResolveLabel(model.RawValue, formatted, Definition.ValueNames);
+                model.ForegroundHex = Core.Display.DisplayStyleResolver.ResolveForeground(model.RawValue, Definition.ColorRules);
+                Cells[head].SyncFromModel();
+            }
+
+            return;
+        }
+
+        RepaintRegisterGroups();
+    }
+
+    private void RepaintRegisterGroups()
+    {
+        _engine.RepaintRegisterDisplay();
+        RefreshCells();
     }
 
     public void SetCellBackgrounds(IEnumerable<RegisterCellViewModel> cells, string? hex)

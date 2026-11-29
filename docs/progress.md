@@ -2,6 +2,17 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-29 — Multi-word formats act as one register group
+
+### Delivered
+
+- 32-bit formats occupy 2 registers and 64-bit formats (including double) occupy 4
+- The value is shown on the first address; the rest of the group stays blank
+- Display → format, cell properties, and Write apply to the whole group
+
+---
+
+
 ## 2026-11-29 — Closed I-033 / I-034
 
 ### Delivered

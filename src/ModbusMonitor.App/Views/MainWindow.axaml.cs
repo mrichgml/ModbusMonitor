@@ -397,7 +397,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        var cell = Vm.ActiveDocument.SelectedCell;
+        var cell = Vm.ActiveDocument.GroupHead(Vm.ActiveDocument.SelectedCell) ?? Vm.ActiveDocument.SelectedCell;
         // Prefer formatted raw (e.g. "0") over value-name labels (e.g. "Off") so submit parses.
         var prefill = !string.IsNullOrWhiteSpace(cell.Cell.FormattedValue) && cell.Cell.FormattedValue is not ("-" or "—")
             ? cell.Cell.FormattedValue
@@ -873,12 +873,13 @@ public partial class MainWindow : Window
             return;
         }
 
-        var cell = Vm.ActiveDocument.SelectedCell;
+        var cell = Vm.ActiveDocument.GroupHead(Vm.ActiveDocument.SelectedCell) ?? Vm.ActiveDocument.SelectedCell;
         var editor = new CellPropertiesViewModel(cell);
         var window = new CellPropertiesWindow(editor);
         if (await window.ShowDialog<bool>(this))
         {
             editor.Apply(cell);
+            Vm.ActiveDocument.SetCellFormat(cell.Format);
             Vm.ActiveDocument.RefreshSelectedCell();
         }
     }

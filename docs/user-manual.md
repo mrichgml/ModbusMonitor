@@ -159,7 +159,7 @@ Select a register (its Value or Name cell), then choose a format from **Display 
 | 32-bit | Int32, UInt32 and Float32 — each big-endian (BE) or little-endian (LE), with or without byte swap (↔) |
 | 64-bit | Int64, UInt64 and Double — BE or LE |
 
-32-bit and 64-bit formats combine the selected register with the ones after it. The **Fmt** column shows the active format (e.g. `U16`, `Hex`, `U32 BE`).
+32-bit formats use the selected register and the next one (2 registers). 64-bit formats, including double, use four registers. Those registers act as **one value**: the number is shown on the first address, the following addresses in the group stay blank, and changing the format or writing a value applies to the whole group. The **Fmt** column shows the format on the first address (e.g. `U16`, `Hex`, `F64 BE`).
 
 ### Cell properties (F2)
 

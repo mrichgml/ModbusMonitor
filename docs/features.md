@@ -17,7 +17,7 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Scan rate / periodic poll | ✅ | |
 | Read/write once | ✅ | |
 | Disable on error | ✅ | |
-| Display formats 16/32/64 | ✅ | Display menu 16/32/64 + Cell properties (F2); write encode for all |
+| Display formats 16/32/64 | ✅ | Display menu + F2; 32-bit uses 2 registers and 64-bit uses 4 as one value |
 | Enron/Daniel 32-bit mode | ✅ | Setup → Advanced poll options |
 | Scaling | ✅ | Cell properties (F2): scale + offset; persisted in workspace |
 | Name cells | ✅ | Name column + Cell properties (F2); persisted in workspace |

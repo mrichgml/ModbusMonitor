@@ -19,6 +19,12 @@ public sealed class RegisterCell
 
     public DisplayFormat Format { get; set; } = DisplayFormat.Unsigned16;
 
+    /// <summary>
+    /// True when an earlier cell's multi-word format already covers this register.
+    /// The value is shown on the group head only.
+    /// </summary>
+    public bool IsGroupContinuation { get; set; }
+
     public double Scale { get; set; } = 1.0;
 
     public double Offset { get; set; }

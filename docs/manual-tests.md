@@ -71,6 +71,7 @@ Optional: start the built-in simulator (**F11**) on TCP **502**, unit ID **1**, 
 |----|------|-------|--------|--------|---------|-------|
 | M-005a | Cell properties | Select cell; F2; set name, format, scale, offset | Display updates; survives workspace save/load | Pass | 2026-11-29 | Name/S16/scale 10/offset 5 survive workspace round-trip |
 | M-005b | Format menu | Display → 16/32/64 formats (also with Name cell focused) | Selected cells reformat; **Fmt** header fully visible | Pass | 2026-11-29 | Hex applied with Name cell focused; value refreshed at once |
+| M-005f | Multi-register group | Set a value cell to Double (F64); look at the next 3 addresses | One value on the first address; the next three are blank; format or Write on any of the four changes the whole group | Untested | | |
 | M-005d | Drag-fill | Select a Value; drag the square at the cell corner down/across | Target registers get the same value (writes); Name/Fmt fill copies locally | Pass | 2026-11-29 | Value fill wrote 4321 to HR2–3 on slave; Fmt fill copied Hex. Name fill not separately tried |
 | M-005c | Value names / colors | Display → Value names & colors | Labels/colours apply in grid | Pass | 2026-11-29 | Applies to whole tab (per poll definition) |
 | M-005e | Line highlight | Right-click grid → Color selected line(s); Shift-select several rows | Whole visual lines tint; Color this register tints one group; Clear removes; survives workspace save | Pass | 2026-11-29 | Line tint spans all groups; per-register tint; Clear; restored from .mmws |

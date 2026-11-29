@@ -33,7 +33,8 @@ public partial class RegisterCellViewModel : ViewModelBase
 
     public string AddressDisplay => Cell.Address.ToString();
 
-    public string FormatAbbrev => DisplayFormatNames.Abbreviate(Format);
+    public string FormatAbbrev =>
+        Cell.IsGroupContinuation ? string.Empty : DisplayFormatNames.Abbreviate(Format);
 
     partial void OnNameChanged(string value) => Cell.Name = value;
 
