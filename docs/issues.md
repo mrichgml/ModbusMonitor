@@ -6,12 +6,26 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 
 | ID | Severity | Area | Description |
 |----|----------|------|-------------|
-| — | — | — | Backlog clear (soft gaps closed: formats / scaling / Excel) |
+| — | — | — | *(none)* |
 
 ## Resolved
 
 | ID | Resolved | Notes |
 |----|----------|-------|
+| I-034 | 2026-11-29 | Review grids: wider Time/Direction/Connection columns, sort off (glyph was clipping “Dir”→“Di”), window ≥960px |
+| I-033 | 2026-11-29 | Win11 popup rounding: `OverlayPopups=true` + `DwmSetWindowAttribute(DWMWCP_DONOTROUND)` / `Win32Properties.DoNotRound` on windows and PopupRoot |
+| I-032 | 2026-11-29 | Address-scan columns widened; slave exceptions show “Illegal data address”; review columns/min widths + filtered row count; Display→format selects Name cell on focus and reformats Value immediately |
+| I-031 | 2026-11-29 | Simulator pattern ticks posted from each slave VM (not only the mounted selected view) so background tabs keep animating |
+| I-030 | 2026-11-29 | Drag-fill copies source/dest indices before `Capture(null)` / `EndFillDrag` so fill write still runs |
+| I-029 | 2026-11-29 | Squared PopupRoot / MenuItem / ComboBox popup borders so menu and combo drop-downs match classic chrome |
+| I-028 | 2026-11-29 | Value column widened to 120; traffic RX logs full register/coil payload; Excel Value written as number when parseable |
+| I-027 | 2026-11-29 | Simulator PointSource BeforeRead/Write reject addresses ≥ configured size with IllegalDataAddress |
+| I-026 | 2026-11-29 | Debug DevTools rebound to Ctrl+Shift+F12 so F12 stays real-time chart |
+| I-025 | 2026-11-29 | Write… pre-fills `FormattedValue` (raw formatted) instead of value-name labels |
+| I-024 | 2026-11-29 | CornerRadius=0 on TextBox/ComboBox/NumericUpDown and menu/combo flyout presenters |
+| I-023 | 2026-11-29 | Pattern ticks seed from DataStore (not stale UI) so master writes on unpatterned HRs survive Animate HR |
+| I-022 | 2026-11-29 | Show traffic `IsChecked` binding Mode=TwoWay |
+| I-021 | 2026-11-29 | Window.KeyBindings for Ctrl+N/W, Ctrl+Shift+U/D, F6; MenuItem.InputGesture for gesture text |
 | I-014 | 2026-11-28 | Loopback Modbus/TCP slave integration tests (read/write holdings, coils, PollEngine) |
 | I-013 | 2026-11-28 | `scripts/publish.ps1` single-file self-contained win-x64 + linux-x64; docs/publishing.md |
 | I-011 | 2026-11-28 | Enron/Daniel mode: Quantity×2 wire words, stride-2 cell mapping; Setup → Advanced poll options |

@@ -3,22 +3,61 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using ModbusMonitor.App.Converters;
 using ModbusMonitor.App.ViewModels;
+using ModbusMonitor.Core.Formatting;
 
 namespace ModbusMonitor.App.Views;
 
 public partial class PollDocumentView : UserControl
 {
     private PollDocumentViewModel? _document;
+    private bool _fillDragging;
+    private RegisterGridFillField _fillField;
+    private int _fillSourceIndex = -1;
+    private int _fillDestIndex = -1;
+    private DataGridCell? _fillSourceCell;
+    private DataGridCell? _fillDestCell;
+
+    /// <summary>Minimum register-table strip that must stay visible above the traffic pane.</summary>
+    public const double RegisterTableMinHeight = 140;
 
     public PollDocumentView()
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
         DetachedFromVisualTree += (_, _) => Detach();
+    }
+
+    /// <summary>
+    /// Height needed for connection/poll-definition card, toolbar, and a usable table strip.
+    /// </summary>
+    public double GetProtectedContentHeight()
+    {
+        var card = MeasureControlHeight(PollDefinitionCard, fallback: 320);
+        var toolbar = MeasureControlHeight(PollToolbar, fallback: 40);
+        // UserControl margin (8+8) + card/toolbar margins
+        const double margins = 28;
+        return card + toolbar + RegisterTableMinHeight + margins;
+    }
+
+    private static double MeasureControlHeight(Control? control, double fallback)
+    {
+        if (control is null)
+        {
+            return fallback;
+        }
+
+        // DesiredSize is the content need; Bounds may already be clipped by a short parent.
+        var width = control.Bounds.Width > 1 ? control.Bounds.Width : 900;
+        control.Measure(new Size(width, double.PositiveInfinity));
+        var desired = control.DesiredSize.Height;
+        return desired > 1 ? desired : fallback;
     }
 
     private void OnDataContextChanged(object? sender, EventArgs e)
@@ -76,38 +115,94 @@ public partial class PollDocumentView : UserControl
             }
 
             var index = group;
-            RegisterGrid.Columns.Add(new DataGridTextColumn
+            RegisterGrid.Columns.Add(new DataGridTemplateColumn
             {
                 Header = "Addr",
-                Binding = new Binding($"Slots[{index}].Cell.AddressDisplay"),
                 Width = new DataGridLength(72),
                 MinWidth = 56,
-                IsReadOnly = true
+                IsReadOnly = true,
+                CellTemplate = CreateHighlightTextTemplate(index, "AddressDisplay", editable: false, selectOnFocus: false)
             });
-            RegisterGrid.Columns.Add(new DataGridTextColumn
+            RegisterGrid.Columns.Add(new DataGridTemplateColumn
             {
                 Header = "Name",
-                Binding = new Binding($"Slots[{index}].Cell.Name") { Mode = BindingMode.TwoWay },
                 Width = new DataGridLength(88),
-                MinWidth = 48
+                MinWidth = 48,
+                CellTemplate = CreateHighlightTextTemplate(index, "Name", editable: true, selectOnFocus: true)
             });
             RegisterGrid.Columns.Add(new DataGridTemplateColumn
             {
                 Header = "Value",
-                Width = new DataGridLength(88),
-                MinWidth = 56,
+                Width = new DataGridLength(120),
+                MinWidth = 96,
                 IsReadOnly = true,
                 CellTemplate = CreateValueCellTemplate(index)
             });
-            RegisterGrid.Columns.Add(new DataGridTextColumn
+            RegisterGrid.Columns.Add(new DataGridTemplateColumn
             {
                 Header = "Fmt",
-                Binding = new Binding($"Slots[{index}].Cell.FormatAbbrev"),
-                Width = new DataGridLength(56),
-                MinWidth = 44,
-                IsReadOnly = true
+                Width = new DataGridLength(92),
+                MinWidth = 76,
+                IsReadOnly = true,
+                CellTemplate = CreateHighlightTextTemplate(index, "FormatAbbrev", editable: false, selectOnFocus: false)
             });
         }
+    }
+
+    private FuncDataTemplate<object> CreateHighlightTextTemplate(
+        int slotIndex,
+        string property,
+        bool editable,
+        bool selectOnFocus) =>
+        new((_, _) =>
+        {
+            var border = CreateHighlightBorder(slotIndex);
+            if (editable)
+            {
+                var box = new TextBox
+                {
+                    BorderThickness = new Thickness(0),
+                    Background = Brushes.Transparent,
+                    Padding = new Thickness(4, 0),
+                    VerticalContentAlignment = VerticalAlignment.Center,
+                    MinHeight = 0
+                };
+                box.Bind(TextBox.TextProperty,
+                    new Binding($"Slots[{slotIndex}].Cell.{property}") { Mode = BindingMode.TwoWay });
+                if (selectOnFocus)
+                {
+                    box.GotFocus += (_, _) => SelectSlotCell(box.DataContext, slotIndex);
+                }
+
+                border.Child = box;
+            }
+            else
+            {
+                var text = new TextBlock
+                {
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(4, 0)
+                };
+                text.Bind(TextBlock.TextProperty, new Binding($"Slots[{slotIndex}].Cell.{property}"));
+                border.Child = text;
+            }
+
+            return border;
+        });
+
+    private void SelectSlotCell(object? dataContext, int slotIndex)
+    {
+        if (_document is null || dataContext is not RegisterRowViewModel row)
+        {
+            return;
+        }
+
+        if (slotIndex < 0 || slotIndex >= row.Slots.Count || row.Slots[slotIndex].Cell is not { } cell)
+        {
+            return;
+        }
+
+        _document.SelectCellCommand.Execute(cell);
     }
 
     private static FuncDataTemplate<object> CreateValueCellTemplate(int slotIndex) =>
@@ -121,8 +216,28 @@ public partial class PollDocumentView : UserControl
             text.Bind(TextBlock.TextProperty, new Binding($"Slots[{slotIndex}].Cell.DisplayValue"));
             text.Bind(TextBlock.ForegroundProperty,
                 new Binding($"Slots[{slotIndex}].Cell.ForegroundHex") { Converter = HexToBrushConverter.Instance });
-            return text;
+            var border = CreateHighlightBorder(slotIndex);
+            border.Child = text;
+            return border;
         });
+
+    private static Border CreateHighlightBorder(int slotIndex)
+    {
+        var border = new Border
+        {
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch,
+            Margin = new Thickness(0)
+        };
+        border.Bind(
+            Border.BackgroundProperty,
+            new Binding($"Slots[{slotIndex}].Cell.BackgroundHex")
+            {
+                Converter = HexToBrushConverter.Instance,
+                ConverterParameter = "transparent"
+            });
+        return border;
+    }
 
     /// <summary>
     /// Narrow solid bar between Addr/Name/Value/Fmt groups (layout: 4 data + optional sep).
@@ -186,7 +301,264 @@ public partial class PollDocumentView : UserControl
         {
             _document.SelectCellCommand.Execute(cell);
         }
+
+        PositionFillHandle();
     }
+
+    private void OnRegisterGridLayoutUpdated(object? sender, EventArgs e)
+    {
+        if (!_fillDragging)
+        {
+            PositionFillHandle();
+        }
+    }
+
+    private void PositionFillHandle()
+    {
+        if (FillHandle is null || _fillDragging)
+        {
+            return;
+        }
+
+        var field = GetFillField(RegisterGrid.CurrentColumn);
+        var cell = FindCurrentDataGridCell();
+        if (field is null || cell is null)
+        {
+            FillHandle.IsVisible = false;
+            return;
+        }
+
+        var bottomRight = cell.TranslatePoint(new Point(cell.Bounds.Width, cell.Bounds.Height), RegisterGridHost);
+        if (bottomRight is null)
+        {
+            FillHandle.IsVisible = false;
+            return;
+        }
+
+        FillHandle.Margin = new Thickness(bottomRight.Value.X - 5, bottomRight.Value.Y - 5, 0, 0);
+        FillHandle.IsVisible = true;
+    }
+
+    private void OnFillHandlePressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_document is null || !e.GetCurrentPoint(FillHandle).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        var field = GetFillField(RegisterGrid.CurrentColumn);
+        var sourceCell = FindCurrentDataGridCell();
+        if (field is null || sourceCell is null || _document.SelectedCell is null)
+        {
+            return;
+        }
+
+        _fillDragging = true;
+        _fillField = field.Value;
+        _fillSourceIndex = _document.SelectedCell.Cell.Index;
+        _fillDestIndex = _fillSourceIndex;
+        _fillSourceCell = sourceCell;
+        _fillDestCell = sourceCell;
+        e.Pointer.Capture(FillHandle);
+        e.Handled = true;
+        UpdateFillHighlight();
+    }
+
+    private void OnFillHandleMoved(object? sender, PointerEventArgs e)
+    {
+        if (!_fillDragging || _document is null)
+        {
+            return;
+        }
+
+        var hit = RegisterGrid.InputHitTest(e.GetPosition(RegisterGrid));
+        if (hit is Visual visual &&
+            TryGetCellFromVisual(visual, out var gridCell, out var row, out var group) &&
+            group >= 0 &&
+            group < row.Slots.Count &&
+            row.Slots[group].Cell is { } dest)
+        {
+            _fillDestIndex = dest.Cell.Index;
+            _fillDestCell = gridCell;
+            UpdateFillHighlight();
+        }
+
+        e.Handled = true;
+    }
+
+    private async void OnFillHandleReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_fillDragging || _document is null)
+        {
+            return;
+        }
+
+        // Copy before Capture(null): capture loss runs EndFillDrag and clears the indices.
+        var sourceIndex = _fillSourceIndex;
+        var destIndex = _fillDestIndex;
+        var field = _fillField;
+        EndFillDrag();
+        e.Pointer.Capture(null);
+        e.Handled = true;
+
+        var columns = RegisterGridLayout.ClampColumns((int)_document.DisplayColumns);
+        var targets = RegisterGridLayout.FillIndexes(sourceIndex, destIndex, _document.Cells.Count, columns);
+        if (targets.Count == 0)
+        {
+            return;
+        }
+
+        var source = _document.Cells.FirstOrDefault(c => c.Cell.Index == sourceIndex);
+        if (source is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _document.FillCellsAsync(source, targets, field);
+        }
+        catch (Exception ex)
+        {
+            _document.LastError = ex.Message;
+        }
+    }
+
+    private void OnFillHandleCaptureLost(object? sender, PointerCaptureLostEventArgs e) => EndFillDrag();
+
+    private void EndFillDrag()
+    {
+        _fillDragging = false;
+        _fillSourceIndex = -1;
+        _fillDestIndex = -1;
+        _fillSourceCell = null;
+        _fillDestCell = null;
+        if (FillRangeHighlight is not null)
+        {
+            FillRangeHighlight.IsVisible = false;
+        }
+
+        PositionFillHandle();
+    }
+
+    private void UpdateFillHighlight()
+    {
+        if (FillRangeHighlight is null || _fillSourceCell is null)
+        {
+            return;
+        }
+
+        var dest = _fillDestCell ?? _fillSourceCell;
+        var a = _fillSourceCell.TranslatePoint(default, RegisterGridHost);
+        var b = dest.TranslatePoint(default, RegisterGridHost);
+        if (a is null || b is null)
+        {
+            FillRangeHighlight.IsVisible = false;
+            return;
+        }
+
+        var ax = a.Value.X;
+        var ay = a.Value.Y;
+        var bx = b.Value.X;
+        var by = b.Value.Y;
+        var x = Math.Min(ax, bx);
+        var y = Math.Min(ay, by);
+        var w = Math.Max(ax + _fillSourceCell.Bounds.Width, bx + dest.Bounds.Width) - x;
+        var h = Math.Max(ay + _fillSourceCell.Bounds.Height, by + dest.Bounds.Height) - y;
+        FillRangeHighlight.Margin = new Thickness(x, y, 0, 0);
+        FillRangeHighlight.Width = Math.Max(0, w);
+        FillRangeHighlight.Height = Math.Max(0, h);
+        FillRangeHighlight.IsVisible = true;
+    }
+
+    private DataGridCell? FindCurrentDataGridCell()
+    {
+        var column = RegisterGrid.CurrentColumn;
+        var rowItem = RegisterGrid.SelectedItem;
+        if (column is null || rowItem is null)
+        {
+            return null;
+        }
+
+        var columnIndex = RegisterGrid.Columns.IndexOf(column);
+        var rowControl = RegisterGrid.GetVisualDescendants()
+            .OfType<DataGridRow>()
+            .FirstOrDefault(r => Equals(r.DataContext, rowItem));
+        if (rowControl is null || columnIndex < 0)
+        {
+            return null;
+        }
+
+        var cells = GetRowCells(rowControl);
+        return columnIndex < cells.Count ? cells[columnIndex] : null;
+    }
+
+    private RegisterGridFillField? GetFillField(DataGridColumn? column)
+    {
+        if (column is null)
+        {
+            return null;
+        }
+
+        var index = RegisterGrid.Columns.IndexOf(column);
+        if (index < 0)
+        {
+            return null;
+        }
+
+        return (index % 5) switch
+        {
+            1 => RegisterGridFillField.Name,
+            2 => RegisterGridFillField.Value,
+            3 => RegisterGridFillField.Format,
+            _ => null
+        };
+    }
+
+    private bool TryGetCellFromVisual(
+        Visual visual,
+        out DataGridCell gridCell,
+        out RegisterRowViewModel row,
+        out int group)
+    {
+        gridCell = null!;
+        row = null!;
+        group = -1;
+        DataGridCell? cell = null;
+        for (Visual? current = visual; current is not null; current = current.GetVisualParent())
+        {
+            if (current is DataGridCell match)
+            {
+                cell = match;
+                break;
+            }
+        }
+
+        if (cell is null || cell.DataContext is not RegisterRowViewModel rowVm)
+        {
+            return false;
+        }
+
+        var rowControl = cell.FindAncestorOfType<DataGridRow>();
+        if (rowControl is null)
+        {
+            return false;
+        }
+
+        var columnIndex = GetRowCells(rowControl).FindIndex(c => ReferenceEquals(c, cell));
+        if (columnIndex < 0 || columnIndex % 5 == 4)
+        {
+            return false;
+        }
+
+        gridCell = cell;
+        row = rowVm;
+        group = columnIndex / 5;
+        return true;
+    }
+
+    private static List<DataGridCell> GetRowCells(DataGridRow row) =>
+        row.GetVisualDescendants().OfType<DataGridCell>().ToList();
 
     private async void OnAdvancedConnection(object? sender, EventArgs e)
     {
@@ -219,4 +591,35 @@ public partial class PollDocumentView : UserControl
     }
 
     private Window? GetOwner() => TopLevel.GetTopLevel(this) as Window;
+
+    private void OnColorSelectedLines(object? sender, RoutedEventArgs e)
+    {
+        if (_document is null || sender is not MenuItem item)
+        {
+            return;
+        }
+
+        var hex = item.Tag as string ?? string.Empty;
+        var rows = RegisterGrid.SelectedItems.OfType<RegisterRowViewModel>().ToList();
+        if (rows.Count == 0 && RegisterGrid.SelectedItem is RegisterRowViewModel current)
+        {
+            rows.Add(current);
+        }
+
+        var cells = rows
+            .SelectMany(r => r.Slots)
+            .Select(s => s.Cell)
+            .OfType<RegisterCellViewModel>();
+        _document.SetCellBackgrounds(cells, hex);
+    }
+
+    private void OnColorThisRegister(object? sender, RoutedEventArgs e)
+    {
+        if (_document?.SelectedCell is null || sender is not MenuItem item)
+        {
+            return;
+        }
+
+        _document.SetCellBackgrounds([_document.SelectedCell], item.Tag as string ?? string.Empty);
+    }
 }

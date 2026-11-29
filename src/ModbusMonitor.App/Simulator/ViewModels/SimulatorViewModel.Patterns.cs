@@ -388,7 +388,9 @@ public sealed partial class SimulatorViewModel
 
         if ((AnimateHolding || !IsRunning) && holdingRules.Count > 0 && HoldingRegisters.Count > 0)
         {
-            var table = HoldingRegisters.Select(r => r.Value).ToArray();
+            // Seed from the live store when running so master writes on unpatterned
+            // addresses survive the tick (UI copy can be stale while Animate HR is on).
+            var table = ReadHoldingTableForPatterns();
             _holdingEngine.ApplyRegisters(table, holdingRules, advanceTick);
             for (var i = 0; i < table.Length && i < HoldingRegisters.Count; i++)
             {
@@ -403,7 +405,7 @@ public sealed partial class SimulatorViewModel
 
         if (AnimateInput && inputRules.Count > 0 && InputRegisters.Count > 0)
         {
-            var table = InputRegisters.Select(r => r.Value).ToArray();
+            var table = ReadInputTableForPatterns();
             _inputEngine.ApplyRegisters(table, inputRules, advanceTick);
             for (var i = 0; i < table.Length && i < InputRegisters.Count; i++)
             {
@@ -427,6 +429,28 @@ public sealed partial class SimulatorViewModel
                   (jumped ? " · jumped" : string.Empty);
             GraphRevision++;
         }
+    }
+
+    private ushort[] ReadHoldingTableForPatterns()
+    {
+        var count = HoldingRegisters.Count;
+        if (IsRunning && count > 0)
+        {
+            return _host.DataStore.HoldingRegisters.ReadPoints(0, (ushort)count);
+        }
+
+        return HoldingRegisters.Select(r => r.Value).ToArray();
+    }
+
+    private ushort[] ReadInputTableForPatterns()
+    {
+        var count = InputRegisters.Count;
+        if (IsRunning && count > 0)
+        {
+            return _host.DataStore.InputRegisters.ReadPoints(0, (ushort)count);
+        }
+
+        return InputRegisters.Select(r => r.Value).ToArray();
     }
 
     public void RebuildGraphOptions()

@@ -18,6 +18,12 @@ public sealed class WorkspaceDocument
     public List<double> CellScales { get; set; } = [];
 
     public List<double> CellOffsets { get; set; } = [];
+
+    /// <summary>Per-cell highlight backgrounds (empty string = default).</summary>
+    public List<string> CellBackgrounds { get; set; } = [];
+
+    /// <summary>True when this document was an undocked floating window.</summary>
+    public bool IsFloating { get; set; }
 }
 
 public sealed class WorkspaceFile

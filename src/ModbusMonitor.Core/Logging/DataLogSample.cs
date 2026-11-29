@@ -16,5 +16,11 @@ public sealed class DataLogSample
 
     public string DisplayValue { get; init; } = string.Empty;
 
+    /// <summary>Formatted numeric/text before value-name labels, when available.</summary>
+    public string FormattedValue { get; init; } = string.Empty;
+
+    /// <summary>Parsed numeric for Excel/typed sinks; null when value is non-numeric.</summary>
+    public double? NumericValue { get; init; }
+
     public string Format { get; init; } = string.Empty;
 }

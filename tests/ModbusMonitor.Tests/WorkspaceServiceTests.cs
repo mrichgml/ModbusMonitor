@@ -39,7 +39,9 @@ public sealed class WorkspaceServiceTests
                         CellNames = ["Temp", "Pressure"],
                         CellFormats = [DisplayFormat.Float32BigEndian, DisplayFormat.Unsigned16],
                         CellScales = [0.1, 1],
-                        CellOffsets = [0, 5]
+                        CellOffsets = [0, 5],
+                        CellBackgrounds = ["#FFF3B0", ""],
+                        IsFloating = true
                     }
                 ]
             };
@@ -54,6 +56,41 @@ public sealed class WorkspaceServiceTests
             Assert.AreEqual(DisplayFormat.Float32BigEndian, loaded.Documents[0].CellFormats[0]);
             Assert.AreEqual(0.1, loaded.Documents[0].CellScales[0]);
             Assert.AreEqual(5, loaded.Documents[0].CellOffsets[1]);
+            Assert.AreEqual("#FFF3B0", loaded.Documents[0].CellBackgrounds[0]);
+            Assert.IsTrue(loaded.Documents[0].IsFloating);
+        }
+        finally
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+    }
+
+    [TestMethod]
+    public async Task Older_Workspace_Json_Defaults_Docked_Without_Highlights()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"mm-ws-old-{Guid.NewGuid():N}.mmws");
+        try
+        {
+            await File.WriteAllTextAsync(path, """
+                {
+                  "version": 1,
+                  "documents": [
+                    {
+                      "title": "Legacy",
+                      "connection": { "connectionType": "TcpIp", "host": "127.0.0.1", "port": 502 },
+                      "definition": { "slaveId": 1, "quantity": 10 }
+                    }
+                  ]
+                }
+                """);
+
+            var loaded = await new WorkspaceService().LoadAsync(path);
+            Assert.AreEqual(1, loaded.Documents.Count);
+            Assert.IsFalse(loaded.Documents[0].IsFloating);
+            Assert.AreEqual(0, loaded.Documents[0].CellBackgrounds.Count);
         }
         finally
         {

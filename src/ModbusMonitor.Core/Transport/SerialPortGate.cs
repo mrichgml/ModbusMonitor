@@ -18,7 +18,7 @@ public static class SerialPortGate
             if (Owners.TryGetValue(key, out var existing) && existing != ownerId)
             {
                 throw new InvalidOperationException(
-                    $"Serial port {portName} is already in use by another document. Disconnect that tab first, or enable a shared connection later.");
+                    $"Serial port {portName} is already in use by another session (monitor tab or simulator slave).");
             }
 
             Owners[key] = ownerId;

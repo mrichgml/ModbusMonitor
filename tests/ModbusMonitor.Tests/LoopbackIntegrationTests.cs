@@ -124,4 +124,41 @@ public sealed class LoopbackIntegrationTests
         Assert.IsTrue(result.Success, result.ErrorMessage);
         CollectionAssert.AreEqual(new[] { true, false, true, false }, result.Bits);
     }
+
+    [TestMethod]
+    public async Task Session_Traffic_Logs_Full_Holding_Payload()
+    {
+        await using var host = new ModbusMonitor.Simulator.Core.ModbusSimulatorHost();
+        await host.StartAsync(new ModbusMonitor.Simulator.Core.SimulatorConfig
+        {
+            Transport = ModbusMonitor.Simulator.Core.SimulatorTransport.Tcp,
+            ListenAddress = "127.0.0.1",
+            Port = 0,
+            UnitId = 1,
+            HoldingRegisterCount = 12,
+            InitialHoldingRegisters = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        });
+
+        var traffic = new TrafficLog();
+        await using var session = new NModbusSession(new ConnectionSettings
+        {
+            ConnectionType = ConnectionType.TcpIp,
+            Host = "127.0.0.1",
+            Port = host.BoundPort!.Value
+        }, traffic);
+
+        await session.ConnectAsync();
+        var result = await session.ReadAsync(new PollDefinition
+        {
+            SlaveId = 1,
+            Address = 0,
+            Quantity = 12,
+            Function = ModbusFunction.ReadHoldingRegisters
+        });
+
+        Assert.IsTrue(result.Success, result.ErrorMessage);
+        var rx = traffic.Entries.First(e => e.Direction == "RX");
+        StringAssert.Contains(rx.Message, "0001,0002,0003,0004,0005,0006,0007,0008,0009,000A,000B,000C");
+        Assert.IsFalse(rx.Message.Contains('…', StringComparison.Ordinal));
+    }
 }

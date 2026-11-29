@@ -46,12 +46,30 @@ public sealed class PollEngine : IAsyncDisposable
 
     public event EventHandler? CellsUpdated;
 
-    public void Configure(ConnectionSettings connection, PollDefinition definition)
+    /// <summary>
+    /// Applies connection/definition. Rebuilds the cell list only when layout identity changes
+    /// (quantity, base address, function, or address mode) so UI bindings keep observing live cells.
+    /// </summary>
+    /// <returns><c>true</c> when <see cref="Cells"/> instances were replaced.</returns>
+    public bool Configure(ConnectionSettings connection, PollDefinition definition)
     {
+        var previous = Definition;
+        var next = definition.Clone();
+        var rebuild = Cells.Count == 0
+                      || Cells.Count != next.Quantity
+                      || previous.Address != next.Address
+                      || previous.Function != next.Function
+                      || previous.AddressMode != next.AddressMode;
+
         Connection = connection.Clone();
-        Definition = definition.Clone();
-        RebuildCells();
+        Definition = next;
+        if (rebuild)
+        {
+            RebuildCells();
+        }
+
         RaiseState();
+        return rebuild;
     }
 
     public async Task ConnectAsync(CancellationToken cancellationToken = default)
@@ -303,16 +321,25 @@ public sealed class PollEngine : IAsyncDisposable
 
     private void RebuildCells()
     {
+        var previous = Cells;
         var cells = new List<RegisterCell>(Definition.Quantity);
         for (var i = 0; i < Definition.Quantity; i++)
         {
+            var prior = i < previous.Count ? previous[i] : null;
             cells.Add(new RegisterCell
             {
                 Index = i,
                 Address = (ushort)(Definition.Address + i),
-                Format = Definition.IsCoilOrDiscrete ? Enums.DisplayFormat.Boolean : Definition.DefaultDisplayFormat,
-                Name = string.Empty,
-                DisplayValue = "—"
+                Format = prior?.Format
+                         ?? (Definition.IsCoilOrDiscrete
+                             ? Enums.DisplayFormat.Boolean
+                             : Definition.DefaultDisplayFormat),
+                Name = prior?.Name ?? string.Empty,
+                Scale = prior?.Scale ?? 1.0,
+                Offset = prior?.Offset ?? 0,
+                DisplayValue = "—",
+                FormattedValue = "—",
+                BackgroundHex = prior?.BackgroundHex ?? string.Empty
             });
         }
 
@@ -322,6 +349,7 @@ public sealed class PollEngine : IAsyncDisposable
 
     private void ApplyDisplayStyle(RegisterCell cell, double numeric, string formatted)
     {
+        cell.FormattedValue = formatted;
         cell.DisplayValue = DisplayStyleResolver.ResolveLabel(numeric, formatted, Definition.ValueNames);
         cell.ForegroundHex = DisplayStyleResolver.ResolveForeground(numeric, Definition.ColorRules);
     }

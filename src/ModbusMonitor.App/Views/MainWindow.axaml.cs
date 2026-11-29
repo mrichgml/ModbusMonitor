@@ -1,10 +1,13 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using ModbusMonitor.App.Simulator.ViewModels;
 using ModbusMonitor.App.Simulator.Views;
 using ModbusMonitor.App.ViewModels;
@@ -18,12 +21,31 @@ public partial class MainWindow : Window
     private readonly Dictionary<PollDocumentViewModel, PollDocumentWindow> _floatingWindows = new();
     private MainViewModel? _subscribedVm;
     private SimulatorWindow? _simulatorWindow;
+    private LogViewerWindow? _logViewerWindow;
+    private double _trafficRowHeight = 160;
+    private bool _trafficResizeDragging;
+    private double _trafficResizeStartHeight;
+    private Point _trafficResizeStartPoint;
+
+    /// <summary>Fallback when the document visual tree is not measured yet.</summary>
+    private const double DocumentAreaMinHeightFallback = 520;
+
+    private const double TrafficPaneMinHeight = 60;
+    private const double TrafficGripHeight = 6;
+    /// <summary>Traffic may use at most this fraction of the main content grid.</summary>
+    private const double TrafficMaxFraction = 0.38;
 
     public MainWindow()
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
         Closed += (_, _) => Unsubscribe();
+        Opened += (_, _) =>
+        {
+            ApplyTrafficPaneVisibility();
+            ClampTrafficPaneToAvailableSpace();
+        };
+        MainContentGrid.SizeChanged += (_, _) => ClampTrafficPaneToAvailableSpace();
     }
 
     private MainViewModel? Vm => DataContext as MainViewModel;
@@ -39,6 +61,222 @@ public partial class MainWindow : Window
 
         _subscribedVm.UndockRequested += OnUndockRequested;
         _subscribedVm.FloatingWindowCloseRequested += OnFloatingWindowCloseRequested;
+        _subscribedVm.PropertyChanged += OnViewModelPropertyChanged;
+        ApplyTrafficPaneVisibility();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.ShowTraffic))
+        {
+            ApplyTrafficPaneVisibility();
+        }
+    }
+
+    private void ApplyTrafficPaneVisibility()
+    {
+        if (MainContentGrid is null || TrafficResizeGrip is null || TrafficPane is null)
+        {
+            return;
+        }
+
+        var documentRow = MainContentGrid.RowDefinitions[0];
+        var trafficRow = MainContentGrid.RowDefinitions[2];
+        documentRow.MinHeight = GetProtectedDocumentHeight();
+
+        var show = Vm?.ShowTraffic != false;
+        TrafficResizeGrip.IsVisible = show;
+        TrafficPane.IsVisible = show;
+        if (show)
+        {
+            if (trafficRow.Height.IsAbsolute && trafficRow.Height.Value > 0)
+            {
+                _trafficRowHeight = trafficRow.Height.Value;
+            }
+
+            trafficRow.MinHeight = TrafficPaneMinHeight;
+            ClampTrafficPaneToAvailableSpace();
+        }
+        else
+        {
+            if (trafficRow.Height.IsAbsolute && trafficRow.Height.Value > 0)
+            {
+                _trafficRowHeight = trafficRow.Height.Value;
+            }
+
+            trafficRow.MinHeight = 0;
+            trafficRow.MaxHeight = double.PositiveInfinity;
+            trafficRow.Height = new GridLength(0);
+            _trafficResizeDragging = false;
+        }
+    }
+
+    private void OnTrafficResizePointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (Vm?.ShowTraffic == false || MainContentGrid is null)
+        {
+            return;
+        }
+
+        var point = e.GetCurrentPoint(MainContentGrid);
+        if (!point.Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        _trafficResizeDragging = true;
+        _trafficResizeStartPoint = point.Position;
+        _trafficResizeStartHeight = GetTrafficRowHeight();
+        e.Pointer.Capture(TrafficResizeGrip);
+        e.Handled = true;
+    }
+
+    private void OnTrafficResizePointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (!_trafficResizeDragging || MainContentGrid is null)
+        {
+            return;
+        }
+
+        var point = e.GetCurrentPoint(MainContentGrid);
+        // Drag grip upward (smaller Y) → taller traffic pane.
+        var delta = _trafficResizeStartPoint.Y - point.Position.Y;
+        SetTrafficRowHeight(_trafficResizeStartHeight + delta);
+        e.Handled = true;
+    }
+
+    private void OnTrafficResizePointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_trafficResizeDragging)
+        {
+            return;
+        }
+
+        _trafficResizeDragging = false;
+        e.Pointer.Capture(null);
+        ClampTrafficPaneToAvailableSpace();
+        e.Handled = true;
+    }
+
+    private void OnTrafficResizePointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        _trafficResizeDragging = false;
+        ClampTrafficPaneToAvailableSpace();
+    }
+
+    private double GetTrafficRowHeight()
+    {
+        var trafficRow = MainContentGrid.RowDefinitions[2];
+        if (trafficRow.Height.IsAbsolute && trafficRow.Height.Value > 0)
+        {
+            return trafficRow.Height.Value;
+        }
+
+        return _trafficRowHeight;
+    }
+
+    private void SetTrafficRowHeight(double requested)
+    {
+        var protectedDoc = GetProtectedDocumentHeight();
+        MainContentGrid.RowDefinitions[0].MinHeight = protectedDoc;
+
+        var maxTraffic = GetMaxTrafficHeight(protectedDoc);
+        var next = Math.Clamp(requested, TrafficPaneMinHeight, maxTraffic);
+        var trafficRow = MainContentGrid.RowDefinitions[2];
+        trafficRow.MaxHeight = maxTraffic;
+        trafficRow.MinHeight = TrafficPaneMinHeight;
+        trafficRow.Height = new GridLength(next);
+        _trafficRowHeight = next;
+    }
+
+    private double GetMaxTrafficHeight(double? protectedDocumentHeight = null)
+    {
+        var gridHeight = MainContentGrid.Bounds.Height;
+        if (gridHeight <= 0)
+        {
+            return 220;
+        }
+
+        var protectedDoc = protectedDocumentHeight ?? GetProtectedDocumentHeight();
+        var byDocument = gridHeight - protectedDoc - TrafficGripHeight;
+        var byFraction = gridHeight * TrafficMaxFraction;
+        return Math.Max(TrafficPaneMinHeight, Math.Min(byDocument, byFraction));
+    }
+
+    /// <summary>
+    /// Space that must stay for action bar, tabs, poll definition, toolbar, and a table strip.
+    /// </summary>
+    private double GetProtectedDocumentHeight()
+    {
+        var actionBar = MeasureHeight(DocumentActionBar, fallback: 36);
+        var tabs = MeasureHeight(DocumentTabsBar, fallback: 52);
+        const double documentAreaMargin = 4;
+
+        var pollView = FindVisualDescendant<PollDocumentView>(DocumentArea);
+        var pollContent = pollView?.GetProtectedContentHeight()
+            ?? (320 + 40 + PollDocumentView.RegisterTableMinHeight + 28);
+
+        var total = actionBar + tabs + documentAreaMargin + pollContent;
+        return Math.Max(DocumentAreaMinHeightFallback, total);
+    }
+
+    private static double MeasureHeight(Control? control, double fallback)
+    {
+        if (control is null)
+        {
+            return fallback;
+        }
+
+        // Prefer unconstrained desired height so an already-clipped layout cannot shrink the floor.
+        var width = control.Bounds.Width > 1 ? control.Bounds.Width : 900;
+        control.Measure(new Size(width, double.PositiveInfinity));
+        var desired = control.DesiredSize.Height;
+        return desired > 1 ? desired : fallback;
+    }
+
+    private static T? FindVisualDescendant<T>(Visual? root) where T : Visual
+    {
+        if (root is null)
+        {
+            return null;
+        }
+
+        var queue = new Queue<Visual>();
+        queue.Enqueue(root);
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+            if (current is T match)
+            {
+                return match;
+            }
+
+            foreach (var child in current.GetVisualChildren())
+            {
+                queue.Enqueue(child);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Caps traffic pane height so poll definition and a usable register table stay visible.
+    /// </summary>
+    private void ClampTrafficPaneToAvailableSpace()
+    {
+        if (MainContentGrid is null || Vm?.ShowTraffic == false)
+        {
+            return;
+        }
+
+        if (_trafficResizeDragging)
+        {
+            // Live drag path already clamps via SetTrafficRowHeight.
+            return;
+        }
+
+        SetTrafficRowHeight(GetTrafficRowHeight());
     }
 
     private void Unsubscribe()
@@ -47,6 +285,7 @@ public partial class MainWindow : Window
         {
             _subscribedVm.UndockRequested -= OnUndockRequested;
             _subscribedVm.FloatingWindowCloseRequested -= OnFloatingWindowCloseRequested;
+            _subscribedVm.PropertyChanged -= OnViewModelPropertyChanged;
             _subscribedVm = null;
         }
 
@@ -159,9 +398,13 @@ public partial class MainWindow : Window
         }
 
         var cell = Vm.ActiveDocument.SelectedCell;
+        // Prefer formatted raw (e.g. "0") over value-name labels (e.g. "Off") so submit parses.
+        var prefill = !string.IsNullOrWhiteSpace(cell.Cell.FormattedValue) && cell.Cell.FormattedValue is not ("-" or "—")
+            ? cell.Cell.FormattedValue
+            : cell.DisplayValue;
         var window = new WriteValueWindow(
             $"Write address {cell.Address} ({cell.FormatAbbrev})",
-            cell.DisplayValue);
+            prefill);
         var ok = await window.ShowDialog<bool>(this);
         if (!ok || window.Result is null)
         {
@@ -267,8 +510,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        var sim = new SimulatorViewModel();
-        _simulatorWindow = new SimulatorWindow(sim)
+        var workspace = new SimulatorWorkspaceViewModel();
+        _simulatorWindow = new SimulatorWindow(workspace)
         {
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
@@ -293,6 +536,34 @@ public partial class MainWindow : Window
         var vm = new AdvancedFunctionsViewModel(doc.ActiveSession, (byte)doc.SlaveId);
         var window = new AdvancedFunctionsWindow(vm);
         await window.ShowDialog(this);
+    }
+
+    private void OnReviewRecordings(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is null)
+        {
+            return;
+        }
+
+        if (_logViewerWindow is not null)
+        {
+            _logViewerWindow.Activate();
+            return;
+        }
+
+        var viewer = new LogViewerViewModel(Vm);
+        _logViewerWindow = new LogViewerWindow(viewer);
+        _logViewerWindow.Closed += (_, _) => _logViewerWindow = null;
+        _logViewerWindow.Show(this);
+
+        if (!string.IsNullOrWhiteSpace(Vm.LastTrafficFilePath))
+        {
+            viewer.LoadPath(Vm.LastTrafficFilePath);
+        }
+        else if (!string.IsNullOrWhiteSpace(Vm.LastDataLogPath))
+        {
+            viewer.LoadPath(Vm.LastDataLogPath);
+        }
     }
 
     private async void OnStartTrafficRecording(object? sender, RoutedEventArgs e)
@@ -583,6 +854,16 @@ public partial class MainWindow : Window
         }
 
         Vm?.ActiveDocument?.SetCellFormat(format);
+    }
+
+    private void OnLineColorFromTag(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: string hex } || Vm?.ActiveDocument?.SelectedCell is null)
+        {
+            return;
+        }
+
+        Vm.ActiveDocument.SetCellBackgrounds([Vm.ActiveDocument.SelectedCell], hex);
     }
 
     private async void OnCellProperties(object? sender, RoutedEventArgs e)

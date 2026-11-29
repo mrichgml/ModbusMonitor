@@ -2,6 +2,205 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-11-29 — Closed I-033 / I-034
+
+### Delivered
+
+- **I-033** `Win32PlatformOptions.OverlayPopups` + DWM `DoNotRound` / Avalonia `Win32Properties` so Win11 cannot round menu and ComboBox popups
+- **I-034** Review recordings: Time 240px (keeps `.fff`), Direction header, Connection 260px; sorting disabled so the glyph cannot clip headers
+
+---
+
+
+## 2026-11-29 — Manual retest campaign 3
+
+### Outcome
+
+- Retested 6 Untested cases after I-029 … I-032 fixes
+- **4 Pass, 2 Fail**: M-001b (popups still rounded), M-008d (review columns still clipped)
+- Logged I-033, I-034 in [issues.md](issues.md)
+
+---
+
+
+## 2026-11-29 — Closed I-029 … I-032
+
+### Delivered
+
+- **I-029** Square PopupRoot / menu / ComboBox popup borders
+- **I-030** Drag-fill copies indexes before `Capture(null)` / `EndFillDrag`
+- **I-031** Each simulator slave VM posts its own pattern ticks (background tabs keep animating)
+- **I-032** Address-scan headers + “Illegal data address”; review column widths + filtered counts; Display→format works from Name cell and refreshes Value
+
+---
+
+
+## 2026-11-29 — Manual retest campaign (fixes + new features)
+
+### Outcome
+
+- Retested 15 Untested cases (I-021…I-028 fixes, drag-fill, line colours, multi-slave simulator, docked/floating workspace, recording viewer)
+- **12 Pass, 3 Fail**: M-001b (menu/combo popups still rounded), M-005d (drag-fill never writes), M-006g (background slave tab stops animating)
+- Logged I-029 … I-032 in [issues.md](issues.md)
+
+---
+
+
+## 2026-11-29 — Built-in recording viewer
+
+### Delivered
+
+- View → Review recordings… (also Review… on the traffic pane)
+- Opens traffic `.log` / `.txt` and data `.csv` / `.xlsx` in a filterable table
+- Last traffic / last data log shortcuts after a session has recorded
+
+---
+
+
+## 2026-11-29 — MSTest coverage for recent features
+
+### Delivered
+
+- PollEngine: FormattedValue vs value-name labels, highlight preserve on rebuild, WriteAsync
+- Workspace: legacy JSON defaults docked; `isFloating` / `cellBackgrounds` already round-tripped
+- Simulator: illegal-address write, full RX traffic payload, bind-conflict empty set
+- Excel FormattedValue numeric cells; UInt32 write parse; line-color presets; fill indexes skip empty slots
+
+---
+
+
+## 2026-11-29 — Workspace restores docked vs floating tabs
+
+### Delivered
+
+- `.mmws` stores `isFloating` per document
+- Open workspace re-creates floating windows for undocked tabs; docked tabs stay in the strip
+
+---
+
+
+## 2026-11-29 — Undocked windows sized to show all panes
+
+### Delivered
+
+- Floating poll documents open large enough for connection, poll definition, toolbar, and a usable register table, then clamp to the screen
+- Undocked simulator slaves use the same 1240×980 / working-area fit as the simulator host window
+
+---
+
+
+## 2026-11-29 — Per-line register highlight colors
+
+### Delivered
+
+- Right-click the grid: **Color selected line(s)** (Shift-select multiple visual rows) or **Color this register**
+- Presets Yellow / Green / Cyan / Pink / Orange / Lavender + Clear; also Display menu and Cell properties
+- Stored in workspace (`cellBackgrounds`)
+
+---
+
+
+## 2026-11-29 — Excel-style drag-fill on the register grid
+
+### Delivered
+
+- Fill handle on the current Name / Value / Fmt cell; drag a rectangle to copy
+- Value fill writes the source payload to each target address (requires connect); Name and format copy locally
+- Layout math covered by MSTest (`RegisterGridLayout.FillIndexes`)
+
+---
+
+
+## 2026-11-29 — Multi-tab undockable simulator slaves
+
+### Delivered
+
+- Simulator window is a document MDI (tabs, ⧉ undock, redock, close) with one `ModbusSimulatorHost` per slave
+- New tabs pick the next free TCP port; Start refuses overlapping TCP/UDP binds (`0.0.0.0` vs specific) and serial ports (including monitor `SerialPortGate`)
+- Same unit ID on different endpoints is allowed
+
+---
+
+
+## 2026-11-29 — Fmt column header no longer clipped
+
+### Delivered
+
+- Widened the register-grid **Fmt** column (92 / min 76) so the header and abbreviations like `U32 BE↔` fit
+- Hid unused DataGrid sort-glyph space that was clipping “Fmt” to “Fm”
+
+---
+
+
+## 2026-11-29 — Simulator window fits all panes on open
+
+### Delivered
+
+- Replaced the simulator `ScrollViewer` stack with a fill layout (connection + patterns + stretching register/graph tabs)
+- On open, window grows toward 1240×980 then clamps to the screen working area so it stays fully on-screen
+- Same treatment for the optional standalone simulator
+
+---
+
+
+## 2026-11-29 — Closed open issues I-021 … I-028
+
+### Delivered
+
+- **I-021** Window.KeyBindings + MenuItem.InputGesture so Ctrl+N / F6 / undock shortcuts fire and show gesture text
+- **I-022** Show traffic TwoWay binding
+- **I-023** Simulator pattern ticks seed from DataStore so Animate HR no longer wipes master writes
+- **I-024** Square corners on TextBox / ComboBox / NumericUpDown and flyout presenters
+- **I-025** Write… pre-fills formatted raw value, not value-name labels
+- **I-026** DevTools moved to Ctrl+Shift+F12 (F12 stays chart)
+- **I-027** Simulator rejects reads/writes past configured map size (IllegalDataAddress)
+- **I-028** Wider Value column; full RX payload in traffic; Excel Value as number when parseable
+
+---
+
+
+## 2026-11-29 — Manual test campaign (full pass)
+
+### Outcome
+
+- Ran all 31 cases in [manual-tests.md](manual-tests.md) on Debug build (Windows, built-in simulator on TCP 502) plus win-x64 publish smoke
+- **26 Pass, 5 Fail**: M-001b (rounded input corners), M-002a (Ctrl+N), M-003c (F6), M-004c (Show traffic), M-007d (writes lost while sim animates)
+- Logged I-021 … I-028 in [issues.md](issues.md); pre-release checklist blocked on M-001b only (M-003/M-004a/b/M-006/M-008a pass)
+
+---
+
+
+## 2026-11-29 — Manual test document
+
+### Delivered
+
+- Added [docs/manual-tests.md](manual-tests.md) for UI/dogfood cases that MSTest cannot verify
+- Linked from README; maintenance rules + pre-release checklist included
+
+---
+
+
+## 2026-11-29 — Classic steel-blue colour refresh
+
+### Delivered
+
+- Light industrial palette (steel blue chrome, blue grid headers, alternating rows)
+- Kept square corners / classic desktop feel — not modern Fluent purple UI
+
+---
+
+
+## 2026-11-29 — Fix blank register grid while polling
+
+### Delivered
+
+- `PollEngine.Configure` no longer replaces cell instances when layout is unchanged (Connect was orphaning DataGrid VMs)
+- Poll document rebinds VMs if cell references diverge
+- Regression tests for stable cells across reconnect Configure
+
+---
+
+
 ## 2026-11-29 — Simulator pattern via grid context menu
 
 ### Delivered

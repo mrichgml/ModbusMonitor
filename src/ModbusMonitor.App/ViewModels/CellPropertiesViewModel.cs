@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ModbusMonitor.Core.Display;
 using ModbusMonitor.Core.Enums;
 using ModbusMonitor.Core.Formatting;
 
@@ -14,9 +15,13 @@ public partial class CellPropertiesViewModel : ViewModelBase
         Format = cell.Format;
         Scale = (decimal)cell.Cell.Scale;
         Offset = (decimal)cell.Cell.Offset;
+        LineColor = LineColorNameFromHex(cell.BackgroundHex);
     }
 
     public IReadOnlyList<DisplayFormat> Formats { get; } = DisplayFormatNames.AllNonBoolean;
+
+    public IReadOnlyList<string> LineColors { get; } =
+        ["Default", .. RegisterLineColors.Presets.Select(p => p.Name)];
 
     public ushort Address { get; }
 
@@ -24,6 +29,7 @@ public partial class CellPropertiesViewModel : ViewModelBase
     [ObservableProperty] private DisplayFormat _format = DisplayFormat.Unsigned16;
     [ObservableProperty] private decimal _scale = 1;
     [ObservableProperty] private decimal _offset;
+    [ObservableProperty] private string _lineColor = "Default";
 
     public event EventHandler<bool>? CloseRequested;
 
@@ -43,6 +49,26 @@ public partial class CellPropertiesViewModel : ViewModelBase
         cell.Cell.Offset = (double)Offset;
         cell.Scale = cell.Cell.Scale;
         cell.Offset = cell.Cell.Offset;
+        cell.BackgroundHex = LineColorHexFromName(LineColor);
         cell.SyncFromModel();
+    }
+
+    private static string LineColorNameFromHex(string? hex)
+    {
+        if (string.IsNullOrWhiteSpace(hex))
+        {
+            return "Default";
+        }
+
+        var match = RegisterLineColors.Presets.FirstOrDefault(p =>
+            string.Equals(p.Hex, hex, StringComparison.OrdinalIgnoreCase));
+        return string.IsNullOrEmpty(match.Name) ? "Default" : match.Name;
+    }
+
+    private static string LineColorHexFromName(string? name)
+    {
+        var match = RegisterLineColors.Presets.FirstOrDefault(p =>
+            string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+        return string.IsNullOrEmpty(match.Name) ? string.Empty : match.Hex;
     }
 }

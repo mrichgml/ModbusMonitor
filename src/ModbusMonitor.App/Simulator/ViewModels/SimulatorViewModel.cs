@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
+using ModbusMonitor.Core.Transport;
 using ModbusMonitor.Simulator.Core;
 using NModbus.Data;
 
@@ -10,8 +11,11 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
 {
     private readonly ModbusSimulatorHost _host = new();
     private readonly SimulatorConfigStore _configStore = new();
+    private readonly Func<SimulatorViewModel, SimulatorConfig, string?>? _conflictChecker;
     private CancellationTokenSource? _refreshCts;
     private Task? _refreshTask;
+    private IDisposable? _serialLease;
+    private int? _boundPort;
 
     public ObservableCollection<string> TransportOptions { get; } =
     [
@@ -39,13 +43,36 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
     private bool _canEditTables = true;
     private string _statusText = "Stopped";
     private string? _errorText;
+    private string _displayName = "Slave 1";
+    private string _tabTitle = "Slave 1";
+    private string _tabSubtitle = "TCP 0.0.0.0:502";
+    private bool _isFloating;
 
     public SimulatorViewModel()
+        : this(1, loadSavedConfig: true, suggestedPort: null, conflictChecker: null)
     {
-        var saved = _configStore.TryLoad();
+    }
+
+    public SimulatorViewModel(
+        int instanceNumber,
+        bool loadSavedConfig,
+        int? suggestedPort,
+        Func<SimulatorViewModel, SimulatorConfig, string?>? conflictChecker)
+    {
+        InstanceNumber = instanceNumber;
+        OwnerId = Guid.NewGuid();
+        _conflictChecker = conflictChecker;
+        DisplayName = $"Slave {instanceNumber}";
+
+        var saved = loadSavedConfig ? _configStore.TryLoad() : null;
         if (saved is not null)
         {
             ApplyConfig(saved);
+        }
+
+        if (suggestedPort is int port)
+        {
+            Port = port;
         }
 
         RebuildTablesFromConfig(saved);
@@ -61,7 +88,44 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
             RebuildGraphOptions();
         }, () => CanEditTables);
         ReseedCommand = new RelayCommand(WriteUiToDataStore, () => IsRunning);
+        RefreshTitles();
     }
+
+    public int InstanceNumber { get; }
+
+    public Guid OwnerId { get; }
+
+    public bool IsFloating
+    {
+        get => _isFloating;
+        set => SetProperty(ref _isFloating, value);
+    }
+
+    public string DisplayName
+    {
+        get => _displayName;
+        set
+        {
+            if (SetProperty(ref _displayName, string.IsNullOrWhiteSpace(value) ? $"Slave {InstanceNumber}" : value.Trim()))
+            {
+                RefreshTitles();
+            }
+        }
+    }
+
+    public string TabTitle
+    {
+        get => _tabTitle;
+        private set => SetProperty(ref _tabTitle, value);
+    }
+
+    public string TabSubtitle
+    {
+        get => _tabSubtitle;
+        private set => SetProperty(ref _tabSubtitle, value);
+    }
+
+    public string Title => $"{TabTitle} — {TabSubtitle}";
 
     public string SelectedTransport
     {
@@ -72,6 +136,7 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
             {
                 OnPropertyChanged(nameof(ShowNetworkFields));
                 OnPropertyChanged(nameof(ShowSerialFields));
+                RefreshTitles();
             }
         }
     }
@@ -79,19 +144,37 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
     public string ListenAddress
     {
         get => _listenAddress;
-        set => SetProperty(ref _listenAddress, value);
+        set
+        {
+            if (SetProperty(ref _listenAddress, value))
+            {
+                RefreshTitles();
+            }
+        }
     }
 
     public int Port
     {
         get => _port;
-        set => SetProperty(ref _port, value);
+        set
+        {
+            if (SetProperty(ref _port, value))
+            {
+                RefreshTitles();
+            }
+        }
     }
 
     public byte UnitId
     {
         get => _unitId;
-        set => SetProperty(ref _unitId, value);
+        set
+        {
+            if (SetProperty(ref _unitId, value))
+            {
+                RefreshTitles();
+            }
+        }
     }
 
     public int HoldingRegisterCount
@@ -121,7 +204,13 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
     public string SerialPortName
     {
         get => _serialPortName;
-        set => SetProperty(ref _serialPortName, value);
+        set
+        {
+            if (SetProperty(ref _serialPortName, value))
+            {
+                RefreshTitles();
+            }
+        }
     }
 
     public int BaudRate
@@ -142,6 +231,7 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
                 ((AsyncRelayCommand)StopCommand).NotifyCanExecuteChanged();
                 ((RelayCommand)ReloadTablesCommand).NotifyCanExecuteChanged();
                 ((RelayCommand)ReseedCommand).NotifyCanExecuteChanged();
+                RefreshTitles();
             }
         }
     }
@@ -187,6 +277,20 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
         try
         {
             var config = BuildConfig();
+            var conflict = _conflictChecker?.Invoke(this, config);
+            if (!string.IsNullOrWhiteSpace(conflict))
+            {
+                ErrorText = conflict;
+                StatusText = "Start failed — endpoint in use by another slave tab";
+                return;
+            }
+
+            ReleaseSerialLease();
+            if (config.Transport == SimulatorTransport.SerialRtu)
+            {
+                _serialLease = SerialPortGate.Acquire(config.SerialPortName ?? "COM1", OwnerId);
+            }
+
             config.InitialHoldingRegisters = HoldingRegisters.Select(r => r.Value).ToArray();
             config.InitialInputRegisters = InputRegisters.Select(r => r.Value).ToArray();
             config.InitialCoils = Coils.Select(c => c.Value).ToArray();
@@ -194,7 +298,8 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
 
             await _host.StartAsync(config).ConfigureAwait(true);
             IsRunning = true;
-            var bound = _host.BoundPort;
+            _boundPort = _host.BoundPort;
+            var bound = _boundPort;
             StatusText = bound is int p && ShowNetworkFields
                 ? $"Listening — {_host.StatusMessage} (bound port {p})"
                 : $"Listening — {_host.StatusMessage}";
@@ -202,12 +307,15 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
             _holdingEngine.Reset();
             _inputEngine.Reset();
             StartBackgroundRefresh();
+            RefreshTitles();
         }
         catch (Exception ex)
         {
+            ReleaseSerialLease();
             ErrorText = ex.Message;
             StatusText = "Start failed";
             IsRunning = false;
+            _boundPort = null;
         }
     }
 
@@ -215,8 +323,23 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
     {
         await StopBackgroundRefreshAsync().ConfigureAwait(true);
         await _host.StopAsync().ConfigureAwait(true);
+        ReleaseSerialLease();
+        _boundPort = null;
         IsRunning = false;
         StatusText = "Stopped";
+        RefreshTitles();
+    }
+
+    /// <summary>Listen settings as they would be started, using the bound port while running.</summary>
+    public SimulatorConfig GetEndpointSnapshot()
+    {
+        var config = BuildConfig();
+        if (IsRunning && _boundPort is int bound && config.Transport != SimulatorTransport.SerialRtu)
+        {
+            config.Port = bound;
+        }
+
+        return config;
     }
 
     private void SaveConfig()
@@ -383,7 +506,15 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
                         continue;
                     }
 
-                    PatternTickRequested?.Invoke(this, EventArgs.Empty);
+                    // Tick on the UI thread from the VM so background (non-selected)
+                    // slave tabs keep animating even when their view is not mounted.
+                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    {
+                        if (IsRunning)
+                        {
+                            OnPatternTick();
+                        }
+                    });
                     DataStoreRefreshed?.Invoke(this, _host.DataStore);
                 }
                 catch (OperationCanceledException)
@@ -396,10 +527,7 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
 
     public event EventHandler<SlaveDataStore>? DataStoreRefreshed;
 
-    /// <summary>Raised on the background timer so the UI thread can advance patterns + graph.</summary>
-    public event EventHandler? PatternTickRequested;
-
-    /// <summary>Called on UI thread from MainWindow on each pattern tick.</summary>
+    /// <summary>Advances patterns + graph on the UI thread.</summary>
     public void OnPatternTick() => TickPatterns();
 
     private async Task StopBackgroundRefreshAsync()
@@ -466,6 +594,22 @@ public sealed partial class SimulatorViewModel : SimulatorViewModelBase, IAsyncD
     public async ValueTask DisposeAsync()
     {
         await StopBackgroundRefreshAsync().ConfigureAwait(false);
+        ReleaseSerialLease();
         await _host.DisposeAsync().ConfigureAwait(false);
+    }
+
+    private void ReleaseSerialLease()
+    {
+        _serialLease?.Dispose();
+        _serialLease = null;
+    }
+
+    private void RefreshTitles()
+    {
+        TabTitle = DisplayName;
+        TabSubtitle = ShowSerialFields
+            ? $"RTU {SerialPortName} · ID {UnitId}"
+            : $"{SelectedTransport.ToUpperInvariant()} {ListenAddress}:{(_boundPort ?? Port)} · ID {UnitId}";
+        OnPropertyChanged(nameof(Title));
     }
 }

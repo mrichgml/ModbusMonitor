@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusMonitor.App.Simulator.ViewModels"
+        xmlns:views="using:ModbusMonitor.App.Simulator.Views"
+        x:Class="ModbusMonitor.App.Simulator.Views.SimulatorDocumentWindow"
+        x:DataType="vm:SimulatorViewModel"
+        Width="1240"
+        Height="980"
+        MinWidth="960"
+        MinHeight="640"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="toolbar" Padding="10,8" Margin="0">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Border Background="{StaticResource AppAccent}" CornerRadius="0" Padding="8,3"
+                  BorderBrush="#134866" BorderThickness="1">
+            <TextBlock Text="FLOATING SLAVE" FontSize="11" FontWeight="SemiBold" Foreground="White" />
+          </Border>
+          <TextBlock Text="{Binding Title}" Opacity="0.85" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Content="Redock to tabs" Click="OnRedock" Classes="accent" />
+          <Button Content="Close slave" Click="OnCloseDocument" />
+        </StackPanel>
+      </Grid>
+    </Border>
+    <views:SimulatorDocumentView />
+  </DockPanel>
+</Window>

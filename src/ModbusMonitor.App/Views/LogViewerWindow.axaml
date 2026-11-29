@@ -1,0 +1,95 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusMonitor.App.ViewModels"
+        x:Class="ModbusMonitor.App.Views.LogViewerWindow"
+        x:DataType="vm:LogViewerViewModel"
+        Title="Review recordings"
+        Width="1280"
+        Height="720"
+        MinWidth="960"
+        MinHeight="520"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="10">
+    <Border DockPanel.Dock="Top" Classes="toolbar" Padding="8" Margin="0,0,0,8">
+      <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Button Content="Open…" Click="OnOpenFile" Classes="accent" />
+          <Button Content="Reload" Command="{Binding ReloadCommand}" />
+          <Button Content="Last traffic" Command="{Binding OpenLastTrafficCommand}"
+                  IsEnabled="{Binding CanOpenLastTraffic}"
+                  ToolTip.Tip="{Binding LastTrafficHint}" />
+          <Button Content="Last data log" Command="{Binding OpenLastDataCommand}"
+                  IsEnabled="{Binding CanOpenLastData}"
+                  ToolTip.Tip="{Binding LastDataHint}" />
+        </StackPanel>
+        <TextBox Grid.Column="1" Margin="12,0,12,0"
+                 PlaceholderText="Filter…"
+                 Text="{Binding Filter}" />
+        <TextBlock Grid.Column="2" Text="{Binding KindLabel}"
+                   VerticalAlignment="Center" FontWeight="SemiBold" />
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="3"
+                   Margin="0,6,0,0"
+                   Opacity="0.8"
+                   TextTrimming="CharacterEllipsis"
+                   Text="{Binding StatusText}" />
+      </Grid>
+    </Border>
+
+    <Panel>
+      <TextBlock Text="Open a traffic recording (.log) or a data log (.csv / .xlsx)."
+                 HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.6"
+                 IsVisible="{Binding ShowPlaceholder}" />
+
+      <!-- Sort disabled: reserved sort glyph was clipping short headers (Dir → Di). -->
+      <DataGrid IsVisible="{Binding IsTraffic}"
+                ItemsSource="{Binding VisibleTraffic}"
+                IsReadOnly="True"
+                CanUserResizeColumns="True"
+                CanUserSortColumns="False"
+                GridLinesVisibility="Horizontal"
+                HeadersVisibility="Column"
+                FontFamily="Consolas,Menlo,monospace"
+                FontSize="12"
+                ColumnWidth="SizeToHeader">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Time" Binding="{Binding Timestamp}"
+                              Width="240" MinWidth="230" />
+          <DataGridTextColumn Header="Direction" Binding="{Binding Direction}"
+                              Width="90" MinWidth="80" />
+          <DataGridTextColumn Header="Connection" Binding="{Binding Connection}"
+                              Width="260" MinWidth="220" />
+          <DataGridTextColumn Header="Message" Binding="{Binding Message}"
+                              Width="*" MinWidth="200" />
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <DataGrid IsVisible="{Binding IsData}"
+                ItemsSource="{Binding VisibleData}"
+                IsReadOnly="True"
+                CanUserResizeColumns="True"
+                CanUserSortColumns="False"
+                GridLinesVisibility="Horizontal"
+                HeadersVisibility="Column"
+                FontSize="12">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Time" Binding="{Binding Timestamp}"
+                              Width="240" MinWidth="230" />
+          <DataGridTextColumn Header="Document" Binding="{Binding Document}"
+                              Width="140" MinWidth="100" />
+          <DataGridTextColumn Header="Connection" Binding="{Binding Connection}"
+                              Width="240" MinWidth="200" />
+          <DataGridTextColumn Header="Slave" Binding="{Binding SlaveId}"
+                              Width="72" MinWidth="64" />
+          <DataGridTextColumn Header="Addr" Binding="{Binding Address}"
+                              Width="80" MinWidth="72" />
+          <DataGridTextColumn Header="Name" Binding="{Binding Name}"
+                              Width="140" MinWidth="100" />
+          <DataGridTextColumn Header="Value" Binding="{Binding Value}"
+                              Width="110" MinWidth="80" />
+          <DataGridTextColumn Header="Fmt" Binding="{Binding Format}"
+                              Width="100" MinWidth="80" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </Panel>
+  </DockPanel>
+</Window>

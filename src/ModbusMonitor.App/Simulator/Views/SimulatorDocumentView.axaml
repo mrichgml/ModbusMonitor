@@ -1,0 +1,171 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ModbusMonitor.App.Simulator.ViewModels"
+             x:Class="ModbusMonitor.App.Simulator.Views.SimulatorDocumentView"
+             x:DataType="vm:SimulatorViewModel">
+  <DockPanel Margin="8">
+    <Border DockPanel.Dock="Bottom" Classes="statusbar" Padding="8,6" Margin="0,8,0,0">
+      <StackPanel Spacing="2">
+        <TextBlock Text="{Binding StatusText}" />
+        <TextBlock Text="{Binding PatternStatus}" Opacity="0.85" />
+        <TextBlock Text="{Binding ErrorText}" Foreground="DarkRed" />
+      </StackPanel>
+    </Border>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8">
+      <Border Grid.Row="0" Classes="toolbar" Padding="10">
+        <TextBlock Text="Each tab is an independent Modbus slave. Extra tabs get the next free TCP port; Start is blocked if the listen endpoint is already used."
+                   TextWrapping="Wrap" />
+      </Border>
+
+      <Border Grid.Row="1" Classes="card" Padding="10">
+        <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+          <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Transport" />
+          <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding TransportOptions}" SelectedItem="{Binding SelectedTransport}" MinWidth="140" />
+          <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" Text="Unit ID" />
+          <NumericUpDown Grid.Row="0" Grid.Column="3" Minimum="0" Maximum="247" Value="{Binding UnitId}" FormatString="0" />
+          <TextBlock Grid.Row="0" Grid.Column="4" VerticalAlignment="Center" Text="Listen / port" />
+          <StackPanel Grid.Row="0" Grid.Column="5" Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowNetworkFields}">
+            <TextBox Width="140" Text="{Binding ListenAddress}" />
+            <NumericUpDown Minimum="0" Maximum="65535" Value="{Binding Port}" FormatString="0" Width="130" MinWidth="130" />
+          </StackPanel>
+          <StackPanel Grid.Row="0" Grid.Column="5" Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowSerialFields}">
+            <TextBox Width="100" Text="{Binding SerialPortName}" />
+            <NumericUpDown Minimum="300" Maximum="921600" Value="{Binding BaudRate}" FormatString="0" Width="130" />
+          </StackPanel>
+
+          <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Sizes" />
+          <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="5" Orientation="Horizontal" Spacing="8">
+            <TextBlock VerticalAlignment="Center" Text="HR" />
+            <NumericUpDown Value="{Binding HoldingRegisterCount}" Minimum="0" Maximum="10000" FormatString="0" Width="120" />
+            <TextBlock VerticalAlignment="Center" Text="IR" />
+            <NumericUpDown Value="{Binding InputRegisterCount}" Minimum="0" Maximum="10000" FormatString="0" Width="120" />
+            <TextBlock VerticalAlignment="Center" Text="Coils" />
+            <NumericUpDown Value="{Binding CoilCount}" Minimum="0" Maximum="10000" FormatString="0" Width="120" />
+            <TextBlock VerticalAlignment="Center" Text="DI" />
+            <NumericUpDown Value="{Binding DiscreteInputCount}" Minimum="0" Maximum="10000" FormatString="0" Width="120" />
+            <Button Content="Apply sizes" Command="{Binding ReloadTablesCommand}" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="6" Orientation="Horizontal" Spacing="8">
+            <TextBlock VerticalAlignment="Center" Text="Tab name" Opacity="0.7" />
+            <TextBox Width="160" Text="{Binding DisplayName}" />
+            <Button Classes="accent" Content="Start" Command="{Binding StartCommand}" MinWidth="90" />
+            <Button Content="Stop" Command="{Binding StopCommand}" MinWidth="90" />
+            <Button Content="Push values" Command="{Binding ReseedCommand}" />
+            <Button Content="Save config" Command="{Binding SaveConfigCommand}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Border Grid.Row="2" Classes="card" Padding="10">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Value patterns" FontWeight="SemiBold" />
+          <TextBlock Text="In Holding/Input: select one or more rows (Shift/Ctrl), then right-click → Configure pattern…  One row = single register; a range = group."
+                     Opacity="0.75" TextWrapping="Wrap" />
+          <WrapPanel ItemSpacing="10" LineSpacing="8">
+            <StackPanel Width="120" Spacing="2">
+              <TextBlock Text="Tick ms" Opacity="0.7" />
+              <NumericUpDown Value="{Binding PatternTickMs}" Minimum="20" Maximum="60000" FormatString="0" />
+            </StackPanel>
+            <CheckBox Content="Animate HR" IsChecked="{Binding AnimateHolding}" VerticalAlignment="Bottom" />
+            <CheckBox Content="Animate IR" IsChecked="{Binding AnimateInput}" VerticalAlignment="Bottom" />
+            <Button Content="Apply once" Command="{Binding ApplyPatternOnceCommand}" VerticalAlignment="Bottom" />
+            <Button Content="Reset engines" Command="{Binding ResetPatternCommand}" VerticalAlignment="Bottom" />
+            <Button Content="Remove selected rule" Command="{Binding RemovePatternRuleCommand}" VerticalAlignment="Bottom" />
+          </WrapPanel>
+          <ListBox ItemsSource="{Binding PatternRules}"
+                   SelectedItem="{Binding SelectedPatternRule}"
+                   MaxHeight="88"
+                   MinHeight="40">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:PatternRuleViewModel">
+                <TextBlock Text="{Binding DisplayTitle}" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </Border>
+
+      <TabControl Grid.Row="3" MinHeight="240">
+        <TabItem Header="Holding">
+          <DataGrid x:Name="HoldingGrid"
+                    ItemsSource="{Binding HoldingRegisters}"
+                    AutoGenerateColumns="False"
+                    SelectionMode="Extended">
+            <DataGrid.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Configure pattern…" Click="OnConfigureHoldingPattern" />
+                <MenuItem Header="Clear pattern" Click="OnClearHoldingPattern" />
+              </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Addr" Binding="{Binding Address}" IsReadOnly="True" Width="80"/>
+              <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="100"/>
+              <DataGridTextColumn Header="Hex" Binding="{Binding Hex}" IsReadOnly="True" Width="90"/>
+              <DataGridTextColumn Header="Pattern" Binding="{Binding PatternLabel}" IsReadOnly="True" Width="120"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </TabItem>
+        <TabItem Header="Input">
+          <DataGrid x:Name="InputGrid"
+                    ItemsSource="{Binding InputRegisters}"
+                    AutoGenerateColumns="False"
+                    SelectionMode="Extended">
+            <DataGrid.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Configure pattern…" Click="OnConfigureInputPattern" />
+                <MenuItem Header="Clear pattern" Click="OnClearInputPattern" />
+              </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Addr" Binding="{Binding Address}" IsReadOnly="True" Width="80"/>
+              <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="100"/>
+              <DataGridTextColumn Header="Hex" Binding="{Binding Hex}" IsReadOnly="True" Width="90"/>
+              <DataGridTextColumn Header="Pattern" Binding="{Binding PatternLabel}" IsReadOnly="True" Width="120"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </TabItem>
+        <TabItem Header="Coils">
+          <DataGrid ItemsSource="{Binding Coils}" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Addr" Binding="{Binding Address}" IsReadOnly="True" Width="80"/>
+              <DataGridCheckBoxColumn Header="On" Binding="{Binding Value}" Width="80"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </TabItem>
+        <TabItem Header="DI">
+          <DataGrid ItemsSource="{Binding DiscreteInputs}" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Addr" Binding="{Binding Address}" IsReadOnly="True" Width="80"/>
+              <DataGridCheckBoxColumn Header="On" Binding="{Binding Value}" Width="80"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </TabItem>
+        <TabItem Header="Graph">
+          <DockPanel Margin="4">
+            <Border DockPanel.Dock="Left" Width="210" Classes="card" Padding="8" Margin="0,0,8,0">
+              <StackPanel Spacing="6">
+                <CheckBox Content="Holding regs" IsChecked="{Binding GraphFromHolding}"/>
+                <NumericUpDown Value="{Binding GraphStart}" Minimum="0" FormatString="0"/>
+                <NumericUpDown Value="{Binding GraphCount}" Minimum="1" Maximum="12" FormatString="0"/>
+                <Button Content="Rebuild series" Command="{Binding RebuildGraphSeriesCommand}"/>
+                <Button Content="Clear" Command="{Binding ClearGraphCommand}"/>
+                <ListBox ItemsSource="{Binding GraphOptions}" MaxHeight="180">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GraphSeriesOption">
+                      <CheckBox Content="{Binding Title}" IsChecked="{Binding IsSelected}"/>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+            </Border>
+            <Border Classes="card" Padding="4">
+              <Canvas x:Name="PlotCanvas" Background="White" MinHeight="160"/>
+            </Border>
+          </DockPanel>
+        </TabItem>
+      </TabControl>
+    </Grid>
+  </DockPanel>
+</UserControl>

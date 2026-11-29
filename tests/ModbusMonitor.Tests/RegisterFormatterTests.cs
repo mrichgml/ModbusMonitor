@@ -53,6 +53,23 @@ public sealed class RegisterFormatterTests
     }
 
     [TestMethod]
+    public void Parses_Ten_Digit_UInt32_For_Write()
+    {
+        Assert.IsTrue(RegisterFormatter.TryParseWriteValue("4294967295", DisplayFormat.UInt32BigEndian, out var regs));
+        Assert.AreEqual(2, regs.Length);
+        Assert.AreEqual((ushort)0xFFFF, regs[0]);
+        Assert.AreEqual((ushort)0xFFFF, regs[1]);
+    }
+
+    [TestMethod]
+    public void Value_Name_Label_Does_Not_Parse_As_Unsigned16()
+    {
+        Assert.IsFalse(RegisterFormatter.TryParseWriteValue("Off", DisplayFormat.Unsigned16, out _));
+        Assert.IsTrue(RegisterFormatter.TryParseWriteValue("0", DisplayFormat.Unsigned16, out var zero));
+        CollectionAssert.AreEqual(new ushort[] { 0 }, zero);
+    }
+
+    [TestMethod]
     public void RegistersRequired_Matches_Format_Width()
     {
         Assert.AreEqual(1, RegisterFormatter.RegistersRequired(DisplayFormat.Unsigned16));

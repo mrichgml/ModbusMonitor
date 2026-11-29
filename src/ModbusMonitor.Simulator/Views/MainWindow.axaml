@@ -4,9 +4,9 @@
         x:Class="ModbusMonitor.Simulator.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Modbus Slave Simulator"
-        Width="1100"
-        Height="820"
-        MinWidth="900"
+        Width="1240"
+        Height="980"
+        MinWidth="960"
         MinHeight="640">
   <DockPanel Margin="8">
     <Border DockPanel.Dock="Bottom" Classes="statusbar" Padding="8,6" Margin="0,8,0,0">
@@ -19,9 +19,8 @@
       </StackPanel>
     </Border>
 
-    <ScrollViewer>
-      <StackPanel Spacing="8">
-        <Border Classes="toolbar" Padding="10">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8">
+      <Border Grid.Row="0" Classes="toolbar" Padding="10">
           <StackPanel Spacing="4">
             <TextBlock Text="Modbus Slave Simulator" FontSize="16" FontWeight="SemiBold" />
             <TextBlock Text="Patterns (sine, sawtooth, timed jump, …) animate values. Graph tab trends selected registers."
@@ -29,8 +28,8 @@
           </StackPanel>
         </Border>
 
-        <Border Classes="card" Padding="10">
-          <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+      <Border Grid.Row="1" Classes="card" Padding="10">
+        <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
             <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Transport" />
             <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding TransportOptions}" SelectedItem="{Binding SelectedTransport}" MinWidth="140" />
 
@@ -69,9 +68,9 @@
           </Grid>
         </Border>
 
-        <Border Classes="card" Padding="10">
-          <StackPanel Spacing="8">
-            <TextBlock Text="Value patterns" FontWeight="SemiBold" />
+      <Border Grid.Row="2" Classes="card" Padding="10">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Value patterns" FontWeight="SemiBold" />
             <WrapPanel ItemSpacing="10" LineSpacing="8">
               <StackPanel Width="180" Spacing="2">
                 <TextBlock Text="Kind" Opacity="0.7" />
@@ -168,9 +167,9 @@
           </StackPanel>
         </Border>
 
-        <TabControl MinHeight="360">
-          <TabItem Header="Holding registers">
-            <DataGrid ItemsSource="{Binding HoldingRegisters}" AutoGenerateColumns="False" IsReadOnly="False" Height="320">
+      <TabControl Grid.Row="3" MinHeight="240">
+        <TabItem Header="Holding registers">
+          <DataGrid ItemsSource="{Binding HoldingRegisters}" AutoGenerateColumns="False" IsReadOnly="False">
               <DataGrid.Columns>
                 <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
                 <DataGridTextColumn Header="Value (U16)" Binding="{Binding Value}" Width="120" />
@@ -179,7 +178,7 @@
             </DataGrid>
           </TabItem>
           <TabItem Header="Input registers">
-            <DataGrid ItemsSource="{Binding InputRegisters}" AutoGenerateColumns="False" IsReadOnly="False" Height="320">
+          <DataGrid ItemsSource="{Binding InputRegisters}" AutoGenerateColumns="False" IsReadOnly="False">
               <DataGrid.Columns>
                 <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
                 <DataGridTextColumn Header="Value (U16)" Binding="{Binding Value}" Width="120" />
@@ -188,7 +187,7 @@
             </DataGrid>
           </TabItem>
           <TabItem Header="Coils">
-            <DataGrid ItemsSource="{Binding Coils}" AutoGenerateColumns="False" IsReadOnly="False" Height="320">
+          <DataGrid ItemsSource="{Binding Coils}" AutoGenerateColumns="False" IsReadOnly="False">
               <DataGrid.Columns>
                 <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
                 <DataGridCheckBoxColumn Header="Value" Binding="{Binding Value}" Width="100" />
@@ -196,7 +195,7 @@
             </DataGrid>
           </TabItem>
           <TabItem Header="Discrete inputs">
-            <DataGrid ItemsSource="{Binding DiscreteInputs}" AutoGenerateColumns="False" IsReadOnly="False" Height="320">
+          <DataGrid ItemsSource="{Binding DiscreteInputs}" AutoGenerateColumns="False" IsReadOnly="False">
               <DataGrid.Columns>
                 <DataGridTextColumn Header="Address" Binding="{Binding Address}" IsReadOnly="True" Width="90" />
                 <DataGridCheckBoxColumn Header="Value" Binding="{Binding Value}" Width="100" />
@@ -229,12 +228,11 @@
                 </StackPanel>
               </Border>
               <Border Classes="card" Padding="4">
-                <Canvas x:Name="PlotCanvas" Background="White" MinHeight="300" />
+                <Canvas x:Name="PlotCanvas" Background="White" MinHeight="160" />
               </Border>
             </DockPanel>
           </TabItem>
         </TabControl>
-      </StackPanel>
-    </ScrollViewer>
+    </Grid>
   </DockPanel>
 </Window>

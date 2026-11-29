@@ -165,5 +165,5 @@ public sealed class TrafficLog : IDisposable
     }
 
     private static string FormatLogLine(TrafficEntry entry) =>
-        $"{entry.Timestamp:yyyy-MM-dd HH:mm:ss.fff}\t{entry.Direction}\t{entry.Connection}\t{entry.Message}";
+        $"{entry.Timestamp:yyyy-MM-dd HH:mm:ss.fff}\t{entry.Direction}\t{entry.Connection}\t{TrafficEntry.Flatten(entry.Message)}";
 }

@@ -382,7 +382,13 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
                         continue;
                     }
 
-                    PatternTickRequested?.Invoke(this, EventArgs.Empty);
+                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    {
+                        if (IsRunning)
+                        {
+                            OnPatternTick();
+                        }
+                    });
                     DataStoreRefreshed?.Invoke(this, _host.DataStore);
                 }
                 catch (OperationCanceledException)
@@ -395,10 +401,7 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     public event EventHandler<SlaveDataStore>? DataStoreRefreshed;
 
-    /// <summary>Raised on the background timer so the UI thread can advance patterns + graph.</summary>
-    public event EventHandler? PatternTickRequested;
-
-    /// <summary>Called on UI thread from MainWindow on each pattern tick.</summary>
+    /// <summary>Advances patterns + graph on the UI thread.</summary>
     public void OnPatternTick() => TickPatterns();
 
     private async Task StopBackgroundRefreshAsync()

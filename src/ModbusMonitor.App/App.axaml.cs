@@ -12,6 +12,7 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        Win32SquareCorners.Install();
     }
 
     public override void OnFrameworkInitializationCompleted()
@@ -23,6 +24,7 @@ public partial class App : Application
             {
                 DataContext = new MainViewModel(services),
             };
+            Win32SquareCorners.Apply(desktop.MainWindow);
         }
 
         base.OnFrameworkInitializationCompleted();

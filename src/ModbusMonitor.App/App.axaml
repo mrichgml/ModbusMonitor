@@ -8,17 +8,29 @@
     <local:ViewLocator />
   </Application.DataTemplates>
 
+  <!-- Classic industrial light: steel-blue chrome, spreadsheet grid, square corners.
+       Intentionally not Fluent purple / dark / pill UI. -->
   <Application.Resources>
-    <SolidColorBrush x:Key="AppBg0">#F0F0F0</SolidColorBrush>
-    <SolidColorBrush x:Key="AppBg1">#FFFFFF</SolidColorBrush>
-    <SolidColorBrush x:Key="AppBg2">#E8E8E8</SolidColorBrush>
-    <SolidColorBrush x:Key="AppBorder">#A0A0A0</SolidColorBrush>
-    <SolidColorBrush x:Key="AppGridLine">#C0C0C0</SolidColorBrush>
-    <SolidColorBrush x:Key="AppAccent">#2B579A</SolidColorBrush>
-    <SolidColorBrush x:Key="AppAccentMuted">#3B6DB0</SolidColorBrush>
-    <SolidColorBrush x:Key="AppText">#1A1A1A</SolidColorBrush>
-    <SolidColorBrush x:Key="AppHeaderBg">#D4D4D4</SolidColorBrush>
-    <SolidColorBrush x:Key="AppWarn">#FFF3CD</SolidColorBrush>
+    <SolidColorBrush x:Key="AppBg0">#E4EBF3</SolidColorBrush>
+    <SolidColorBrush x:Key="AppBg1">#FBFCF8</SolidColorBrush>
+    <SolidColorBrush x:Key="AppBg2">#D2DEEB</SolidColorBrush>
+    <SolidColorBrush x:Key="AppBorder">#6E8499</SolidColorBrush>
+    <SolidColorBrush x:Key="AppGridLine">#B0C2D4</SolidColorBrush>
+    <SolidColorBrush x:Key="AppAccent">#1A5F8A</SolidColorBrush>
+    <SolidColorBrush x:Key="AppAccentMuted">#2A75A5</SolidColorBrush>
+    <SolidColorBrush x:Key="AppAccentSoft">#D6E8F4</SolidColorBrush>
+    <SolidColorBrush x:Key="AppText">#1C2833</SolidColorBrush>
+    <SolidColorBrush x:Key="AppHeaderBg">#AFC6DC</SolidColorBrush>
+    <SolidColorBrush x:Key="AppHeaderText">#102433</SolidColorBrush>
+    <SolidColorBrush x:Key="AppWarn">#F3E2A0</SolidColorBrush>
+    <SolidColorBrush x:Key="AppStatusBg">#9EB6CC</SolidColorBrush>
+    <SolidColorBrush x:Key="AppMenuBg">#DCE6F0</SolidColorBrush>
+    <SolidColorBrush x:Key="AppTabIdle">#C2D2E3</SolidColorBrush>
+    <SolidColorBrush x:Key="AppTabHover">#D5E3F0</SolidColorBrush>
+    <SolidColorBrush x:Key="AppTabSelected">#F4F8FC</SolidColorBrush>
+    <SolidColorBrush x:Key="AppAltRow">#EAF2F8</SolidColorBrush>
+    <SolidColorBrush x:Key="AppSplitter">#7E97AE</SolidColorBrush>
+    <SolidColorBrush x:Key="AppSuccess">#2E6B4F</SolidColorBrush>
   </Application.Resources>
 
   <Application.Styles>
@@ -32,10 +44,15 @@
       <Setter Property="FontSize" Value="12" />
     </Style>
 
+    <Style Selector="Menu">
+      <Setter Property="Background" Value="{StaticResource AppMenuBg}" />
+    </Style>
+
     <Style Selector="TextBlock.h2">
       <Setter Property="FontSize" Value="14" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Margin" Value="0,0,0,6" />
+      <Setter Property="Foreground" Value="{StaticResource AppAccent}" />
     </Style>
 
     <Style Selector="Border.card">
@@ -53,7 +70,7 @@
     </Style>
 
     <Style Selector="Border.statusbar">
-      <Setter Property="Background" Value="{StaticResource AppBg2}" />
+      <Setter Property="Background" Value="{StaticResource AppStatusBg}" />
       <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
       <Setter Property="BorderThickness" Value="0,1,0,0" />
     </Style>
@@ -64,11 +81,66 @@
       <Setter Property="Width" Value="120" />
       <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="Padding" Value="6,2" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+
+    <Style Selector="TextBox">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+
+    <Style Selector="ComboBox">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+
+    <Style Selector="AutoCompleteBox">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+
+    <!-- Flyout / popup chrome (Fluent2 templates keep their own radii otherwise).
+         Top-level MenuItem popups use PopupRoot, not MenuFlyoutPresenter alone. -->
+    <Style Selector="MenuFlyoutPresenter">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="FlyoutPresenter">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="PopupRoot">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="PopupRoot Border">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="MenuItem /template/ Border">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="ComboBox /template/ Border#PopupBorder">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="ComboBox /template/ Popup Border">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="TextBox /template/ DataValidationErrors /template/ Border">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="NumericUpDown /template/ TextBox">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="ComboBoxItem">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="MenuItem">
+      <Setter Property="CornerRadius" Value="0" />
     </Style>
 
     <Style Selector="Button.accent">
       <Setter Property="Background" Value="{StaticResource AppAccent}" />
       <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderBrush" Value="#134866" />
+      <Setter Property="BorderThickness" Value="1" />
     </Style>
 
     <Style Selector="Button.accent:pointerover">
@@ -77,8 +149,8 @@
     </Style>
 
     <Style Selector="DataGrid">
-      <Setter Property="Background" Value="White" />
-      <Setter Property="RowBackground" Value="White" />
+      <Setter Property="Background" Value="{StaticResource AppBg1}" />
+      <Setter Property="RowBackground" Value="{StaticResource AppBg1}" />
       <Setter Property="GridLinesVisibility" Value="All" />
       <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
       <Setter Property="BorderThickness" Value="1" />
@@ -87,11 +159,28 @@
       <Setter Property="RowHeight" Value="22" />
     </Style>
 
+    <Style Selector="DataGridRow:nth-child(even)">
+      <Setter Property="Background" Value="{StaticResource AppAltRow}" />
+    </Style>
+
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{StaticResource AppHeaderBg}" />
+      <Setter Property="Foreground" Value="{StaticResource AppHeaderText}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="FontFamily" Value="Segoe UI, Tahoma, sans-serif" />
-      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="Padding" Value="6,2,6,2" />
+      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+    </Style>
+
+    <!-- Sorting is disabled; the reserved glyph still ate the last letter of "Fmt". -->
+    <Style Selector="DataGridColumnHeader /template/ Path#SortIcon">
+      <Setter Property="IsVisible" Value="False" />
+      <Setter Property="Width" Value="0" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+
+    <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+      <Setter Property="Fill" Value="{StaticResource AppAccentSoft}" />
     </Style>
 
     <Style Selector="Border.document-host">
@@ -123,13 +212,13 @@
     </Style>
 
     <Style Selector="ListBox.doc-tab-list ListBoxItem:selected Border.doc-tab">
-      <Setter Property="Background" Value="White" />
+      <Setter Property="Background" Value="{StaticResource AppTabSelected}" />
       <Setter Property="BorderBrush" Value="{StaticResource AppAccent}" />
       <Setter Property="BorderThickness" Value="1,1,1,0" />
     </Style>
 
     <Style Selector="Border.doc-tab">
-      <Setter Property="Background" Value="#DCDCDC" />
+      <Setter Property="Background" Value="{StaticResource AppTabIdle}" />
       <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="0" />
@@ -138,7 +227,7 @@
     </Style>
 
     <Style Selector="Border.doc-tab:pointerover">
-      <Setter Property="Background" Value="#EFEFEF" />
+      <Setter Property="Background" Value="{StaticResource AppTabHover}" />
     </Style>
 
     <Style Selector="Button.tab-icon">
@@ -149,7 +238,15 @@
     </Style>
 
     <Style Selector="Button.tab-icon:pointerover">
-      <Setter Property="Background" Value="#C8C8C8" />
+      <Setter Property="Background" Value="{StaticResource AppAccentSoft}" />
+    </Style>
+
+    <Style Selector="GridSplitter">
+      <Setter Property="Background" Value="{StaticResource AppSplitter}" />
+    </Style>
+
+    <Style Selector="ListBox.traffic-log">
+      <Setter Property="Background" Value="#F7FAFC" />
     </Style>
   </Application.Styles>
 </Application>

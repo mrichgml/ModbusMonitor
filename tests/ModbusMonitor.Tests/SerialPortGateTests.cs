@@ -18,10 +18,27 @@ public sealed class SerialPortGateTests
             SerialPortGate.Acquire(port, second);
             Assert.Fail("Expected InvalidOperationException");
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException ex)
         {
-            // expected
+            StringAssert.Contains(ex.Message, "already in use");
+            StringAssert.Contains(ex.Message, "session");
         }
+    }
+
+    [TestMethod]
+    public void IsHeld_Is_False_When_Idle()
+    {
+        var port = $"COM-TEST-{Guid.NewGuid():N}";
+        Assert.IsFalse(SerialPortGate.IsHeld(port));
+    }
+
+    [TestMethod]
+    public void Port_Name_Is_Case_Insensitive()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var owner = Guid.NewGuid();
+        using var lease = SerialPortGate.Acquire($"com-{suffix}", owner);
+        Assert.IsTrue(SerialPortGate.IsHeld($"COM-{suffix}"));
     }
 
     [TestMethod]

@@ -25,6 +25,7 @@ ModbusMonitor.Tests ──► Core + Simulator.Core
 | `PollEngine` | Periodic read loop, counters, cell updates |
 | `RegisterFormatter` | Display / parse 16–64 bit formats + scaling |
 | `TrafficLog` | Shared TX/RX/ERR ring buffer + optional append-to-file recording |
+| `RecordFileLoader` | Parse traffic `.log` / data CSV / Excel for the review window |
 | `ModbusScanner` | Address range + slave ID probing over a live session |
 | `WorkspaceService` | JSON `.mmws` persistence |
 
@@ -38,6 +39,8 @@ Document MDI with a **Documents** tab strip (`DockedDocuments`) plus optional **
 4. Can target a different physical link, TCP port, or slave ID per document
 
 Dialogs: connection setup, read/write definition, write value.
+
+Windows UI: `OverlayPopups` embeds menu/ComboBox popups; `Win32SquareCorners` forces DWM `DoNotRound` on window/popup HWNDs (Win11).
 
 ## Polling model
 

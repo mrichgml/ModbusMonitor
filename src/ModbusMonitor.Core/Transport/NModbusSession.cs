@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO.Ports;
 using System.Net.Security;
 using System.Net.Sockets;
@@ -154,17 +154,18 @@ public sealed class NModbusSession : IModbusSession
             if (result.Success)
             {
                 var preview = definition.IsCoilOrDiscrete
-                    ? string.Join(",", result.Bits.Take(8).Select(b => b ? "1" : "0"))
-                    : string.Join(",", result.Registers.Take(8).Select(r => r.ToString("X4")));
-                Log("RX", $"OK ({sw.ElapsedMilliseconds} ms) [{preview}{(result.Registers.Length > 8 || result.Bits.Length > 8 ? "…" : string.Empty)}]", false);
+                    ? string.Join(",", result.Bits.Select(b => b ? "1" : "0"))
+                    : string.Join(",", result.Registers.Select(r => r.ToString("X4")));
+                Log("RX", $"OK ({sw.ElapsedMilliseconds} ms) [{preview}]", false);
             }
 
             return result;
         }
         catch (Exception ex)
         {
-            Log("ERR", ex.Message, true);
-            return PollResult.Fail(ex.Message, sw.Elapsed);
+            var message = ModbusExceptionFormatter.Format(ex);
+            Log("ERR", message, true);
+            return PollResult.Fail(message, sw.Elapsed);
         }
         finally
         {
@@ -229,13 +230,14 @@ public sealed class NModbusSession : IModbusSession
                     () => _master!.ReadWriteMultipleRegisters(slaveId, readAddress, readQuantity, writeAddress, writeValues),
                     cancellationToken)
                 .ConfigureAwait(false);
-            Log("RX", $"OK [{string.Join(",", result.Take(8).Select(r => r.ToString("X4")))}]", false);
+            Log("RX", $"OK [{string.Join(",", result.Select(r => r.ToString("X4")))}]", false);
             return result;
         }
         catch (Exception ex)
         {
-            Log("ERR", ex.Message, true);
-            throw;
+            var message = ModbusExceptionFormatter.Format(ex);
+            Log("ERR", message, true);
+            throw new InvalidOperationException(message, ex);
         }
         finally
         {
@@ -259,8 +261,9 @@ public sealed class NModbusSession : IModbusSession
         }
         catch (Exception ex)
         {
-            Log("ERR", ex.Message, true);
-            throw;
+            var message = ModbusExceptionFormatter.Format(ex);
+            Log("ERR", message, true);
+            throw new InvalidOperationException(message, ex);
         }
         finally
         {
@@ -291,8 +294,9 @@ public sealed class NModbusSession : IModbusSession
         }
         catch (Exception ex)
         {
-            Log("ERR", ex.Message, true);
-            throw;
+            var message = ModbusExceptionFormatter.Format(ex);
+            Log("ERR", message, true);
+            throw new InvalidOperationException(message, ex);
         }
         finally
         {
@@ -353,8 +357,9 @@ public sealed class NModbusSession : IModbusSession
         }
         catch (Exception ex)
         {
-            Log("ERR", ex.Message, true);
-            throw;
+            var message = ModbusExceptionFormatter.Format(ex);
+            Log("ERR", message, true);
+            throw new InvalidOperationException(message, ex);
         }
         finally
         {

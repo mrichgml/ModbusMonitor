@@ -234,7 +234,9 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
             CellNames = Cells.Select(c => c.Name).ToList(),
             CellFormats = Cells.Select(c => c.Format).ToList(),
             CellScales = Cells.Select(c => c.Cell.Scale).ToList(),
-            CellOffsets = Cells.Select(c => c.Cell.Offset).ToList()
+            CellOffsets = Cells.Select(c => c.Cell.Offset).ToList(),
+            CellBackgrounds = Cells.Select(c => c.BackgroundHex).ToList(),
+            IsFloating = IsFloating
         };
     }
 
@@ -249,6 +251,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
                 : $"Poll {_documentNumber}";
         DocumentName = name;
         Connection.DisplayName = name;
+        IsFloating = document.IsFloating;
         _engine.Configure(Connection, Definition);
         SyncUiFromModels();
         RebuildCellVms();
@@ -274,6 +277,11 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         {
             Cells[i].Cell.Offset = document.CellOffsets[i];
             Cells[i].Offset = document.CellOffsets[i];
+        }
+
+        for (var i = 0; i < Cells.Count && i < document.CellBackgrounds.Count; i++)
+        {
+            Cells[i].BackgroundHex = document.CellBackgrounds[i] ?? string.Empty;
         }
 
         foreach (var cell in Cells)
@@ -318,7 +326,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     private async Task ConnectAsync()
     {
         CommitUiToModels();
-        _engine.Configure(Connection, Definition);
+        ApplyEngineConfiguration();
         try
         {
             await _engine.ConnectAsync();
@@ -348,7 +356,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     private void StartPolling()
     {
         CommitUiToModels();
-        _engine.Configure(Connection, Definition);
+        ApplyEngineConfiguration();
         _engine.StartPolling();
         RefreshStatus();
     }
@@ -364,7 +372,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     private async Task PollOnceAsync()
     {
         CommitUiToModels();
-        _engine.Configure(Connection, Definition);
+        ApplyEngineConfiguration();
         try
         {
             await _engine.PollOnceAsync();
@@ -393,15 +401,149 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         await _engine.PollOnceAsync();
     }
 
-    public void SetCellFormat(DisplayFormat format)
+    /// <summary>
+    /// Excel-style fill: copy name, format, or write the source value onto target cells.
+    /// </summary>
+    public async Task FillCellsAsync(
+        RegisterCellViewModel source,
+        IReadOnlyList<int> targetIndexes,
+        RegisterGridFillField field)
     {
-        if (SelectedCell is null)
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(targetIndexes);
+
+        var targets = targetIndexes
+            .Where(i => i >= 0 && i < Cells.Count)
+            .Select(i => Cells[i])
+            .Where(c => !ReferenceEquals(c, source))
+            .ToList();
+
+        if (targets.Count == 0)
         {
             return;
         }
 
-        SelectedCell.Cell.Format = format;
-        SelectedCell.Format = format;
+        switch (field)
+        {
+            case RegisterGridFillField.Name:
+                foreach (var target in targets)
+                {
+                    target.Name = source.Name;
+                }
+
+                return;
+
+            case RegisterGridFillField.Format:
+                foreach (var target in targets)
+                {
+                    target.Cell.Format = source.Format;
+                    target.Format = source.Format;
+                }
+
+                return;
+
+            case RegisterGridFillField.Value:
+                if (!_engine.IsConnected)
+                {
+                    LastError = "Connect before filling values onto other registers.";
+                    return;
+                }
+
+                if (!TryGetWriteRegisters(source, out var registers))
+                {
+                    LastError = "Could not parse the source value to copy.";
+                    return;
+                }
+
+                LastError = null;
+                foreach (var target in targets)
+                {
+                    await _engine.WriteAsync(target.Address, registers, Definition.IsCoilOrDiscrete);
+                }
+
+                await _engine.PollOnceAsync();
+                return;
+        }
+    }
+
+    private static bool TryGetWriteRegisters(RegisterCellViewModel source, out ushort[] registers)
+    {
+        var formatted = source.Cell.FormattedValue;
+        if (!string.IsNullOrWhiteSpace(formatted) &&
+            formatted is not ("-" or "—") &&
+            RegisterFormatter.TryParseWriteValue(formatted, source.Format, out registers))
+        {
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(source.DisplayValue) &&
+            RegisterFormatter.TryParseWriteValue(source.DisplayValue, source.Format, out registers))
+        {
+            return true;
+        }
+
+        return RegisterFormatter.TryParseWriteValue(
+            source.Cell.RawValue.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            DisplayFormat.Unsigned16,
+            out registers);
+    }
+
+    public void SetCellFormat(DisplayFormat format)
+    {
+        var targets = Cells.Where(c => c.IsSelected).ToList();
+        if (targets.Count == 0 && SelectedCell is not null)
+        {
+            targets.Add(SelectedCell);
+        }
+
+        if (targets.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var cell in targets)
+        {
+            cell.Cell.Format = format;
+            cell.Format = format;
+            ReformatCell(cell);
+        }
+    }
+
+    private void ReformatCell(RegisterCellViewModel cell)
+    {
+        var model = cell.Cell;
+        if (Definition.IsCoilOrDiscrete)
+        {
+            var formatted = RegisterFormatter.Format([], 0, model.Format, bitValue: model.BoolValue, scale: model.Scale, offset: model.Offset);
+            model.FormattedValue = formatted;
+            model.DisplayValue = Core.Display.DisplayStyleResolver.ResolveLabel(model.RawValue, formatted, Definition.ValueNames);
+            model.ForegroundHex = Core.Display.DisplayStyleResolver.ResolveForeground(model.RawValue, Definition.ColorRules);
+        }
+        else
+        {
+            // Single-register formats use RawValue; multi-register formats need neighbors.
+            var regs = new ushort[Math.Max(4, Cells.Count)];
+            for (var i = 0; i < Cells.Count; i++)
+            {
+                regs[i] = Cells[i].Cell.RawValue;
+            }
+
+            var formatted = RegisterFormatter.Format(regs, model.Index, model.Format, scale: model.Scale, offset: model.Offset);
+            model.FormattedValue = formatted;
+            model.DisplayValue = Core.Display.DisplayStyleResolver.ResolveLabel(model.RawValue, formatted, Definition.ValueNames);
+            model.ForegroundHex = Core.Display.DisplayStyleResolver.ResolveForeground(model.RawValue, Definition.ColorRules);
+        }
+
+        cell.SyncFromModel();
+    }
+
+    public void SetCellBackgrounds(IEnumerable<RegisterCellViewModel> cells, string? hex)
+    {
+        var color = hex?.Trim() ?? string.Empty;
+        foreach (var cell in cells)
+        {
+            cell.BackgroundHex = color;
+        }
     }
 
     public async ValueTask DisposeAsync() => await _engine.DisposeAsync();
@@ -414,7 +556,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         }
 
         CommitUiToModels();
-        _engine.Configure(Connection, Definition);
+        ApplyEngineConfiguration();
         UpdateTitle();
         ConnectionSummary = Connection.Summarize();
     }
@@ -426,20 +568,48 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
             return;
         }
 
-        var previousQuantity = Definition.Quantity;
         var previousColumns = Definition.DisplayColumns;
         CommitUiToModels();
-        _engine.Configure(Connection, Definition);
-        if (Definition.Quantity != previousQuantity)
-        {
-            RebuildCellVms();
-        }
-        else if (Definition.DisplayColumns != previousColumns)
+        var rebuilt = ApplyEngineConfiguration();
+        if (!rebuilt && Definition.DisplayColumns != previousColumns)
         {
             RebuildRegisterRows();
         }
 
         UpdateTitle();
+    }
+
+    /// <summary>
+    /// Pushes models into the engine and rebinds grid VMs whenever cell instances were replaced.
+    /// </summary>
+    private bool ApplyEngineConfiguration()
+    {
+        var rebuilt = _engine.Configure(Connection, Definition);
+        if (rebuilt || CellsNeedRebind())
+        {
+            RebuildCellVms();
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool CellsNeedRebind()
+    {
+        if (Cells.Count != _engine.Cells.Count)
+        {
+            return true;
+        }
+
+        for (var i = 0; i < Cells.Count; i++)
+        {
+            if (!ReferenceEquals(Cells[i].Cell, _engine.Cells[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void CommitUiToModels()
@@ -562,16 +732,31 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         var stamp = DateTimeOffset.Now;
         return Cells
             .Where(c => !string.IsNullOrWhiteSpace(c.DisplayValue) && c.DisplayValue is not ("-" or "—"))
-            .Select(c => new DataLogSample
+            .Select(c =>
             {
-                Timestamp = stamp,
-                Document = DocumentName,
-                Connection = ConnectionSummary,
-                SlaveId = Definition.SlaveId,
-                Address = c.Address,
-                Name = c.Name,
-                DisplayValue = c.DisplayValue,
-                Format = c.FormatAbbrev
+                var formatted = c.Cell.FormattedValue;
+                double? numeric = null;
+                if (!string.IsNullOrWhiteSpace(formatted) &&
+                    formatted is not ("-" or "—") &&
+                    double.TryParse(formatted, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                {
+                    numeric = parsed;
+                }
+
+                return new DataLogSample
+                {
+                    Timestamp = stamp,
+                    Document = DocumentName,
+                    Connection = ConnectionSummary,
+                    SlaveId = Definition.SlaveId,
+                    Address = c.Address,
+                    Name = c.Name,
+                    DisplayValue = c.DisplayValue,
+                    FormattedValue = formatted,
+                    NumericValue = numeric,
+                    Format = c.FormatAbbrev
+                };
             })
             .ToList();
     }

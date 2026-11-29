@@ -10,6 +10,7 @@ public partial class RegisterCellViewModel : ViewModelBase
     [ObservableProperty] private string _name = string.Empty;
     [ObservableProperty] private string _displayValue = "—";
     [ObservableProperty] private string _foregroundHex = "#1A1A1A";
+    [ObservableProperty] private string _backgroundHex = string.Empty;
     [ObservableProperty] private bool _hasError;
     [ObservableProperty] private double _scale = 1;
     [ObservableProperty] private double _offset;
@@ -36,11 +37,14 @@ public partial class RegisterCellViewModel : ViewModelBase
 
     partial void OnNameChanged(string value) => Cell.Name = value;
 
+    partial void OnBackgroundHexChanged(string value) => Cell.BackgroundHex = value ?? string.Empty;
+
     public void SyncFromModel()
     {
         Name = Cell.Name;
         DisplayValue = Cell.DisplayValue;
         ForegroundHex = Cell.ForegroundHex;
+        BackgroundHex = Cell.BackgroundHex ?? string.Empty;
         HasError = Cell.HasError;
         Format = Cell.Format;
         Scale = Cell.Scale;

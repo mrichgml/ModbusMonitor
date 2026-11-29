@@ -13,5 +13,13 @@ public sealed class TrafficEntry
     public bool IsError { get; init; }
 
     public override string ToString() =>
-        $"{Timestamp:HH:mm:ss.fff} [{Direction}] {Connection}: {Message}";
+        $"{Timestamp:HH:mm:ss.fff} [{Direction}] {Connection}: {Flatten(Message)}";
+
+    /// <summary>Single-line form for UI and file logs (no embedded newlines).</summary>
+    public static string Flatten(string? text) =>
+        string.IsNullOrEmpty(text)
+            ? string.Empty
+            : text.Replace("\r\n", " ", StringComparison.Ordinal)
+                .Replace('\n', ' ')
+                .Replace('\r', ' ');
 }

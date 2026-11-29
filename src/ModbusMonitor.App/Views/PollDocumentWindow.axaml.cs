@@ -13,6 +13,15 @@ public partial class PollDocumentWindow : Window
         InitializeComponent();
         Closing += OnClosing;
         Activated += (_, _) => ActivatedDocument?.Invoke(this, Document);
+        Opened += (_, _) => FitPanesToScreen();
+    }
+
+    private void FitPanesToScreen()
+    {
+        const double floatingToolbar = 52;
+        const double extraTable = 240;
+        var content = DocumentView?.GetProtectedContentHeight() ?? 520;
+        WindowScreenFit.Fit(this, preferredWidth: 1180, preferredHeight: content + floatingToolbar + extraTable);
     }
 
     public PollDocumentViewModel? Document => DataContext as PollDocumentViewModel;

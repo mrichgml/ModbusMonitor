@@ -10,9 +10,15 @@ public sealed class HexToBrushConverter : IValueConverter
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is string hex && Color.TryParse(hex, out var color))
+        if (value is string hex && !string.IsNullOrWhiteSpace(hex) && Color.TryParse(hex, out var color))
         {
             return new SolidColorBrush(color);
+        }
+
+        if (parameter is string hint &&
+            hint.Equals("transparent", StringComparison.OrdinalIgnoreCase))
+        {
+            return Brushes.Transparent;
         }
 
         return Brushes.Black;

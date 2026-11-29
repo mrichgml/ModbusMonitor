@@ -32,6 +32,13 @@
                  Opacity="0.65"
                  FontSize="12"
                  TextWrapping="Wrap" />
+
+      <TextBlock Text="Line color" Opacity="0.7" Margin="0,8,0,0" />
+      <ComboBox ItemsSource="{Binding LineColors}" SelectedItem="{Binding LineColor}" HorizontalAlignment="Stretch" />
+      <TextBlock Text="Right-click the grid to color a whole line or several selected lines."
+                 Opacity="0.65"
+                 FontSize="12"
+                 TextWrapping="Wrap" />
     </StackPanel>
 
     <StackPanel Grid.Row="1"

@@ -1,3 +1,4 @@
+using ModbusMonitor.Core.Display;
 using ModbusMonitor.Core.Enums;
 using ModbusMonitor.Core.Models;
 using ModbusMonitor.Core.Polling;
@@ -21,9 +22,121 @@ public sealed class PollEngineTests
         Assert.AreEqual((ushort)14, engine.Cells[4].Address);
     }
 
+    [TestMethod]
+    public void Configure_Same_Layout_Keeps_Cell_Instances()
+    {
+        var engine = new PollEngine(new FakeSessionFactory());
+        var definition = new PollDefinition
+        {
+            Address = 0,
+            Quantity = 4,
+            Function = ModbusFunction.ReadHoldingRegisters
+        };
+        engine.Configure(new ConnectionSettings { Host = "127.0.0.1" }, definition);
+        var first = engine.Cells[0];
+
+        var rebuilt = engine.Configure(
+            new ConnectionSettings { Host = "127.0.0.1", Port = 502 },
+            definition);
+
+        Assert.IsFalse(rebuilt);
+        Assert.AreSame(first, engine.Cells[0]);
+    }
+
+    [TestMethod]
+    public async Task PollOnce_Updates_Same_Cells_After_Reconnect_Configure()
+    {
+        var engine = new PollEngine(new FakeSessionFactory());
+        var connection = new ConnectionSettings { Host = "127.0.0.1", Port = 502 };
+        var definition = new PollDefinition
+        {
+            Address = 0,
+            Quantity = 3,
+            Function = ModbusFunction.ReadHoldingRegisters
+        };
+
+        engine.Configure(connection, definition);
+        var observed = engine.Cells[1];
+        await engine.ConnectAsync();
+
+        // Mimic Connect command: Configure again without layout change.
+        Assert.IsFalse(engine.Configure(connection, definition));
+        await engine.PollOnceAsync();
+
+        Assert.AreSame(observed, engine.Cells[1]);
+        Assert.AreEqual((ushort)1, observed.RawValue);
+        Assert.AreNotEqual("—", observed.DisplayValue);
+        Assert.AreEqual("1", observed.FormattedValue);
+    }
+
+    [TestMethod]
+    public async Task PollOnce_Keeps_FormattedValue_When_Value_Name_Replaces_Display()
+    {
+        var engine = new PollEngine(new FakeSessionFactory());
+        engine.Configure(
+            new ConnectionSettings { Host = "127.0.0.1" },
+            new PollDefinition
+            {
+                Quantity = 2,
+                Function = ModbusFunction.ReadHoldingRegisters,
+                ValueNames = [new() { Value = 0, Name = "Off" }, new() { Value = 1, Name = "On" }]
+            });
+
+        await engine.ConnectAsync();
+        await engine.PollOnceAsync();
+
+        Assert.AreEqual("Off", engine.Cells[0].DisplayValue);
+        Assert.AreEqual("0", engine.Cells[0].FormattedValue);
+        Assert.AreEqual("On", engine.Cells[1].DisplayValue);
+        Assert.AreEqual("1", engine.Cells[1].FormattedValue);
+    }
+
+    [TestMethod]
+    public void Configure_Quantity_Change_Preserves_Highlight_On_Kept_Cells()
+    {
+        var engine = new PollEngine(new FakeSessionFactory());
+        engine.Configure(
+            new ConnectionSettings { Host = "127.0.0.1" },
+            new PollDefinition { Quantity = 2, Function = ModbusFunction.ReadHoldingRegisters });
+        engine.Cells[0].BackgroundHex = "#FFF3B0";
+        engine.Cells[0].Name = "Temp";
+
+        engine.Configure(
+            new ConnectionSettings { Host = "127.0.0.1" },
+            new PollDefinition { Quantity = 4, Function = ModbusFunction.ReadHoldingRegisters });
+
+        Assert.AreEqual(4, engine.Cells.Count);
+        Assert.AreEqual("#FFF3B0", engine.Cells[0].BackgroundHex);
+        Assert.AreEqual("Temp", engine.Cells[0].Name);
+        Assert.AreEqual(string.Empty, engine.Cells[2].BackgroundHex);
+    }
+
+    [TestMethod]
+    public async Task WriteAsync_Sends_Registers_To_Session()
+    {
+        var factory = new FakeSessionFactory();
+        var engine = new PollEngine(factory);
+        engine.Configure(
+            new ConnectionSettings { Host = "127.0.0.1" },
+            new PollDefinition { Quantity = 3, Function = ModbusFunction.ReadHoldingRegisters });
+        await engine.ConnectAsync();
+
+        await engine.WriteAsync(2, [4242], coils: false);
+
+        Assert.AreEqual(1, factory.LastSession!.SingleRegisterWrites.Count);
+        Assert.AreEqual((ushort)2, factory.LastSession.SingleRegisterWrites[0].Address);
+        Assert.AreEqual((ushort)4242, factory.LastSession.SingleRegisterWrites[0].Value);
+    }
+
     private sealed class FakeSessionFactory : IModbusSessionFactory
     {
-        public IModbusSession Create(ConnectionSettings settings) => new FakeSession(settings);
+        public FakeSession? LastSession { get; private set; }
+
+        public IModbusSession Create(ConnectionSettings settings)
+        {
+            LastSession = new FakeSession(settings);
+            return LastSession;
+        }
     }
 
     private sealed class FakeSession : IModbusSession
@@ -52,8 +165,13 @@ public sealed class PollEngineTests
         public Task WriteSingleCoilAsync(byte slaveId, ushort address, bool value, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
 
-        public Task WriteSingleRegisterAsync(byte slaveId, ushort address, ushort value, CancellationToken cancellationToken = default) =>
-            Task.CompletedTask;
+        public List<(ushort Address, ushort Value)> SingleRegisterWrites { get; } = [];
+
+        public Task WriteSingleRegisterAsync(byte slaveId, ushort address, ushort value, CancellationToken cancellationToken = default)
+        {
+            SingleRegisterWrites.Add((address, value));
+            return Task.CompletedTask;
+        }
 
         public Task WriteMultipleCoilsAsync(byte slaveId, ushort address, bool[] values, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;

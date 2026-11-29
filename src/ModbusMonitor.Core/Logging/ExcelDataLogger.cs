@@ -84,7 +84,20 @@ public sealed class ExcelDataLogger : IDisposable
                 _sheet.Cell(_nextRow, 4).Value = sample.SlaveId;
                 _sheet.Cell(_nextRow, 5).Value = sample.Address;
                 _sheet.Cell(_nextRow, 6).Value = sample.Name;
-                _sheet.Cell(_nextRow, 7).Value = sample.DisplayValue;
+                if (sample.NumericValue is { } numeric)
+                {
+                    _sheet.Cell(_nextRow, 7).Value = numeric;
+                }
+                else if (!string.IsNullOrWhiteSpace(sample.FormattedValue) &&
+                         double.TryParse(sample.FormattedValue, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed))
+                {
+                    _sheet.Cell(_nextRow, 7).Value = parsed;
+                }
+                else
+                {
+                    _sheet.Cell(_nextRow, 7).Value = sample.DisplayValue;
+                }
+
                 _sheet.Cell(_nextRow, 8).Value = sample.Format;
                 _nextRow++;
                 RowsWritten++;

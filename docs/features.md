@@ -21,21 +21,21 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Enron/Daniel 32-bit mode | ✅ | Setup → Advanced poll options |
 | Scaling | ✅ | Cell properties (F2): scale + offset; persisted in workspace |
 | Name cells | ✅ | Name column + Cell properties (F2); persisted in workspace |
-| Write from value cell | ✅ | Write dialog |
-| Traffic monitoring | ✅ | Live pane + optional logfile recording |
-| Workspace save/open | ✅ | `.mmws` JSON |
+| Write from value cell | ✅ | Write dialog; Excel-style fill handle copies Name / Value / Fmt |
+| Traffic monitoring | ✅ | Live pane + optional logfile recording; View → Review recordings |
+| Workspace save/open | ✅ | `.mmws` JSON; restores docked vs floating tabs |
 | Context help / export / print | ✅ | F1 help; CSV export; printable HTML grid |
 | Address scan | ✅ | Functions → Address scan (Alt+A) |
 | Slave scan | ✅ | Functions → Slave scan (Alt+S) |
 | Real-time charting | ✅ | Up to 12 series; Functions → Real-time chart (F12) |
-| Conditional colors | ✅ | Display → Value names & colors |
+| Conditional colors | ✅ | Display → Value names & colors (by value); per-register/line highlight via grid context menu |
 | Value names | ✅ | Display → Value names & colors |
-| CSV data logging | ✅ | View → Start/Stop data logging |
+| CSV data logging | ✅ | View → Start/Stop data logging; review in the same viewer |
 | Excel logging | ✅ | View → Start Excel logging (`.xlsx` via ClosedXML) |
 | OLE/Automation | ➖ | Out of scope for Avalonia MVP |
 | MIT open source | ✅ | No trial/paywall; see `LICENSE` |
 | Single-file publish | ✅ | `scripts/publish.ps1` → win-x64 / linux-x64 |
-| Modbus slave simulator | ✅ | Built into App (F11) + optional standalone; patterns + graph; see [simulator.md](simulator.md) |
+| Modbus slave simulator | ✅ | Built into App (F11); multi-tab undockable slaves + bind/serial conflict checks; optional standalone; see [simulator.md](simulator.md) |
 | Data trending / chart | ✅ | Functions → Real-time chart (F12); pause + history depth |
 | Loopback integration tests | ✅ | TCP slave in-process; read/write + PollEngine |
 
@@ -43,4 +43,4 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 
 1. **Per-window connections** — monitor different physical links, TCP ports, and slave IDs simultaneously without a global connection dialog.
 2. **Cross-platform** — Linux and Windows via Avalonia; no Win32 OLE.
-3. **Paywall model** — accumulated runtime (configurable) rather than calendar evaluation, easier to wire to future online entitlements.
+3. **MIT open source** — no runtime paywall; manual UI checks live in [manual-tests.md](manual-tests.md).

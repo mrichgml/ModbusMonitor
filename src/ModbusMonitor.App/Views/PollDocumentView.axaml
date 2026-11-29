@@ -4,7 +4,11 @@
              x:Class="ModbusMonitor.App.Views.PollDocumentView"
              x:DataType="vm:PollDocumentViewModel">
   <DockPanel Margin="8">
-    <Border DockPanel.Dock="Top" Classes="card" Padding="8" Margin="0,0,0,6">
+    <Border x:Name="PollDefinitionCard"
+            DockPanel.Dock="Top"
+            Classes="card"
+            Padding="8"
+            Margin="0,0,0,6">
       <StackPanel Spacing="8">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
           <StackPanel Spacing="2" Width="180">
@@ -170,7 +174,11 @@
       </StackPanel>
     </Border>
 
-    <Border DockPanel.Dock="Top" Classes="toolbar" Padding="6,4" Margin="0,0,0,6">
+    <Border x:Name="PollToolbar"
+            DockPanel.Dock="Top"
+            Classes="toolbar"
+            Padding="6,4"
+            Margin="0,0,0,6">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <Button Content="Start polling" Command="{Binding StartPollingCommand}" />
@@ -191,17 +199,69 @@
                Margin="0,6,0,0"
                IsVisible="{Binding LastError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-    <DataGrid x:Name="RegisterGrid"
-              ItemsSource="{Binding RegisterRows}"
-              AutoGenerateColumns="False"
-              CanUserResizeColumns="True"
-              CanUserSortColumns="False"
-              CanUserReorderColumns="False"
-              GridLinesVisibility="All"
-              HeadersVisibility="Column"
-              SelectionMode="Single"
-              IsReadOnly="False"
+    <Panel x:Name="RegisterGridHost" MinHeight="140">
+      <DataGrid x:Name="RegisterGrid"
+                ItemsSource="{Binding RegisterRows}"
+                AutoGenerateColumns="False"
+                CanUserResizeColumns="True"
+                CanUserSortColumns="False"
+                CanUserReorderColumns="False"
+                GridLinesVisibility="All"
+                HeadersVisibility="Column"
+                SelectionMode="Extended"
+                IsReadOnly="False"
+                BorderThickness="1"
+                MinHeight="140"
+                CurrentCellChanged="OnRegisterCurrentCellChanged"
+                LayoutUpdated="OnRegisterGridLayoutUpdated">
+        <DataGrid.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="Color selected line(s)">
+              <MenuItem Header="Yellow" Tag="#FFF3B0" Click="OnColorSelectedLines" />
+              <MenuItem Header="Green" Tag="#C8E6C9" Click="OnColorSelectedLines" />
+              <MenuItem Header="Cyan" Tag="#B3E5FC" Click="OnColorSelectedLines" />
+              <MenuItem Header="Pink" Tag="#F8BBD0" Click="OnColorSelectedLines" />
+              <MenuItem Header="Orange" Tag="#FFE0B2" Click="OnColorSelectedLines" />
+              <MenuItem Header="Lavender" Tag="#D1C4E9" Click="OnColorSelectedLines" />
+              <Separator />
+              <MenuItem Header="Clear" Tag="" Click="OnColorSelectedLines" />
+            </MenuItem>
+            <MenuItem Header="Color this register">
+              <MenuItem Header="Yellow" Tag="#FFF3B0" Click="OnColorThisRegister" />
+              <MenuItem Header="Green" Tag="#C8E6C9" Click="OnColorThisRegister" />
+              <MenuItem Header="Cyan" Tag="#B3E5FC" Click="OnColorThisRegister" />
+              <MenuItem Header="Pink" Tag="#F8BBD0" Click="OnColorThisRegister" />
+              <MenuItem Header="Orange" Tag="#FFE0B2" Click="OnColorThisRegister" />
+              <MenuItem Header="Lavender" Tag="#D1C4E9" Click="OnColorThisRegister" />
+              <Separator />
+              <MenuItem Header="Clear" Tag="" Click="OnColorThisRegister" />
+            </MenuItem>
+          </ContextMenu>
+        </DataGrid.ContextMenu>
+      </DataGrid>
+      <Border x:Name="FillRangeHighlight"
+              Background="#331A5F8A"
+              BorderBrush="{StaticResource AppAccent}"
               BorderThickness="1"
-              CurrentCellChanged="OnRegisterCurrentCellChanged" />
+              IsHitTestVisible="False"
+              IsVisible="False"
+              HorizontalAlignment="Left"
+              VerticalAlignment="Top" />
+      <Border x:Name="FillHandle"
+              Width="9"
+              Height="9"
+              Background="{StaticResource AppAccent}"
+              BorderBrush="#102433"
+              BorderThickness="1"
+              HorizontalAlignment="Left"
+              VerticalAlignment="Top"
+              Cursor="BottomRightCorner"
+              IsVisible="False"
+              ToolTip.Tip="Drag to copy this cell into others (values are written to the device)"
+              PointerPressed="OnFillHandlePressed"
+              PointerMoved="OnFillHandleMoved"
+              PointerReleased="OnFillHandleReleased"
+              PointerCaptureLost="OnFillHandleCaptureLost" />
+    </Panel>
   </DockPanel>
 </UserControl>

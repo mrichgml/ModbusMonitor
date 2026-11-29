@@ -67,6 +67,12 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     public DataLogger DataLogger { get; } = new();
 
+    /// <summary>Most recently started or saved traffic recording/snapshot path.</summary>
+    public string? LastTrafficFilePath { get; private set; }
+
+    /// <summary>Most recently started data log (CSV or Excel) path.</summary>
+    public string? LastDataLogPath { get; private set; }
+
     [ObservableProperty] private string _documentStripHint =
         "Each tab is a separate Modbus session. Use Undock to float a window inside the app.";
 
@@ -230,14 +236,20 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     public void StartTrafficRecording(string path)
     {
         Traffic.StartRecording(path);
+        LastTrafficFilePath = path;
         RefreshTrafficRecording();
     }
 
-    public void SaveTrafficSnapshot(string path) => Traffic.SaveSnapshot(path);
+    public void SaveTrafficSnapshot(string path)
+    {
+        Traffic.SaveSnapshot(path);
+        LastTrafficFilePath = path;
+    }
 
     public void StartDataLogging(string path)
     {
         DataLogger.Start(path);
+        LastDataLogPath = path;
         RefreshDataLogging();
     }
 
@@ -273,8 +285,13 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
             Documents.Add(doc);
         }
 
+        foreach (var floating in Documents.Where(d => d.IsFloating).ToList())
+        {
+            UndockRequested?.Invoke(this, floating);
+        }
+
         SelectedDockedDocument = DockedDocuments.FirstOrDefault();
-        ActiveDocument = SelectedDockedDocument;
+        ActiveDocument = SelectedDockedDocument ?? Documents.FirstOrDefault();
     }
 
     public AppServices Services => _services;

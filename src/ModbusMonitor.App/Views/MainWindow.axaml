@@ -9,38 +9,47 @@
         Width="1280"
         Height="800"
         MinWidth="900"
-        MinHeight="560"
+        MinHeight="720"
         WindowStartupLocation="CenterScreen">
 
   <Design.DataContext>
     <vm:MainViewModel />
   </Design.DataContext>
 
+  <!-- Window-level bindings fire reliably; MenuItem.InputGesture is display-only. -->
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding AddDocumentCommand}" />
+    <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseDocumentCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+U" Command="{Binding UndockDocumentCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+D" Command="{Binding RedockDocumentCommand}" />
+    <KeyBinding Gesture="F6" Command="{Binding PollOnceSelectedCommand}" />
+  </Window.KeyBindings>
+
   <DockPanel>
     <!-- Menu -->
     <Menu DockPanel.Dock="Top">
       <MenuItem Header="_File">
-        <MenuItem Header="_New poll tab" Command="{Binding AddDocumentCommand}" HotKey="Ctrl+N" />
-        <MenuItem Header="_Undock active document" Command="{Binding UndockDocumentCommand}" HotKey="Ctrl+Shift+U" />
-        <MenuItem Header="_Redock active document" Command="{Binding RedockDocumentCommand}" HotKey="Ctrl+Shift+D" />
-        <MenuItem Header="_Close document" Command="{Binding CloseDocumentCommand}" HotKey="Ctrl+W" />
+        <MenuItem Header="_New poll tab" Command="{Binding AddDocumentCommand}" InputGesture="Ctrl+N" />
+        <MenuItem Header="_Undock active document" Command="{Binding UndockDocumentCommand}" InputGesture="Ctrl+Shift+U" />
+        <MenuItem Header="_Redock active document" Command="{Binding RedockDocumentCommand}" InputGesture="Ctrl+Shift+D" />
+        <MenuItem Header="_Close document" Command="{Binding CloseDocumentCommand}" InputGesture="Ctrl+W" />
         <Separator />
         <MenuItem Header="_Save workspace…" Click="OnSaveWorkspace" />
         <MenuItem Header="_Open workspace…" Click="OnOpenWorkspace" />
         <Separator />
         <MenuItem Header="_Export register grid…" Click="OnExportGrid" />
-        <MenuItem Header="_Print register grid…" Click="OnPrintGrid" HotKey="Ctrl+P" />
+        <MenuItem Header="_Print register grid…" Click="OnPrintGrid" InputGesture="Ctrl+P" HotKey="Ctrl+P" />
         <Separator />
         <MenuItem Header="E_xit" Click="OnExit" />
       </MenuItem>
       <MenuItem Header="_Connection">
-        <MenuItem Header="_Advanced connection…" Click="OnConnectionSetup" HotKey="F3" />
+        <MenuItem Header="_Advanced connection…" Click="OnConnectionSetup" InputGesture="F3" HotKey="F3" />
         <MenuItem Header="_Connect" Command="{Binding ConnectSelectedCommand}" />
         <MenuItem Header="_Disconnect" Command="{Binding DisconnectSelectedCommand}" />
       </MenuItem>
       <MenuItem Header="_Setup">
-        <MenuItem Header="_Advanced poll options…" Click="OnPollDefinition" HotKey="F8" />
-        <MenuItem Header="_Read once" Command="{Binding PollOnceSelectedCommand}" HotKey="F6" />
+        <MenuItem Header="_Advanced poll options…" Click="OnPollDefinition" InputGesture="F8" HotKey="F8" />
+        <MenuItem Header="_Read once" Command="{Binding PollOnceSelectedCommand}" InputGesture="F6" />
       </MenuItem>
       <MenuItem Header="_Display">
         <MenuItem Header="_16-bit">
@@ -73,20 +82,30 @@
           <MenuItem Header="Double LE" Tag="Double64LittleEndian" Click="OnFormatFromTag" />
         </MenuItem>
         <Separator />
-        <MenuItem Header="Cell _properties…" Click="OnCellProperties" HotKey="F2" />
+        <MenuItem Header="Cell _properties…" Click="OnCellProperties" InputGesture="F2" HotKey="F2" />
+        <MenuItem Header="_Line color">
+          <MenuItem Header="Yellow" Tag="#FFF3B0" Click="OnLineColorFromTag" />
+          <MenuItem Header="Green" Tag="#C8E6C9" Click="OnLineColorFromTag" />
+          <MenuItem Header="Cyan" Tag="#B3E5FC" Click="OnLineColorFromTag" />
+          <MenuItem Header="Pink" Tag="#F8BBD0" Click="OnLineColorFromTag" />
+          <MenuItem Header="Orange" Tag="#FFE0B2" Click="OnLineColorFromTag" />
+          <MenuItem Header="Lavender" Tag="#D1C4E9" Click="OnLineColorFromTag" />
+          <Separator />
+          <MenuItem Header="Clear" Tag="" Click="OnLineColorFromTag" />
+        </MenuItem>
         <MenuItem Header="Value names &amp; colors…" Click="OnDisplayStyles" />
       </MenuItem>
       <MenuItem Header="_Functions">
         <MenuItem Header="_Write selected value…" Click="OnWriteValue" />
-        <MenuItem Header="_Address scan…" Click="OnAddressScan" HotKey="Alt+A" />
-        <MenuItem Header="_Slave scan…" Click="OnSlaveScan" HotKey="Alt+S" />
-        <MenuItem Header="Real-time _chart…" Click="OnOpenChart" HotKey="F12" />
+        <MenuItem Header="_Address scan…" Click="OnAddressScan" InputGesture="Alt+A" HotKey="Alt+A" />
+        <MenuItem Header="_Slave scan…" Click="OnSlaveScan" InputGesture="Alt+S" HotKey="Alt+S" />
+        <MenuItem Header="Real-time _chart…" Click="OnOpenChart" InputGesture="F12" HotKey="F12" />
         <MenuItem Header="A_dvanced functions…" Click="OnAdvancedFunctions" />
         <Separator />
-        <MenuItem Header="Slave _simulator…" Click="OnOpenSimulator" HotKey="F11" />
+        <MenuItem Header="Slave _simulator…" Click="OnOpenSimulator" InputGesture="F11" HotKey="F11" />
       </MenuItem>
       <MenuItem Header="_View">
-        <MenuItem Header="Show traffic" ToggleType="CheckBox" IsChecked="{Binding ShowTraffic}" />
+        <MenuItem Header="Show traffic" ToggleType="CheckBox" IsChecked="{Binding ShowTraffic, Mode=TwoWay}" />
         <MenuItem Header="Start traffic recording…" Click="OnStartTrafficRecording" />
         <MenuItem Header="Stop traffic recording" Command="{Binding StopTrafficRecordingCommand}" />
         <MenuItem Header="Save traffic snapshot…" Click="OnSaveTrafficSnapshot" />
@@ -94,6 +113,8 @@
         <MenuItem Header="Start data logging…" Click="OnStartDataLogging" />
         <MenuItem Header="Start Excel logging…" Click="OnStartExcelLogging" />
         <MenuItem Header="Stop data logging" Command="{Binding StopDataLoggingCommand}" />
+        <Separator />
+        <MenuItem Header="_Review recordings…" Click="OnReviewRecordings" />
       </MenuItem>
       <MenuItem Header="_Window">
         <MenuItem Header="_New poll tab" Command="{Binding AddDocumentCommand}" />
@@ -101,7 +122,7 @@
         <MenuItem Header="_Redock floating window" Command="{Binding RedockDocumentCommand}" />
       </MenuItem>
       <MenuItem Header="_Help">
-        <MenuItem Header="_Contents…" Click="OnHelp" HotKey="F1" />
+        <MenuItem Header="_Contents…" Click="OnHelp" InputGesture="F1" HotKey="F1" />
         <MenuItem Header="_About ModbusMonitor…" Click="OnAbout" />
       </MenuItem>
     </Menu>
@@ -114,57 +135,29 @@
       </Grid>
     </Border>
 
-    <!-- Traffic -->
-    <Border DockPanel.Dock="Bottom"
-            Height="140"
-            Margin="6,0,6,4"
-            Classes="card"
-            IsVisible="{Binding ShowTraffic}"
-            Padding="6">
-      <DockPanel>
-        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
-          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <TextBlock Text="Communication traffic" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding TrafficRecordingStatus}"
-                       Opacity="0.7"
-                       VerticalAlignment="Center"
-                       TextTrimming="CharacterEllipsis" />
-          </StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-            <Button Content="Start recording…"
-                    Click="OnStartTrafficRecording"
-                    IsEnabled="{Binding CanStartTrafficRecording}" />
-            <Button Content="Stop"
-                    Command="{Binding StopTrafficRecordingCommand}"
-                    IsEnabled="{Binding IsTrafficRecording}" />
-            <Button Content="Save snapshot…" Click="OnSaveTrafficSnapshot" />
-            <Button Content="Clear" Command="{Binding ClearTrafficCommand}" />
-          </StackPanel>
-        </Grid>
-        <ListBox ItemsSource="{Binding Traffic.Entries}"
-                 FontFamily="Consolas,Menlo,monospace"
-                 FontSize="12"
-                 Background="Transparent"
-                 BorderThickness="0">
-          <ListBox.ItemTemplate>
-            <DataTemplate>
-              <TextBlock Text="{Binding}" TextWrapping="NoWrap" />
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-      </DockPanel>
-    </Border>
+    <!-- Document + resizable traffic -->
+    <Grid x:Name="MainContentGrid" Margin="6,6,6,0" ClipToBounds="True">
+      <Grid.RowDefinitions>
+        <!-- Star row: poll definition + register table. MinHeight set in code from live measure. -->
+        <RowDefinition Height="*" MinHeight="480" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="160" MinHeight="60" />
+      </Grid.RowDefinitions>
 
     <!-- Document host -->
-    <DockPanel Margin="6">
-      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+    <DockPanel x:Name="DocumentArea" Grid.Row="0" Margin="0,0,0,4">
+      <StackPanel x:Name="DocumentActionBar"
+                  DockPanel.Dock="Top"
+                  Orientation="Horizontal"
+                  Spacing="6"
+                  Margin="0,0,0,6">
         <Button Content="Undock" Command="{Binding UndockDocumentCommand}" ToolTip.Tip="Open the active tab as a floating window" />
         <Button Content="Write…" Click="OnWriteValue" />
       </StackPanel>
 
       <Border Classes="document-host" ClipToBounds="True">
         <DockPanel>
-          <Border DockPanel.Dock="Top" Classes="document-tabs">
+          <Border x:Name="DocumentTabsBar" DockPanel.Dock="Top" Classes="document-tabs">
             <DockPanel LastChildFill="True" Margin="4,4">
               <TextBlock DockPanel.Dock="Left"
                          Text="Documents"
@@ -280,5 +273,73 @@
         </DockPanel>
       </Border>
     </DockPanel>
+
+      <!-- Custom grip: GridSplitter ignores document MinHeight; we clamp in code. -->
+      <Border Grid.Row="1"
+              x:Name="TrafficResizeGrip"
+              Height="6"
+              HorizontalAlignment="Stretch"
+              Cursor="SizeNorthSouth"
+              Background="{StaticResource AppSplitter}"
+              PointerPressed="OnTrafficResizePointerPressed"
+              PointerMoved="OnTrafficResizePointerMoved"
+              PointerReleased="OnTrafficResizePointerReleased"
+              PointerCaptureLost="OnTrafficResizePointerCaptureLost" />
+
+      <Border Grid.Row="2"
+              x:Name="TrafficPane"
+              Margin="0,0,0,4"
+              Classes="card"
+              Padding="6,4">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <TextBlock Text="Communication traffic" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding TrafficRecordingStatus}"
+                         Opacity="0.7"
+                         VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <Button Content="Start recording…"
+                      Click="OnStartTrafficRecording"
+                      IsEnabled="{Binding CanStartTrafficRecording}" />
+              <Button Content="Stop"
+                      Command="{Binding StopTrafficRecordingCommand}"
+                      IsEnabled="{Binding IsTrafficRecording}" />
+              <Button Content="Save snapshot…" Click="OnSaveTrafficSnapshot" />
+              <Button Content="Review…" Click="OnReviewRecordings" />
+              <Button Content="Clear" Command="{Binding ClearTrafficCommand}" />
+            </StackPanel>
+          </Grid>
+          <ListBox Classes="traffic-log"
+                   ItemsSource="{Binding Traffic.Entries}"
+                   FontFamily="Consolas,Menlo,monospace"
+                   FontSize="12"
+                   Background="Transparent"
+                   BorderThickness="0"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                   ScrollViewer.VerticalScrollBarVisibility="Auto">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="Padding" Value="4,0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}"
+                           TextWrapping="NoWrap"
+                           LineHeight="14"
+                           Margin="0"
+                           Padding="0" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </Grid>
   </DockPanel>
 </Window>

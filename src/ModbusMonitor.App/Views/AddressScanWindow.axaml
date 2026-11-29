@@ -57,11 +57,11 @@
               HeadersVisibility="Column"
               BorderThickness="1">
       <DataGrid.Columns>
-        <DataGridTextColumn Header="Addr" Binding="{Binding Address}" Width="70" />
-        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="70" />
-        <DataGridTextColumn Header="Value" Binding="{Binding ValueText}" Width="*" />
-        <DataGridTextColumn Header="Error" Binding="{Binding Error}" Width="2*" />
-        <DataGridTextColumn Header="ms" Binding="{Binding Duration.TotalMilliseconds, StringFormat={}{0:0}}" Width="60" />
+        <DataGridTextColumn Header="Addr" Binding="{Binding Address}" Width="80" MinWidth="72" />
+        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="80" MinWidth="72" />
+        <DataGridTextColumn Header="Value" Binding="{Binding ValueText}" Width="*" MinWidth="80" />
+        <DataGridTextColumn Header="Error" Binding="{Binding Error}" Width="2*" MinWidth="120" />
+        <DataGridTextColumn Header="ms" Binding="{Binding Duration.TotalMilliseconds, StringFormat={}{0:0}}" Width="64" MinWidth="48" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

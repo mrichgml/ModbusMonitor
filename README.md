@@ -73,6 +73,7 @@ Open source under the [MIT License](LICENSE).
 - [Progress](docs/progress.md)
 - [Issues / backlog](docs/issues.md)
 - [Features & roadmap](docs/features.md)
+- [Manual tests](docs/manual-tests.md) — UI / dogfood cases MSTest cannot cover
 - [Publishing](docs/publishing.md)
 - [Slave simulator](docs/simulator.md)
 

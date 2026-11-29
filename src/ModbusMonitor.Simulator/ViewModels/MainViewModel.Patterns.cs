@@ -340,7 +340,7 @@ public sealed partial class MainViewModel
         var settings = BuildPatternSettings();
         if (AnimateHolding || !IsRunning)
         {
-            var table = HoldingRegisters.Select(r => r.Value).ToArray();
+            var table = ReadHoldingTableForPatterns();
             _holdingEngine.ApplyRegisters(table, settings, advanceTick: true);
             for (var i = 0; i < table.Length && i < HoldingRegisters.Count; i++)
             {
@@ -355,7 +355,7 @@ public sealed partial class MainViewModel
 
         if (AnimateInput)
         {
-            var table = InputRegisters.Select(r => r.Value).ToArray();
+            var table = ReadInputTableForPatterns();
             _inputEngine.ApplyRegisters(table, settings, advanceTick: true);
             for (var i = 0; i < table.Length && i < InputRegisters.Count; i++)
             {
@@ -384,7 +384,7 @@ public sealed partial class MainViewModel
         var settings = BuildPatternSettings();
         if (AnimateHolding && HoldingRegisters.Count > 0)
         {
-            var table = HoldingRegisters.Select(r => r.Value).ToArray();
+            var table = ReadHoldingTableForPatterns();
             _holdingEngine.ApplyRegisters(table, settings, advanceTick: true);
             for (var i = 0; i < table.Length && i < HoldingRegisters.Count; i++)
             {
@@ -399,7 +399,7 @@ public sealed partial class MainViewModel
 
         if (AnimateInput && InputRegisters.Count > 0)
         {
-            var table = InputRegisters.Select(r => r.Value).ToArray();
+            var table = ReadInputTableForPatterns();
             _inputEngine.ApplyRegisters(table, settings, advanceTick: true);
             for (var i = 0; i < table.Length && i < InputRegisters.Count; i++)
             {
@@ -417,6 +417,28 @@ public sealed partial class MainViewModel
         PatternStatus = $"Animating tick {_holdingEngine.Tick}" +
                         (_holdingEngine.HasJumped ? " · jumped" : string.Empty);
         GraphRevision++;
+    }
+
+    private ushort[] ReadHoldingTableForPatterns()
+    {
+        var count = HoldingRegisters.Count;
+        if (IsRunning && count > 0)
+        {
+            return _host.DataStore.HoldingRegisters.ReadPoints(0, (ushort)count);
+        }
+
+        return HoldingRegisters.Select(r => r.Value).ToArray();
+    }
+
+    private ushort[] ReadInputTableForPatterns()
+    {
+        var count = InputRegisters.Count;
+        if (IsRunning && count > 0)
+        {
+            return _host.DataStore.InputRegisters.ReadPoints(0, (ushort)count);
+        }
+
+        return InputRegisters.Select(r => r.Value).ToArray();
     }
 
     public void RebuildGraphOptions()

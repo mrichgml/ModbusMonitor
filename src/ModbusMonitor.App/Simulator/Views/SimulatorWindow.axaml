@@ -1,179 +1,139 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ModbusMonitor.App.Simulator.ViewModels"
+        xmlns:views="using:ModbusMonitor.App.Simulator.Views"
         x:Class="ModbusMonitor.App.Simulator.Views.SimulatorWindow"
-        x:DataType="vm:SimulatorViewModel"
+        x:DataType="vm:SimulatorWorkspaceViewModel"
         Title="Slave Simulator"
-        Width="1100"
-        Height="820"
-        MinWidth="900"
+        Width="1240"
+        Height="980"
+        MinWidth="960"
         MinHeight="640"
         WindowStartupLocation="CenterOwner">
   <DockPanel Margin="8">
-    <Border DockPanel.Dock="Bottom" Classes="statusbar" Padding="8,6" Margin="0,8,0,0">
-      <StackPanel Spacing="2">
-        <TextBlock Text="{Binding StatusText}" />
-        <TextBlock Text="{Binding PatternStatus}" Opacity="0.85" />
-        <TextBlock Text="{Binding ErrorText}" Foreground="DarkRed" />
-      </StackPanel>
-    </Border>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+      <Button Content="Undock" Command="{Binding UndockDocumentCommand}"
+              ToolTip.Tip="Open the active slave tab as a floating window" />
+      <Button Content="+ New slave" Command="{Binding AddDocumentCommand}"
+              ToolTip.Tip="Add another independent slave (next free TCP port)" />
+    </StackPanel>
 
-    <ScrollViewer>
-      <StackPanel Spacing="8">
-        <Border Classes="toolbar" Padding="10">
-          <TextBlock Text="Built-in Modbus slave — run alongside monitor tabs (TCP default port 502)."
-                     TextWrapping="Wrap" />
+    <Border Classes="document-host" ClipToBounds="True">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Classes="document-tabs">
+          <DockPanel LastChildFill="True" Margin="4,4">
+            <TextBlock DockPanel.Dock="Left"
+                       Text="Slaves"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"
+                       Margin="4,0,8,0" />
+
+            <Button DockPanel.Dock="Right"
+                    Width="32"
+                    Height="28"
+                    MinWidth="32"
+                    Padding="0"
+                    Margin="4,0,0,0"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Command="{Binding AddDocumentCommand}"
+                    ToolTip.Tip="New slave tab">
+              <TextBlock Text="+"
+                         FontSize="18"
+                         FontWeight="Bold"
+                         LineHeight="18"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center" />
+            </Button>
+
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+              <ListBox Classes="doc-tab-list"
+                       ItemsSource="{Binding DockedDocuments}"
+                       SelectedItem="{Binding SelectedDockedDocument}"
+                       Background="Transparent"
+                       BorderThickness="0">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="2" />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SimulatorViewModel">
+                    <Border Classes="doc-tab" DoubleTapped="OnDocTabDoubleTapped">
+                      <Border.ContextMenu>
+                        <ContextMenu>
+                          <MenuItem Header="Undock to floating window"
+                                    Command="{Binding $parent[Window].((vm:SimulatorWorkspaceViewModel)DataContext).UndockDocumentCommand}"
+                                    CommandParameter="{Binding}" />
+                          <MenuItem Header="Close"
+                                    Command="{Binding $parent[Window].((vm:SimulatorWorkspaceViewModel)DataContext).CloseDocumentCommand}"
+                                    CommandParameter="{Binding}" />
+                        </ContextMenu>
+                      </Border.ContextMenu>
+                      <Grid ColumnDefinitions="*,Auto,Auto" MinWidth="160" MaxWidth="320"
+                            ToolTip.Tip="{Binding Title}">
+                        <StackPanel Spacing="0" Margin="0,0,6,0">
+                          <TextBlock Text="{Binding TabTitle}"
+                                     FontWeight="SemiBold"
+                                     FontSize="13"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding TabSubtitle}"
+                                     FontSize="11"
+                                     Opacity="0.75"
+                                     FontFamily="Consolas, Courier New, monospace"
+                                     TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Classes="tab-icon"
+                                Content="⧉"
+                                ToolTip.Tip="Undock to floating window"
+                                Command="{Binding $parent[Window].((vm:SimulatorWorkspaceViewModel)DataContext).UndockDocumentCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Grid.Column="2"
+                                Classes="tab-icon"
+                                Content="✕"
+                                ToolTip.Tip="Close slave"
+                                Command="{Binding $parent[Window].((vm:SimulatorWorkspaceViewModel)DataContext).CloseDocumentCommand}"
+                                CommandParameter="{Binding}" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </ScrollViewer>
+          </DockPanel>
         </Border>
 
-        <Border Classes="card" Padding="10">
-          <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
-            <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Transport" />
-            <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding TransportOptions}" SelectedItem="{Binding SelectedTransport}" MinWidth="140" />
-            <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" Text="Unit ID" />
-            <NumericUpDown Grid.Row="0" Grid.Column="3" Minimum="0" Maximum="247" Value="{Binding UnitId}" FormatString="0" />
-            <TextBlock Grid.Row="0" Grid.Column="4" VerticalAlignment="Center" Text="Listen / port" />
-            <StackPanel Grid.Row="0" Grid.Column="5" Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowNetworkFields}">
-              <TextBox Width="140" Text="{Binding ListenAddress}" />
-              <NumericUpDown Minimum="0" Maximum="65535" Value="{Binding Port}" FormatString="0" Width="130" MinWidth="130" />
-            </StackPanel>
-            <StackPanel Grid.Row="0" Grid.Column="5" Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowSerialFields}">
-              <TextBox Width="100" Text="{Binding SerialPortName}" />
-              <NumericUpDown Minimum="300" Maximum="921600" Value="{Binding BaudRate}" FormatString="0" Width="130" />
-            </StackPanel>
-
-            <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Sizes" />
-            <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="5" Orientation="Horizontal" Spacing="8">
-              <TextBlock VerticalAlignment="Center" Text="HR" />
-              <NumericUpDown Value="{Binding HoldingRegisterCount}" Minimum="0" Maximum="10000" FormatString="0" Width="120" />
-              <TextBlock VerticalAlignment="Center" Text="IR" />
-              <NumericUpDown Value="{Binding InputRegisterCount}" Minimum="0" Maximum="10000" FormatString="0" Width="120" />
-              <TextBlock VerticalAlignment="Center" Text="Coils" />
-              <NumericUpDown Value="{Binding CoilCount}" Minimum="0" Maximum="10000" FormatString="0" Width="120" />
-              <TextBlock VerticalAlignment="Center" Text="DI" />
-              <NumericUpDown Value="{Binding DiscreteInputCount}" Minimum="0" Maximum="10000" FormatString="0" Width="120" />
-              <Button Content="Apply sizes" Command="{Binding ReloadTablesCommand}" />
+        <Border Classes="document-body" Padding="0">
+          <Panel>
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="8"
+                        IsVisible="{Binding SelectedDockedDocument, Converter={x:Static ObjectConverters.IsNull}}">
+              <TextBlock Text="No docked slave tabs"
+                         FontSize="18"
+                         FontWeight="SemiBold"
+                         HorizontalAlignment="Center" />
+              <TextBlock Text="Create a new tab, or redock a floating slave window."
+                         Opacity="0.7"
+                         HorizontalAlignment="Center" />
+              <Button Content="+ New slave tab"
+                      Command="{Binding AddDocumentCommand}"
+                      Classes="accent"
+                      HorizontalAlignment="Center"
+                      Margin="0,8,0,0" />
             </StackPanel>
 
-            <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="6" Orientation="Horizontal" Spacing="8">
-              <Button Classes="accent" Content="Start" Command="{Binding StartCommand}" MinWidth="90" />
-              <Button Content="Stop" Command="{Binding StopCommand}" MinWidth="90" />
-              <Button Content="Push values" Command="{Binding ReseedCommand}" />
-              <Button Content="Save config" Command="{Binding SaveConfigCommand}" />
-            </StackPanel>
-          </Grid>
-        </Border>
-
-        <Border Classes="card" Padding="10">
-          <StackPanel Spacing="8">
-            <TextBlock Text="Value patterns" FontWeight="SemiBold" />
-            <TextBlock Text="In Holding/Input: select one or more rows (Shift/Ctrl), then right-click → Configure pattern…  One row = single register; a range = group."
-                       Opacity="0.75" TextWrapping="Wrap" />
-            <WrapPanel ItemSpacing="10" LineSpacing="8">
-              <StackPanel Width="120" Spacing="2">
-                <TextBlock Text="Tick ms" Opacity="0.7" />
-                <NumericUpDown Value="{Binding PatternTickMs}" Minimum="20" Maximum="60000" FormatString="0" />
-              </StackPanel>
-              <CheckBox Content="Animate HR" IsChecked="{Binding AnimateHolding}" VerticalAlignment="Bottom" />
-              <CheckBox Content="Animate IR" IsChecked="{Binding AnimateInput}" VerticalAlignment="Bottom" />
-              <Button Content="Apply once" Command="{Binding ApplyPatternOnceCommand}" VerticalAlignment="Bottom" />
-              <Button Content="Reset engines" Command="{Binding ResetPatternCommand}" VerticalAlignment="Bottom" />
-              <Button Content="Remove selected rule" Command="{Binding RemovePatternRuleCommand}" VerticalAlignment="Bottom" />
-            </WrapPanel>
-            <ListBox ItemsSource="{Binding PatternRules}"
-                     SelectedItem="{Binding SelectedPatternRule}"
-                     MaxHeight="120"
-                     MinHeight="48">
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:PatternRuleViewModel">
-                  <TextBlock Text="{Binding DisplayTitle}" />
+            <ContentControl Content="{Binding SelectedDockedDocument}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:SimulatorViewModel">
+                  <views:SimulatorDocumentView />
                 </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-          </StackPanel>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </Panel>
         </Border>
-
-        <TabControl MinHeight="340">
-          <TabItem Header="Holding">
-            <DataGrid x:Name="HoldingGrid"
-                      ItemsSource="{Binding HoldingRegisters}"
-                      AutoGenerateColumns="False"
-                      Height="300"
-                      SelectionMode="Extended">
-              <DataGrid.ContextMenu>
-                <ContextMenu>
-                  <MenuItem Header="Configure pattern…" Click="OnConfigureHoldingPattern" />
-                  <MenuItem Header="Clear pattern" Click="OnClearHoldingPattern" />
-                </ContextMenu>
-              </DataGrid.ContextMenu>
-              <DataGrid.Columns>
-                <DataGridTextColumn Header="Addr" Binding="{Binding Address}" IsReadOnly="True" Width="80"/>
-                <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="100"/>
-                <DataGridTextColumn Header="Hex" Binding="{Binding Hex}" IsReadOnly="True" Width="90"/>
-                <DataGridTextColumn Header="Pattern" Binding="{Binding PatternLabel}" IsReadOnly="True" Width="120"/>
-              </DataGrid.Columns>
-            </DataGrid>
-          </TabItem>
-          <TabItem Header="Input">
-            <DataGrid x:Name="InputGrid"
-                      ItemsSource="{Binding InputRegisters}"
-                      AutoGenerateColumns="False"
-                      Height="300"
-                      SelectionMode="Extended">
-              <DataGrid.ContextMenu>
-                <ContextMenu>
-                  <MenuItem Header="Configure pattern…" Click="OnConfigureInputPattern" />
-                  <MenuItem Header="Clear pattern" Click="OnClearInputPattern" />
-                </ContextMenu>
-              </DataGrid.ContextMenu>
-              <DataGrid.Columns>
-                <DataGridTextColumn Header="Addr" Binding="{Binding Address}" IsReadOnly="True" Width="80"/>
-                <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="100"/>
-                <DataGridTextColumn Header="Hex" Binding="{Binding Hex}" IsReadOnly="True" Width="90"/>
-                <DataGridTextColumn Header="Pattern" Binding="{Binding PatternLabel}" IsReadOnly="True" Width="120"/>
-              </DataGrid.Columns>
-            </DataGrid>
-          </TabItem>
-          <TabItem Header="Coils">
-            <DataGrid ItemsSource="{Binding Coils}" AutoGenerateColumns="False" Height="300">
-              <DataGrid.Columns>
-                <DataGridTextColumn Header="Addr" Binding="{Binding Address}" IsReadOnly="True" Width="80"/>
-                <DataGridCheckBoxColumn Header="On" Binding="{Binding Value}" Width="80"/>
-              </DataGrid.Columns>
-            </DataGrid>
-          </TabItem>
-          <TabItem Header="DI">
-            <DataGrid ItemsSource="{Binding DiscreteInputs}" AutoGenerateColumns="False" Height="300">
-              <DataGrid.Columns>
-                <DataGridTextColumn Header="Addr" Binding="{Binding Address}" IsReadOnly="True" Width="80"/>
-                <DataGridCheckBoxColumn Header="On" Binding="{Binding Value}" Width="80"/>
-              </DataGrid.Columns>
-            </DataGrid>
-          </TabItem>
-          <TabItem Header="Graph">
-            <DockPanel Margin="4">
-              <Border DockPanel.Dock="Left" Width="210" Classes="card" Padding="8" Margin="0,0,8,0">
-                <StackPanel Spacing="6">
-                  <CheckBox Content="Holding regs" IsChecked="{Binding GraphFromHolding}"/>
-                  <NumericUpDown Value="{Binding GraphStart}" Minimum="0" FormatString="0"/>
-                  <NumericUpDown Value="{Binding GraphCount}" Minimum="1" Maximum="12" FormatString="0"/>
-                  <Button Content="Rebuild series" Command="{Binding RebuildGraphSeriesCommand}"/>
-                  <Button Content="Clear" Command="{Binding ClearGraphCommand}"/>
-                  <ListBox ItemsSource="{Binding GraphOptions}" MaxHeight="180">
-                    <ListBox.ItemTemplate>
-                      <DataTemplate x:DataType="vm:GraphSeriesOption">
-                        <CheckBox Content="{Binding Title}" IsChecked="{Binding IsSelected}"/>
-                      </DataTemplate>
-                    </ListBox.ItemTemplate>
-                  </ListBox>
-                </StackPanel>
-              </Border>
-              <Border Classes="card" Padding="4">
-                <Canvas x:Name="PlotCanvas" Background="White" MinHeight="280"/>
-              </Border>
-            </DockPanel>
-          </TabItem>
-        </TabControl>
-      </StackPanel>
-    </ScrollViewer>
+      </DockPanel>
+    </Border>
   </DockPanel>
 </Window>

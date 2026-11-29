@@ -25,8 +25,20 @@ public sealed class RegisterCell
 
     public string DisplayValue { get; set; } = "—";
 
+    /// <summary>
+    /// Formatted numeric/text before value-name labels (e.g. "0" not "Off").
+    /// Used to pre-fill write dialogs and numeric loggers.
+    /// </summary>
+    public string FormattedValue { get; set; } = "—";
+
     /// <summary>Resolved foreground hex for conditional colors.</summary>
     public string ForegroundHex { get; set; } = "#1A1A1A";
+
+    /// <summary>
+    /// Optional row/register highlight (empty = default grid background).
+    /// Independent of value-based <see cref="ForegroundHex"/> rules.
+    /// </summary>
+    public string BackgroundHex { get; set; } = string.Empty;
 
     public bool HasError { get; set; }
 

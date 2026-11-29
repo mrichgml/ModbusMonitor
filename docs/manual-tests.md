@@ -1,0 +1,127 @@
+# Manual tests
+
+Tests that **cannot** (or should not) be fully verified by automated MSTest runs — UI layout, visual chrome, interactive dialogs, real device/simulator dogfooding, and publish smoke.
+
+Automated coverage lives in `tests/ModbusMonitor.Tests`. Prefer adding MSTest when a check becomes deterministic; keep this file for the rest.
+
+## How to run
+
+```bash
+dotnet run --project src/ModbusMonitor.App
+```
+
+Optional: start the built-in simulator (**F11**) on TCP **502**, unit ID **1**, then poll `127.0.0.1:502` from a document tab.
+
+## How to maintain
+
+1. When you add a UI feature or fix a visual/interaction bug, add or update a row here.
+2. Mark **Last OK** with the date (YYYY-MM-DD) when someone passes the case.
+3. If a case becomes automatable, move it to MSTest and mark the row **Automated** (or delete it).
+4. Failures: note briefly in **Notes**, and log a backlog item in [issues.md](issues.md) if needed.
+5. Summarize meaningful manual-test campaigns in [progress.md](progress.md).
+
+### Status legend
+
+| Status | Meaning |
+|--------|---------|
+| Untested | Not run on current build |
+| Pass | Last OK date is current enough for release confidence |
+| Fail | Reproducible failure — fix before release |
+| Automated | Covered by MSTest; kept only as a pointer |
+
+---
+
+## M-001 — Shell & chrome
+
+| ID | Case | Steps | Expect | Status | Last OK | Notes |
+|----|------|-------|--------|--------|---------|-------|
+| M-001a | App launches | `dotnet run --project src/ModbusMonitor.App` | Main window opens; one poll tab; no license strip | Pass | 2026-11-29 | MIT / no paywall |
+| M-001b | Colour scheme | Glance at chrome, tabs, grid headers, status bar; open a menu and a ComboBox | Steel-blue classic look; not flat grey mono; **square** corners including menus/ComboBox lists | Untested | | Retest: I-033 OverlayPopups + DWM DoNotRound |
+| M-001c | Help / About | F1; Help → About | Help mentions MIT; About shows version + MIT | Pass | 2026-11-29 | Help → License section mentions MIT; About shows 1.0.0+hash and MIT |
+
+## M-002 — Documents & MDI
+
+| ID | Case | Steps | Expect | Status | Last OK | Notes |
+|----|------|-------|--------|--------|---------|-------|
+| M-002a | New tab | Ctrl+N / + | Second tab; independent connection fields | Pass | 2026-11-29 | Ctrl+N works from card and grid; Ctrl+W also OK |
+| M-002b | Undock / redock | Undock; move floating window; Redock | Same session; values continue; floating window sized so poll definition + table are visible | Pass | 2026-11-29 | Opens sized with card + table visible; session keeps polling |
+| M-002c | Close tab | Close until none; + New | Empty state then new tab works | Pass | 2026-11-29 | Empty state OK. Cosmetic: new tab after workspace load named "Poll 4" |
+
+## M-003 — Connection & polling (UI)
+
+| ID | Case | Steps | Expect | Status | Last OK | Notes |
+|----|------|-------|--------|--------|---------|-------|
+| M-003a | TCP poll vs simulator | F11 Start sim :502; Connect TcpIp `127.0.0.1:502`; poll | Traffic log shows TX/RX; **grid cells update** (not stuck on —) | Pass | 2026-11-29 | |
+| M-003b | Reconnect | Disconnect → Connect again | Grid still updates after reconnect | Pass | 2026-11-29 | |
+| M-003c | Read once | F6 with connection up | One poll; cells refresh | Pass | 2026-11-29 | F6 → one FC03 (Tx +1) |
+| M-003d | Quantity change | Change quantity while connected | Grid row count matches; values continue | Pass | 2026-11-29 | Qty 10→20 while polling; FC03 qty=20, 20 cells |
+
+## M-004 — Traffic log
+
+| ID | Case | Steps | Expect | Status | Last OK | Notes |
+|----|------|-------|--------|--------|---------|-------|
+| M-004a | Vertical resize | Drag grip above traffic pane as far up as possible | Poll definition card, toolbar, and ≥ ~140px of register table stay visible; traffic capped (~38% of content) | Pass | 2026-11-29 | Stops ~38%; card, toolbar and table stay visible. Grip is only 6 px — hard to hit |
+| M-004b | Dense lines | Poll so log fills | No blank gap rows; messages stay single-line | Pass | 2026-11-29 | |
+| M-004c | Hide traffic | View → Show traffic off/on | Pane collapses/restores without layout break | Pass | 2026-11-29 | |
+| M-004d | Recording | Start recording → poll → Stop; open file | File has tab-separated lines, no mid-message newlines | Pass | 2026-11-29 | Tab-separated, 1 line/message. I-028: RX now logs full payload (re-spot-check optional) |
+
+## M-005 — Display & cells
+
+| ID | Case | Steps | Expect | Status | Last OK | Notes |
+|----|------|-------|--------|--------|---------|-------|
+| M-005a | Cell properties | Select cell; F2; set name, format, scale, offset | Display updates; survives workspace save/load | Pass | 2026-11-29 | Name/S16/scale 10/offset 5 survive workspace round-trip |
+| M-005b | Format menu | Display → 16/32/64 formats (also with Name cell focused) | Selected cells reformat; **Fmt** header fully visible | Pass | 2026-11-29 | Hex applied with Name cell focused; value refreshed at once |
+| M-005d | Drag-fill | Select a Value; drag the square at the cell corner down/across | Target registers get the same value (writes); Name/Fmt fill copies locally | Pass | 2026-11-29 | Value fill wrote 4321 to HR2–3 on slave; Fmt fill copied Hex. Name fill not separately tried |
+| M-005c | Value names / colors | Display → Value names & colors | Labels/colours apply in grid | Pass | 2026-11-29 | Applies to whole tab (per poll definition) |
+| M-005e | Line highlight | Right-click grid → Color selected line(s); Shift-select several rows | Whole visual lines tint; Color this register tints one group; Clear removes; survives workspace save | Pass | 2026-11-29 | Line tint spans all groups; per-register tint; Clear; restored from .mmws |
+
+## M-006 — Slave simulator patterns
+
+| ID | Case | Steps | Expect | Status | Last OK | Notes |
+|----|------|-------|--------|--------|---------|-------|
+| M-006a | Open simulator | F11 | Window opens; default port **502**; tick default **500** ms; connection, patterns, and register tabs all visible without scrolling | Pass | 2026-11-29 | |
+| M-006b | Single register pattern | Holding: select one row → right-click → Configure pattern… → Increment → OK | Pattern column shows kind; value animates when sim running + Animate HR | Pass | 2026-11-29 | |
+| M-006c | Group pattern | Shift-select several contiguous rows → Configure → Sine → OK | One rule spanning min–max; all selected animate | Pass | 2026-11-29 | Tested HR2–6 Sine: single rule |
+| M-006d | Independent rules | HR0 Increment; HR1 Random | Each address behaves differently | Pass | 2026-11-29 | |
+| M-006e | Clear pattern | Select covered rows → Clear pattern | Pattern column —; values stop animating for that span | Pass | 2026-11-29 | |
+| M-006f | Simulator graph | Graph tab; rebuild series | Traces move with pattern ticks | Pass | 2026-11-29 | |
+| M-006g | Multi-slave tabs | F11; + new slave; start both; undock one | Second tab gets next TCP port (503); both listen; undock/redock keeps session. Starting a tab on the same bind as a running tab is blocked | Pass | 2026-11-29 | Background Slave 1 keeps animating while Slave 2 selected; undock/redock OK |
+
+## M-007 — Monitor chart & tools
+
+| ID | Case | Steps | Expect | Status | Last OK | Notes |
+|----|------|-------|--------|--------|---------|-------|
+| M-007a | Trend chart | F12 while polling | Series update; pause/resume works | Pass | 2026-11-29 | No DevTools prompt on F12 |
+| M-007b | Address scan | Alt+A against simulator | Results list OK/fail; illegal address wording | Pass | 2026-11-29 | HR 100–105 "Illegal data address"; headers readable |
+| M-007c | Slave scan | Alt+S | Finds unit ID | Pass | 2026-11-29 | Finds ID 1; ~4 s per absent ID |
+| M-007d | Write value | Write… to a holding; confirm in sim grid | Value appears on slave | Pass | 2026-11-29 | Write to HR1 kept while Animate HR on; prefill shows raw value |
+
+## M-008 — Workspace & export
+
+| ID | Case | Steps | Expect | Status | Last OK | Notes |
+|----|------|-------|--------|--------|---------|-------|
+| M-008a | Workspace round-trip | Save `.mmws`; restart; Open | Tabs, connection, cell names/formats restore; **undocked tabs reopen floating** | Pass | 2026-11-29 | Floating Poll 1 reopens floating with line colours; docked tab docked |
+| M-008b | Export / print | File → Export; File → Print | CSV sensible; browser print view opens | Pass | 2026-11-29 | CSV OK; print HTML opens in browser with auto print |
+| M-008c | CSV / Excel log | View → Start data/Excel logging; poll; stop | File grows with samples | Pass | 2026-11-29 | CSV + Excel grow; stop works. I-028: Excel numeric Value covered by MSTest |
+| M-008d | Review recordings | Record traffic + data log; View → Review recordings | Traffic grid shows TX/RX; Last data log shows samples; filter hides rows; **Direction/Time/Connection fully readable** (ms visible); status shows filtered count | Untested | | Retest: I-034 wider columns + sort off |
+
+## M-009 — Publish smoke
+
+| ID | Case | Steps | Expect | Status | Last OK | Notes |
+|----|------|-------|--------|--------|---------|-------|
+| M-009a | win-x64 single-file | `./scripts/publish.ps1`; run published exe | App starts; connect to local sim | Pass | 2026-11-29 | 50.5 MB exe; connects to local sim |
+
+---
+
+## Suggested pre-release pass
+
+Minimum before tagging a release:
+
+1. M-001a, M-001b  
+2. M-002a, M-003a, M-003b, M-003c  
+3. M-004a, M-004b, M-004c  
+4. M-006a, M-006b, M-006d  
+5. M-007a, M-007b, M-007d  
+6. M-008a  
+
+Record the campaign date and outcome in [progress.md](progress.md).
