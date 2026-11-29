@@ -1,0 +1,428 @@
+# Modbus Monitor — User Manual
+
+Modbus Monitor is a Modbus **master** (client) for Windows and Linux. It polls slaves over serial, TCP or UDP, shows their registers in a live grid, and logs and charts what it sees. A built-in **slave simulator** lets you try everything without real hardware.
+
+Each tab in the app is an independent Modbus session with its own connection, slave ID and poll settings, so you can watch several devices or links side by side.
+
+---
+
+## Contents
+
+1. [Getting started](#1-getting-started)
+2. [The main window](#2-the-main-window)
+3. [Connecting to a device](#3-connecting-to-a-device)
+4. [Setting up a poll](#4-setting-up-a-poll)
+5. [Working with the register grid](#5-working-with-the-register-grid)
+6. [Writing values](#6-writing-values)
+7. [Tabs and floating windows](#7-tabs-and-floating-windows)
+8. [Communication traffic](#8-communication-traffic)
+9. [Data logging and reviewing recordings](#9-data-logging-and-reviewing-recordings)
+10. [Real-time chart](#10-real-time-chart)
+11. [Scanning for addresses and slaves](#11-scanning-for-addresses-and-slaves)
+12. [Advanced Modbus functions](#12-advanced-modbus-functions)
+13. [Workspaces, export and print](#13-workspaces-export-and-print)
+14. [The slave simulator](#14-the-slave-simulator)
+15. [Keyboard shortcuts](#15-keyboard-shortcuts)
+16. [Menu reference](#16-menu-reference)
+17. [Troubleshooting](#17-troubleshooting)
+
+---
+
+## 1. Getting started
+
+### Install
+
+Use the single-file build for your platform (`ModbusMonitor.App.exe` on Windows, `ModbusMonitor.App` on Linux). No installer or separate .NET runtime is needed. To build it yourself, see [publishing.md](publishing.md).
+
+To run from source (needs the .NET 10 SDK):
+
+```bash
+dotnet run --project src/ModbusMonitor.App
+```
+
+### First launch
+
+The app opens with one tab, **Poll 1**, set up for Modbus TCP to `127.0.0.1:502`, slave ID 1, reading 10 holding registers from address 0.
+
+![Modbus Monitor on first launch](images/01-first-launch.png)
+
+### Five-minute tour with the simulator
+
+1. Press **F11** to open the **Slave Simulator**, then click **Start**. It listens on TCP port 502 as unit ID 1.
+2. Back in the main window, click **Connect**. Polling starts straight away because **Auto poll** is ticked.
+3. The grid fills with live values and the traffic pane shows each request (TX) and response (RX).
+
+![Polling the simulator](images/02-polling.png)
+
+---
+
+## 2. The main window
+
+From top to bottom:
+
+| Area | What it does |
+|------|--------------|
+| **Menu bar** | File, Connection, Setup, Display, Functions, View, Window, Help — see the [menu reference](#16-menu-reference). |
+| **Toolbar** | **Undock** floats the active tab in its own window; **Write…** writes to the selected register. |
+| **Documents strip** | One entry per tab, showing its name, connection and slave ID. Use ⧉ to undock, ✕ to close, **+** for a new tab. |
+| **Connection card** | Tab name, transport, address/port or serial settings, **Connect** / **Disconnect**, and the connection state (Disconnected, Polling, Connected (idle)). |
+| **Poll definition card** | Slave ID, function, start address, quantity, display columns, scan rate and **Auto poll**. |
+| **Poll toolbar** | **Start polling**, **Stop**, **Read once**, plus counters: Tx (requests sent), Err (errors) and the last response time. |
+| **Register grid** | Address, Name, Value and Fmt (format) for each register, split into 1–8 column groups. |
+| **Communication traffic** | Live TX/RX log with recording, snapshot, review and clear buttons. Drag the bar above it to make it taller or shorter. |
+| **Status bar** | Hints and status messages. |
+
+---
+
+## 3. Connecting to a device
+
+### Choose a transport
+
+Pick a **Transport** on the connection card:
+
+![Transport options](images/03-transport-list.png)
+
+| Transport | Use for |
+|-----------|---------|
+| `SerialRtu` | RS-232/RS-485 devices using Modbus RTU (the most common serial form). |
+| `SerialAscii` | Serial devices using Modbus ASCII. |
+| `TcpIp` | Modbus TCP — Ethernet devices, gateways, PLCs. Default port 502. |
+| `UdpIp` | Modbus over UDP. |
+| `RtuOverTcp` / `AsciiOverTcp` | RTU or ASCII frames tunnelled through a TCP socket (e.g. serial-to-Ethernet converters in transparent mode). |
+| `RtuOverUdp` / `AsciiOverUdp` | As above, over UDP. |
+| `TcpIpSecure` | Modbus/TCP Security (TLS). Usually port 802. |
+
+### Network settings
+
+For TCP and UDP transports, enter the **IP address / host**, **Port** and **Timeout (ms)**.
+
+### Serial settings
+
+For serial transports the card shows the **COM port**, **baud rate**, data bits, parity, stop bits, handshake and RTS/DTR. Each serial port can only be opened by one tab at a time; the app tells you if another tab already has it.
+
+### Advanced connection settings
+
+Click **Advanced…** on the connection card (or **Connection → Advanced connection…**, **F3**) for the connect timeout and the delay between polls.
+
+![Advanced connection settings](images/22-advanced-connection.png)
+
+### Connect and disconnect
+
+Click **Connect**. With **Auto poll** ticked, polling starts as soon as the connection is up. The connection fields are greyed out while connected — click **Disconnect** to change them.
+
+---
+
+## 4. Setting up a poll
+
+The **Poll definition** card controls what each poll reads:
+
+| Field | Meaning |
+|-------|---------|
+| **Slave ID** | The unit ID of the device to talk to (1–247; 0 is broadcast). |
+| **Function** | `ReadCoils` (FC01), `ReadDiscreteInputs` (FC02), `ReadHoldingRegisters` (FC03) or `ReadInputRegisters` (FC04). |
+| **Address** | First register or coil to read (0-based protocol address unless PLC addressing is on — see below). |
+| **Quantity** | How many registers or coils to read. You can change this while polling; the grid resizes immediately. |
+| **Display columns** | How many column groups the grid uses (1–8). |
+| **Scan rate (ms)** | Time between polls. |
+| **Auto poll** | Start polling automatically on Connect. |
+
+**Start polling** and **Stop** control continuous polling. **Read once** (**F6**, or **Setup → Read once**) sends a single request.
+
+### Advanced poll options
+
+Click **Advanced…** on the poll card (or **Setup → Advanced poll options…**, **F8**):
+
+![Advanced poll options](images/23-advanced-poll-options.png)
+
+- **Default display format** — the format new cells start with.
+- **Register address mode** — `Standard`, or **Enron/Daniel**, where each address is one 32-bit value (the app reads Quantity × 2 words).
+- **Disable polling on error** — stop polling after a failed request instead of retrying.
+- **Show PLC addresses (base 1)** — show addresses as 1-based PLC numbers rather than 0-based protocol addresses.
+
+---
+
+## 5. Working with the register grid
+
+### Naming registers
+
+Double-click a **Name** cell and type a name, or use **Cell properties** (F2). Names are saved with the workspace and appear in logs, exports and the chart.
+
+### Display formats
+
+Select a register (its Value or Name cell), then choose a format from **Display → 16-bit / 32-bit / 64-bit**:
+
+![Display menu](images/06-display-menu.png)
+
+| Group | Formats |
+|-------|---------|
+| 16-bit | Unsigned 16, Signed 16, Hex 16, Binary 16, ASCII / Hex |
+| 32-bit | Int32, UInt32 and Float32 — each big-endian (BE) or little-endian (LE), with or without byte swap (↔) |
+| 64-bit | Int64, UInt64 and Double — BE or LE |
+
+32-bit and 64-bit formats combine the selected register with the ones after it. The **Fmt** column shows the active format (e.g. `U16`, `Hex`, `U32 BE`).
+
+### Cell properties (F2)
+
+Select a register and press **F2** (or **Display → Cell properties…**):
+
+![Cell properties](images/07-cell-properties.png)
+
+- **Name** and **Display format**.
+- **Scale** and **Offset** — the value shown is *raw × scale + offset*. For example, scale `0.01` turns a raw `17653` into `176.53`.
+- **Line color** — highlight the register's line (see below).
+
+### Copying with the fill handle
+
+When a cell is selected, a small square appears at its bottom-right corner. Drag it down or across to copy the cell into neighbouring registers, like Excel's fill handle:
+
+![Drag-fill in progress](images/08-drag-fill.png)
+
+- Dragging a **Value** cell **writes** that value to every target register on the device.
+- Dragging a **Name** or **Fmt** cell copies the name or format locally (nothing is sent to the device).
+
+### Line and register colours
+
+Right-click the grid to colour rows:
+
+![Line colour menu](images/09-line-colour-menu.png)
+
+- **Color selected line(s)** tints whole visual lines across every column group. Shift-select to colour several lines at once.
+- **Color this register** tints just one register.
+- **Clear** removes the colour.
+
+The same choices are under **Display → Line color**. Colours are saved in the workspace.
+
+### Value names and conditional colours
+
+**Display → Value names & colors…** sets rules for the whole tab:
+
+![Value names and colours](images/11-value-names-colours.png)
+
+- **Value names** — one per line as `value=Name`, e.g. `0=Off`. Matching values show the name instead of the number.
+- **Conditional colors** — one per line as `min:max:#RRGGBB`; use `*` for an open bound (e.g. `1000:*:#1565C0` colours anything 1000 or above). The first matching rule wins.
+
+---
+
+## 6. Writing values
+
+Select a register's Value cell and click **Write…** on the toolbar (or **Functions → Write selected value…**). The box is pre-filled with the current raw value; enter the new value in the cell's display format and click **Write**.
+
+![Write value](images/10-write-value.png)
+
+The app sends FC06/FC16 for registers or FC05/FC15 for coils, then reads the tab once to refresh the grid. To write the same value to several registers, use the [fill handle](#copying-with-the-fill-handle).
+
+---
+
+## 7. Tabs and floating windows
+
+- **New tab:** **+** in the documents strip, **Ctrl+N**, or **File → New poll tab**. Each tab has its own connection and poll settings.
+- **Close tab:** ✕ on the tab, **Ctrl+W**, or **File → Close document**. Closing every tab leaves an empty documents area; click **+** to start again.
+- **Undock:** **Undock** on the toolbar, ⧉ on the tab, **Ctrl+Shift+U**, or **Window → Undock to floating window**. The tab opens in its own window and keeps polling — useful on a second monitor.
+- **Redock:** **Redock to tabs** in the floating window, **Ctrl+Shift+D**, or **Window → Redock floating window**.
+
+![A floating document window](images/04-floating-document.png)
+
+Workspaces remember which tabs were floating and reopen them that way.
+
+---
+
+## 8. Communication traffic
+
+The traffic pane at the bottom lists every request (TX) and response (RX) with a timestamp, the tab name, the function, slave, address and quantity, and the returned data or error. Newest entries are at the top.
+
+- **Show or hide:** **View → Show traffic**.
+- **Resize:** drag the bar above the pane. It can take up to about 38% of the window, so the poll card and part of the grid always stay visible.
+- **Record to file:** **Start recording…** writes a tab-separated `.log` file as traffic arrives; **Stop** ends it. The header shows the file being recorded.
+- **Save snapshot…** saves what is currently in the pane.
+- **Review…** opens the [recording viewer](#reviewing-recordings).
+- **Clear** empties the pane (it doesn't affect recordings).
+
+![Traffic pane while recording](images/05-traffic-recording.png)
+
+---
+
+## 9. Data logging and reviewing recordings
+
+The **View** menu holds the traffic recording and data logging commands:
+
+![View menu](images/12-view-menu.png)
+
+### Data logging
+
+- **Start data logging…** writes a CSV row for every register on every poll: timestamp, tab, connection, slave ID, address, name, value and format.
+- **Start Excel logging…** writes the same samples to an `.xlsx` workbook.
+- **Stop data logging** closes the file.
+
+### Reviewing recordings
+
+**View → Review recordings…** (or **Review…** in the traffic pane) opens a viewer for traffic logs and data logs:
+
+![Review recordings](images/18-review-recordings.png)
+
+- **Last traffic** / **Last data log** open the most recent recording; **Open…** picks any file; **Reload** re-reads it.
+- **Filter** shows only rows containing the text you type (e.g. `TX`, or a register name). The status line shows how many rows match, e.g. "25 of 50 rows".
+
+---
+
+## 10. Real-time chart
+
+Press **F12** (or **Functions → Real-time chart…**) while polling:
+
+![Data trend chart](images/14-trend-chart.png)
+
+1. Tick up to 12 registers in **Trend series** (named registers show their names).
+2. Click **Apply selection**. Each poll adds a point.
+3. **Pause / resume** freezes the display without stopping polling; **Clear** starts the history again.
+4. **History points** sets how many samples to keep — click **Apply history depth** after changing it.
+
+---
+
+## 11. Scanning for addresses and slaves
+
+These tools use the active tab's connection, so connect first. Both are on the **Functions** menu:
+
+![Functions menu](images/13-functions-menu.png)
+
+### Address scan (Alt+A)
+
+Reads each address in a range one at a time and reports which ones answer. Use it to map an unfamiliar device.
+
+![Address scan](images/15-address-scan.png)
+
+Set the slave ID, function, start and end address and quantity per read, then click **Start**. Addresses the device doesn't have show **Fail** with *Illegal data address*.
+
+### Slave scan (Alt+S)
+
+Tries a range of slave IDs to find which ones respond — useful on an RS-485 bus with unknown unit IDs.
+
+![Slave scan](images/16-slave-scan.png)
+
+Each ID that doesn't answer has to time out (a few seconds each), so scan small ranges or shorten the timeout.
+
+---
+
+## 12. Advanced Modbus functions
+
+**Functions → Advanced functions…** covers the less common function codes:
+
+![Advanced Modbus functions](images/17-advanced-functions.png)
+
+| Section | Function |
+|---------|----------|
+| **FC16 Mask write register** | Modbus function 22 (0x16): changes bits in one register using an AND mask and an OR mask (hex). |
+| **FC17 Read/write multiple registers** | Modbus function 23 (0x17): writes a list of values and reads a block back in one transaction. Enter write values comma-separated, e.g. `1,2,3`. |
+| **FC08 Diagnostics / FC43 Device ID** | Sends a diagnostics sub-function with data, or reads the device identification. |
+
+The section headings use hexadecimal function codes. Support depends on the device.
+
+---
+
+## 13. Workspaces, export and print
+
+![File menu](images/24-file-menu.png)
+
+### Workspaces
+
+**File → Save workspace…** saves every tab to a `.mmws` file: connection, poll definition, cell names, formats, scale/offset, value names and colours, line colours, and whether each tab was docked or floating. **File → Open workspace…** restores it.
+
+### Export and print
+
+- **File → Export register grid…** saves the active tab's grid as CSV (address, name, value, format).
+- **File → Print register grid…** (**Ctrl+P**) opens a printable HTML table in your web browser and shows the print dialog.
+
+---
+
+## 14. The slave simulator
+
+Press **F11** (or **Functions → Slave simulator…**) to open a built-in Modbus slave. It's useful for testing, training and demos.
+
+![Slave simulator](images/19-simulator.png)
+
+### Setting up a slave
+
+1. Choose **Transport** (TCP, UDP or serial RTU), **Unit ID** and **Listen / port**. `0.0.0.0` listens on all network interfaces.
+2. Set table **Sizes** — holding registers (HR), input registers (IR), coils and discrete inputs (DI) — and click **Apply sizes**.
+3. Click **Start**. The status bar shows the address and port it's listening on. Reads beyond a table's size return *Illegal data address*.
+
+You can edit values directly in the **Holding**, **Input**, **Coils** and **DI** grids. **Push values** sends edits to the running slave immediately. **Save config** stores the setup in `%LocalAppData%\ModbusMonitor\Simulator\simulator-config.json`.
+
+### Several slaves at once
+
+Click **+** (or **+ New slave**) to add another slave tab. New tabs get the next free TCP port (503, 504…). Each tab runs its own slave, and all running slaves keep animating even when their tab isn't selected. You can't start two tabs on the same address and port (or the same serial port). Tabs can be undocked and redocked like monitor tabs.
+
+### Animated values (patterns)
+
+Patterns make registers change on their own so you have something to watch:
+
+1. In the **Holding** or **Input** grid, select one row, or Shift-select a range.
+2. Right-click → **Configure pattern…**.
+3. Choose a **Kind** and its settings, then click **OK**.
+
+![Configure pattern](images/20-sim-configure-pattern.png)
+
+Available kinds: Constant, Random, Increment, Decrement, Ramp, Sine, Sawtooth, Triangle, Square, Ascii, AddressMirror, BitWalk, RandomWalk, Float32Sine and TimedJump. Selecting several rows makes a single group rule.
+
+- The **Pattern** column shows each register's rule, and **Value patterns** lists all the rules.
+- **Tick ms** sets the update rate. **Animate HR** / **Animate IR** turn animation on or off per table.
+- **Apply once** advances patterns by one step; **Reset engines** restarts them.
+- To remove a rule, select its rows and right-click → **Clear pattern**, or select it in the list and click **Remove selected rule**.
+- Values written by a master to registers without a pattern are kept while animation runs.
+
+The **Graph** tab plots a range of registers so you can see the patterns over time:
+
+![Simulator graph](images/21-sim-graph.png)
+
+---
+
+## 15. Keyboard shortcuts
+
+| Key | Action |
+|-----|--------|
+| **F1** | Help |
+| **F2** | Cell properties |
+| **F3** | Advanced connection |
+| **F6** | Read once |
+| **F8** | Advanced poll options |
+| **F11** | Slave simulator |
+| **F12** | Real-time chart |
+| **Ctrl+N** | New poll tab |
+| **Ctrl+W** | Close tab |
+| **Ctrl+P** | Print register grid |
+| **Ctrl+Shift+U** | Undock active tab |
+| **Ctrl+Shift+D** | Redock floating tab |
+| **Alt+A** | Address scan |
+| **Alt+S** | Slave scan |
+
+---
+
+## 16. Menu reference
+
+| Menu | Commands |
+|------|----------|
+| **File** | New poll tab · Undock / Redock active document · Close document · Save / Open workspace · Export register grid · Print register grid · Exit |
+| **Connection** | Advanced connection… · Connect · Disconnect |
+| **Setup** | Advanced poll options… · Read once |
+| **Display** | 16-bit / 32-bit / 64-bit formats · Cell properties… · Line color · Value names & colors… |
+| **Functions** | Write selected value… · Address scan… · Slave scan… · Real-time chart… · Advanced functions… · Slave simulator… |
+| **View** | Show traffic · Start / Stop traffic recording · Save traffic snapshot · Start data logging / Start Excel logging / Stop data logging · Review recordings… |
+| **Window** | New poll tab · Undock to floating window · Redock floating window |
+| **Help** | Contents… · About ModbusMonitor… |
+
+---
+
+## 17. Troubleshooting
+
+| Symptom | Things to check |
+|---------|-----------------|
+| Grid stays on "—" | Is the tab connected and polling (Tx count rising)? Check the traffic pane for errors. |
+| Every request times out | Wrong IP/port or COM settings, wrong **Slave ID**, or the device is off. For serial, check baud, parity and wiring. Try **Slave scan**. |
+| *Illegal data address* | The device doesn't have that register, or the read runs past the end of its map. Check **Address** + **Quantity**, and whether the device documents 1-based (PLC) addresses — tick **Show PLC addresses** or subtract 1. |
+| *Illegal function* | The device doesn't support that function code — e.g. try input registers (FC04) instead of holding registers (FC03). |
+| 32-bit values look wrong | Try the other byte/word orders (BE/LE, ↔), or **Enron/Daniel** mode if the device uses one address per 32-bit value. |
+| Can't open a COM port | Another tab (or another program) has it open. |
+| Simulator won't start on port 502 | Another slave tab or program is already using it, or the OS needs elevated rights for ports below 1024 (common on Linux). Use another port. |
+| Need to share a problem | Record traffic (**View → Start traffic recording…**), reproduce the issue, then send the `.log` file. |
+
+---
+
+Modbus Monitor is open source under the MIT License. See [LICENSE](../LICENSE).

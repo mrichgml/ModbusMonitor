@@ -69,6 +69,7 @@ Open source under the [MIT License](LICENSE).
 
 ## Documentation
 
+- [User manual](docs/user-manual.md) — how to use the app, with screenshots
 - [Architecture](docs/architecture.md)
 - [Progress](docs/progress.md)
 - [Issues / backlog](docs/issues.md)
