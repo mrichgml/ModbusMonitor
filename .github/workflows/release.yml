@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build (Release)
+        run: dotnet build -c Release --no-restore
+
+      - name: Test (MSTest)
+        run: dotnet test -c Release --no-build --verbosity normal
+
+      - name: Publish win-x64
+        run: >
+          dotnet publish src/ModbusMonitor.App/ModbusMonitor.App.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=None
+          -p:DebugSymbols=false
+          -o artifacts/publish/win-x64
+
+      - name: Publish linux-x64
+        run: >
+          dotnet publish src/ModbusMonitor.App/ModbusMonitor.App.csproj
+          -c Release -r linux-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=None
+          -p:DebugSymbols=false
+          -o artifacts/publish/linux-x64
+
+      - name: Stage release assets
+        run: |
+          mkdir -p artifacts/release
+          cp artifacts/publish/win-x64/ModbusMonitor.App.exe artifacts/release/ModbusMonitor-win-x64.exe
+          cp artifacts/publish/linux-x64/ModbusMonitor.App artifacts/release/ModbusMonitor-linux-x64
+          chmod +x artifacts/release/ModbusMonitor-linux-x64
+
+      - name: Extract changelog section
+        id: changelog
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          VERSION="${VERSION#v}"
+          export VERSION
+          python3 - <<'PY' > artifacts/release/notes.md
+          import os, pathlib, re, sys
+          version = os.environ["VERSION"]
+          text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          pattern = rf"## \[{re.escape(version)}\].*?(?=\n## |\Z)"
+          match = re.search(pattern, text, flags=re.S)
+          if not match:
+              print(f"## {version}\n\nSee CHANGELOG.md for details.", end="")
+              sys.exit(0)
+          print(match.group(0).strip(), end="")
+          PY
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Modbus Monitor ${{ github.ref_name }}
+          body_path: artifacts/release/notes.md
+          files: |
+            artifacts/release/ModbusMonitor-win-x64.exe
+            artifacts/release/ModbusMonitor-linux-x64
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

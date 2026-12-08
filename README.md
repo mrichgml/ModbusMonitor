@@ -53,7 +53,7 @@ Publish single-file self-contained builds (`win-x64` + `linux-x64`):
 ./scripts/publish.ps1
 ```
 
-See [docs/publishing.md](docs/publishing.md).
+See [docs/publishing.md](docs/publishing.md) and [docs/releasing.md](docs/releasing.md).
 
 ## Quick start
 
@@ -76,6 +76,8 @@ Open source under the [MIT License](LICENSE).
 - [Features & roadmap](docs/features.md)
 - [Manual tests](docs/manual-tests.md) — UI / dogfood cases MSTest cannot cover
 - [Publishing](docs/publishing.md)
+- [Releasing](docs/releasing.md)
+- [Changelog](CHANGELOG.md)
 - [Slave simulator](docs/simulator.md)
 
 ## Solution layout
