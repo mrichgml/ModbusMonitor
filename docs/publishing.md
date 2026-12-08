@@ -36,6 +36,14 @@ dotnet publish src/ModbusMonitor.App/ModbusMonitor.App.csproj \
 
 Swap `win-x64` for `linux-x64` as needed. Cross-publishing from Windows to Linux is supported by the .NET SDK.
 
+## User manual PDF
+
+The distributed manual is `docs/user-manual.pdf`, built from `docs/user-manual.md` (screenshots in `docs/images` are embedded). Regenerate it after editing the manual. This needs the `markdown` Python package and Microsoft Edge:
+
+```powershell
+python scripts/export-user-manual-pdf.py
+```
+
 ## Notes
 
 - First launch extracts native Avalonia libraries next to the executable (or into a temp cache depending on runtime).

@@ -1,6 +1,6 @@
 # Modbus Monitor — User Manual
 
-Modbus Monitor is a Modbus **master** (client) for Windows and Linux. It polls slaves over serial, TCP or UDP, shows their registers in a live grid, and logs and charts what it sees. A built-in **slave simulator** lets you try everything without real hardware.
+Modbus Monitor is a Windows desktop Modbus **master** (client). It is distributed as one self-contained file, `ModbusMonitor.App.exe`: copy that file and run it. It polls slaves over serial, TCP or UDP, shows their registers in a live grid, and logs and charts what it sees. A built-in **slave simulator** lets you try everything without real hardware.
 
 Each tab in the app is an independent Modbus session with its own connection, slave ID and poll settings, so you can watch several devices or links side by side.
 
@@ -32,13 +32,15 @@ Each tab in the app is an independent Modbus session with its own connection, sl
 
 ### Install
 
-Use the single-file build for your platform (`ModbusMonitor.App.exe` on Windows, `ModbusMonitor.App` on Linux). No installer or separate .NET runtime is needed. To build it yourself, see [publishing.md](publishing.md).
+The program is a single 64-bit Windows executable, `ModbusMonitor.App.exe`. That file contains the app and the .NET runtime. There is no installer, and the PC does not need a separate .NET install.
 
-To run from source (needs the .NET 10 SDK):
+1. Copy `ModbusMonitor.App.exe` to any folder you can write to, such as the Desktop or `C:\Tools\ModbusMonitor`.
+2. Double-click it to start. You can pin it to the taskbar or Start menu like any other program.
+3. The first start unpacks native libraries into a temporary cache and can take a few seconds. Later starts are faster. No other files are installed beside the executable.
 
-```bash
-dotnet run --project src/ModbusMonitor.App
-```
+To update, replace `ModbusMonitor.App.exe` with the new file. Workspaces, traffic logs and data logs stay where you saved them. The simulator's setup is stored under `%LocalAppData%\ModbusMonitor\Simulator\`, not next to the executable, so replacing the program does not wipe it.
+
+If Windows SmartScreen says the app is unrecognized, choose **More info**, then **Run anyway**, when you trust the copy you were given.
 
 ### First launch
 
@@ -420,7 +422,7 @@ The **Graph** tab plots a range of registers so you can see the patterns over ti
 | *Illegal function* | The device doesn't support that function code — e.g. try input registers (FC04) instead of holding registers (FC03). |
 | 32-bit values look wrong | Try the other byte/word orders (BE/LE, ↔), or **Enron/Daniel** mode if the device uses one address per 32-bit value. |
 | Can't open a COM port | Another tab (or another program) has it open. |
-| Simulator won't start on port 502 | Another slave tab or program is already using it, or the OS needs elevated rights for ports below 1024 (common on Linux). Use another port. |
+| Simulator won't start on port 502 | Another slave tab or another program is already listening on that port. Choose a free port; extra slave tabs default to 503, 504 and so on. |
 | Need to share a problem | Record traffic (**View → Start traffic recording…**), reproduce the issue, then send the `.log` file. |
 
 ---
