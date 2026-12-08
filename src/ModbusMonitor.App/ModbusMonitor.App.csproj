@@ -9,6 +9,9 @@
   <ItemGroup>
     <Folder Include="Models\" />
     <AvaloniaResource Include="Assets\**" />
+    <!-- Single source of truth: docs/user-manual.md (+ screenshots) embedded for F1 Help. -->
+    <AvaloniaResource Include="..\..\docs\user-manual.md" Link="Assets\Help\user-manual.md" />
+    <AvaloniaResource Include="..\..\docs\images\*" Link="Assets\Help\images\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -19,6 +22,7 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
     <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" Condition="'$(Configuration)' == 'Debug'" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Markdown.Avalonia.Tight" Version="12.0.2" />
   </ItemGroup>
 
   <ItemGroup>

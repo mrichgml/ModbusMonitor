@@ -2,6 +2,18 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-12-08 — In-app user manual help (1.1.0)
+
+### Delivered
+
+- F1 / Help → Contents… opens a two-pane help window: chapter list + filter, Markdown.Avalonia viewer
+- Embeds `docs/user-manual.md` and `docs/images/*` as Avalonia resources (single source of truth)
+- `HelpManualDocument` parses H2 topics and rewrites image paths for `avares://` loading
+- Version bumped to **1.1.0**; CHANGELOG updated; MSTest for manual parsing
+
+---
+
+
 ## 2026-12-08 — Release 1.0.0 process
 
 ### Delivered

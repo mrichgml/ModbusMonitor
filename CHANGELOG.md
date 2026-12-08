@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-08
+
+### Added
+
+- In-app help system (F1 / Help → Contents…) embeds `docs/user-manual.md` with chapter list, filter, screenshots, and selectable markdown rendering
+- MSTest coverage for help-manual parsing and image-path rewriting
+- CI and Release GitHub Actions; Keep a Changelog; `docs/releasing.md`
+
+### Changed
+
+- Help window upgraded from a short shortcut sheet to the full user manual
+
 ## [1.0.0] — 2026-12-08
 
 First public open-source release (MIT).
@@ -26,5 +38,6 @@ First public open-source release (MIT).
 - MSTest unit and loopback integration tests
 - User manual, architecture, publishing, and release documentation
 
-[Unreleased]: https://github.com/mrichgml/ModbusMonitor/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/mrichgml/ModbusMonitor/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/mrichgml/ModbusMonitor/releases/tag/v1.1.0
 [1.0.0]: https://github.com/mrichgml/ModbusMonitor/releases/tag/v1.0.0

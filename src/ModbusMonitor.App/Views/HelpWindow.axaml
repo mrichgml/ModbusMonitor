@@ -1,31 +1,33 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:md="https://github.com/whistyun/Markdown.Avalonia.Tight"
         x:Class="ModbusMonitor.App.Views.HelpWindow"
         Title="ModbusMonitor Help"
-        Width="560" Height="480"
+        Width="960" Height="640"
+        MinWidth="720" MinHeight="480"
         WindowStartupLocation="CenterOwner"
         CanResize="True">
-  <DockPanel Margin="16">
-    <Button DockPanel.Dock="Bottom" Content="Close" HorizontalAlignment="Right"
-            MinWidth="88" Margin="0,12,0,0" Click="OnClose" IsDefault="True" />
-    <ScrollViewer>
-      <StackPanel Spacing="12">
-        <TextBlock Text="ModbusMonitor" FontSize="20" FontWeight="SemiBold" />
-        <TextBlock TextWrapping="Wrap"
-                   Text="Monitor Modbus slaves over serial and Ethernet. Each tab is an independent connection and poll definition." />
+  <DockPanel Margin="12">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <TextBlock x:Name="VersionText" DockPanel.Dock="Left"
+                 VerticalAlignment="Center" Opacity="0.7" FontSize="12" />
+      <Button Content="Close" HorizontalAlignment="Right"
+              MinWidth="88" Click="OnClose" IsDefault="True" IsCancel="True" />
+    </DockPanel>
 
-        <TextBlock Text="Keyboard shortcuts" FontWeight="SemiBold" Margin="0,8,0,0" />
-        <TextBlock FontFamily="Consolas,Courier New,monospace" TextWrapping="Wrap"
-                   Text="F1          Help&#x0a;F2          Cell properties&#x0a;Ctrl+N      New poll tab&#x0a;Ctrl+W      Close document&#x0a;F3          Advanced connection&#x0a;F6          Read once&#x0a;F8          Advanced poll options&#x0a;F11         Slave simulator&#x0a;F12         Trend chart&#x0a;Alt+A       Address scan&#x0a;Alt+S       Slave scan&#x0a;Ctrl+Shift+U  Undock&#x0a;Ctrl+Shift+D  Redock" />
+    <Grid ColumnDefinitions="240,12,*">
+      <DockPanel Grid.Column="0">
+        <TextBox x:Name="FilterBox" DockPanel.Dock="Top"
+                 PlaceholderText="Filter topics…" Margin="0,0,0,8"
+                 TextChanged="OnFilterChanged" />
+        <ListBox x:Name="TopicList"
+                 SelectionChanged="OnTopicSelectionChanged" />
+      </DockPanel>
 
-        <TextBlock Text="Export, recordings &amp; print" FontWeight="SemiBold" Margin="0,8,0,0" />
-        <TextBlock TextWrapping="Wrap"
-                   Text="File → Export register grid… saves the active tab as CSV. File → Print register grid… opens a printable HTML view in your browser. View → Review recordings… opens traffic .log files and CSV/Excel data logs in a table (filter, reload, last file)." />
-
-        <TextBlock Text="License" FontWeight="SemiBold" Margin="0,8,0,0" />
-        <TextBlock TextWrapping="Wrap"
-                   Text="ModbusMonitor is open source under the MIT License. See LICENSE in the repository." />
-      </StackPanel>
-    </ScrollViewer>
+      <md:MarkdownScrollViewer x:Name="Viewer"
+                               Grid.Column="2"
+                               AssetPathRoot="avares://ModbusMonitor.App/Assets/Help"
+                               SelectionEnabled="True" />
+    </Grid>
   </DockPanel>
 </Window>

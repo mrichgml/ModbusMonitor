@@ -9,6 +9,7 @@ How Modbus Monitor versions ship. Prefer a PR into `main`, then tag from `main` 
 | `Version` / `AssemblyVersion` / `FileVersion` / `InformationalVersion` | [`Directory.Build.props`](../Directory.Build.props) |
 | Human-readable notes | [`CHANGELOG.md`](../CHANGELOG.md) |
 | About box | Reads `AssemblyInformationalVersion` (same as `Version`) |
+| In-app Help (F1) | Embeds [`user-manual.md`](user-manual.md) + `images/` via Avalonia resources — edit the docs files, not a separate copy |
 
 Bump **all** version properties in `Directory.Build.props` together. Use [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
