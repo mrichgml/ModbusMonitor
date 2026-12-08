@@ -6,7 +6,12 @@ using ModbusMonitor.Core.Transport;
 
 namespace ModbusMonitor.Tests;
 
+/// <summary>
+/// Loopback TCP tests must not run concurrently: NModbus IP transaction IDs
+/// can cross-talk under method-level parallelization in a single process.
+/// </summary>
 [TestClass]
+[DoNotParallelize]
 public sealed class LoopbackIntegrationTests
 {
     [TestMethod]

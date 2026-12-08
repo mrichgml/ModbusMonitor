@@ -37,7 +37,7 @@ Optional: start the built-in simulator (**F11**) on TCP **502**, unit ID **1**, 
 |----|------|-------|--------|--------|---------|-------|
 | M-001a | App launches | `dotnet run --project src/ModbusMonitor.App` | Main window opens; one poll tab; no license strip | Pass | 2026-11-29 | MIT / no paywall |
 | M-001b | Colour scheme | Glance at chrome, tabs, grid headers, status bar; open a menu and a ComboBox | Steel-blue classic look; not flat grey mono; **square** corners including menus/ComboBox lists | Untested | | Retest: I-033 OverlayPopups + DWM DoNotRound |
-| M-001c | Help / About | F1; Help → About | Help mentions MIT; About shows version + MIT | Pass | 2026-11-29 | Help → License section mentions MIT; About shows 1.0.0+hash and MIT |
+| M-001c | Help / About | F1; Help → About | Help shows embedded user manual (topics + content); About shows version + MIT | Untested | | Retest after 1.1.0 in-app manual help |
 
 ## M-002 — Documents & MDI
 

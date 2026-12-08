@@ -40,6 +40,10 @@ To run from source (needs the .NET 10 SDK):
 dotnet run --project src/ModbusMonitor.App
 ```
 
+### In-app help
+
+Press **F1** (or **Help → Contents…**) to open this manual inside the app. The help window lists every chapter on the left; filter the list to jump quickly. The same markdown and screenshots shipped in `docs/` are embedded in the build.
+
 ### First launch
 
 The app opens with one tab, **Poll 1**, set up for Modbus TCP to `127.0.0.1:502`, slave ID 1, reading 10 holding registers from address 0.

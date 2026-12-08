@@ -2,6 +2,33 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-12-08 — In-app user manual help (1.1.0)
+
+### Delivered
+
+- F1 / Help → Contents… opens a two-pane help window: chapter list + filter, Markdown.Avalonia viewer
+- Embeds `docs/user-manual.md` and `docs/images/*` as Avalonia resources (single source of truth)
+- `HelpManualDocument` parses H2 topics and rewrites image paths for `avares://` loading
+- Version bumped to **1.1.0**; CHANGELOG updated; MSTest for manual parsing
+
+---
+
+
+## 2026-12-08 — Release 1.0.0 process
+
+### Delivered
+
+- Pinned assembly version `1.0.0` in `Directory.Build.props` (About box / FileVersion)
+- Added `CHANGELOG.md` Keep a Changelog entry for the first public MIT release
+- Documented ship steps in [releasing.md](releasing.md); linked from README + publishing
+- CI workflow: Release build + MSTest on `main` / PRs
+- Release workflow: on `v*` tag, publish win/linux single-file assets and create a GitHub Release
+- Binaries remain unsigned (no signing secrets); tag from `main` after PR merge
+- Stabilized MSTest: serial workers so in-process Modbus/TCP loopback tests do not flake on NModbus transaction IDs
+
+---
+
+
 ## 2026-11-29 — Multi-word formats act as one register group
 
 ### Delivered
