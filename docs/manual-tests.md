@@ -38,6 +38,8 @@ Optional: start the built-in simulator (**F11**) on TCP **502**, unit ID **1**, 
 | M-001a | App launches | `dotnet run --project src/ModbusMonitor.App` | Main window opens; one poll tab; no license strip | Pass | 2026-11-29 | MIT / no paywall |
 | M-001b | Colour scheme | Glance at chrome, tabs, grid headers, status bar; open a menu and a ComboBox | Steel-blue classic look; not flat grey mono; **square** corners including menus/ComboBox lists | Untested | | Retest: I-033 OverlayPopups + DWM DoNotRound |
 | M-001c | Help / About | F1; Help → About | Help mentions MIT; About shows version + MIT | Pass | 2026-11-29 | Help → License section mentions MIT; About shows 1.0.0+hash and MIT |
+| M-001d | Appearance | View → Appearance…; switch to Midnight + Modern; change both fonts and density; Cancel; open again and choose Paper + Classic; OK; restart | Live update of colors, corners, fonts and row height. Cancel restores the previous look. OK survives a restart. Reset returns steel classic. Workspace file is unchanged | Untested | | Settings file: `%AppData%\ModbusMonitor\appearance.json` |
+| M-001e | Custom theme | View → Appearance…; Edit colors on Steel; rename it; change Window and Accent; save; OK; restart. Then edit that theme, Cancel the editor, and Delete it | Colors follow the hex values while editing. The new theme is in the list after restart. Editor Cancel keeps the saved theme. Delete removes only that theme. Built-in Steel is unchanged. Appearance Cancel discards a theme created in that visit | Untested | | |
 
 ## M-002 — Documents & MDI
 
@@ -71,6 +73,7 @@ Optional: start the built-in simulator (**F11**) on TCP **502**, unit ID **1**, 
 |----|------|-------|--------|--------|---------|-------|
 | M-005a | Cell properties | Select cell; F2; set name, format, scale, offset | Display updates; survives workspace save/load | Pass | 2026-11-29 | Name/S16/scale 10/offset 5 survive workspace round-trip |
 | M-005b | Format menu | Display → 16/32/64 formats (also with Name cell focused) | Selected cells reformat; **Fmt** header fully visible | Pass | 2026-11-29 | Hex applied with Name cell focused; value refreshed at once |
+| M-005g | Format from right-click | Right-click a Value or Name cell → Format → Hex 16 | That register’s Fmt becomes Hex; value updates | Untested | | |
 | M-005f | Multi-register group | Set a value cell to Double (F64); look at the next 3 addresses | One value on the first address; the next three are blank; format or Write on any of the four changes the whole group | Untested | | |
 | M-005d | Drag-fill | Select a Value; drag the square at the cell corner down/across | Target registers get the same value (writes); Name/Fmt fill copies locally | Pass | 2026-11-29 | Value fill wrote 4321 to HR2–3 on slave; Fmt fill copied Hex. Name fill not separately tried |
 | M-005c | Value names / colors | Display → Value names & colors | Labels/colours apply in grid | Pass | 2026-11-29 | Applies to whole tab (per poll definition) |

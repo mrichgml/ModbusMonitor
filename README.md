@@ -25,6 +25,7 @@ Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Aval
 | Modbus/TCP Security (TLS) | Done |
 | Enron/Daniel 32-bit mode | Done |
 | Help / grid export & print | Done |
+| Appearance (theme, custom colors, fonts, classic/modern) | Done |
 | Single-file publish (win/linux) | Done |
 
 ## Requirements

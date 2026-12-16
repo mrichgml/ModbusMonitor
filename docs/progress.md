@@ -2,6 +2,39 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-12-16 — Editable color themes
+
+### Delivered
+
+- **View → Appearance → Edit colors…** copies a built-in theme or updates one you already saved
+- Each color is a hex value and the app repaints while the editor is open
+- Custom themes are stored in `appearance.json` with the other appearance settings. Built-in themes stay unchanged
+- **Delete theme** removes a saved theme. Appearance **Cancel** discards theme edits from that visit
+
+---
+
+
+## 2026-12-16 — Appearance: themes, fonts, classic and modern
+
+### Delivered
+
+- **View → Appearance…** sets color theme (Steel, Paper, Forest, High contrast, Midnight), classic or modern corners, interface and register fonts, and row density
+- Choices apply immediately, persist in `%AppData%\ModbusMonitor\appearance.json`, and are not part of the workspace
+- Cancel restores the look from when the dialog opened; Reset returns the steel classic defaults
+
+---
+
+
+## 2026-12-16 — Register format on the grid context menu
+
+### Delivered
+
+- Right-click a register cell → **Format** (same 16/32/64 choices as the Display menu)
+- The click selects that cell first, so the format applies to the register under the pointer
+
+---
+
+
 ## 2026-11-29 — Multi-word formats act as one register group
 
 ### Delivered

@@ -1,22 +1,27 @@
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
-using Avalonia.Interactivity;
 
 namespace ModbusMonitor.App.Views;
 
 /// <summary>
-/// Disables Windows 11 DWM rounded corners on Avalonia windows and popup HWNDs.
-/// Pair with <see cref="Win32PlatformOptions.OverlayPopups"/> so menus/ComboBoxes
-/// stay inside the parent window when possible.
+/// Sets Windows 11 DWM corner preference on Avalonia windows and popup HWNDs.
+/// Classic style forces square corners. Modern style asks Windows to round them.
+/// Pair with <see cref="Win32PlatformOptions.OverlayPopups"/> so menus and ComboBoxes
+/// stay inside the parent window when possible; their radius then follows AppCorner.
 /// </summary>
 internal static class Win32SquareCorners
 {
     private const int DwmwaWindowCornerPreference = 33;
     private const int DwmwcpDoNotRound = 1;
+    private const int DwmwcpRound = 2;
 
     private static bool _installed;
+
+    /// <summary>Classic style forces square corners. Modern style rounds them.</summary>
+    public static bool SquareWindows { get; set; } = true;
 
     public static void Install()
     {
@@ -40,7 +45,10 @@ internal static class Win32SquareCorners
             return;
         }
 
-        Win32Properties.SetWindowCornerPreference(window, Win32Properties.WindowCornerPreference.DoNotRound);
+        var corner = SquareWindows
+            ? Win32Properties.WindowCornerPreference.DoNotRound
+            : Win32Properties.WindowCornerPreference.Round;
+        Win32Properties.SetWindowCornerPreference(window, corner);
         ApplyTopLevel(window);
     }
 
@@ -59,7 +67,7 @@ internal static class Win32SquareCorners
                 return;
             }
 
-            var preference = DwmwcpDoNotRound;
+            var preference = SquareWindows ? DwmwcpDoNotRound : DwmwcpRound;
             _ = DwmSetWindowAttribute(handle, DwmwaWindowCornerPreference, ref preference, sizeof(int));
         }
 
@@ -76,6 +84,19 @@ internal static class Win32SquareCorners
             ApplyHandle();
         };
         topLevel.Opened += opened;
+    }
+
+    public static void RefreshOpenWindows()
+    {
+        if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            return;
+        }
+
+        foreach (var window in desktop.Windows)
+        {
+            Apply(window);
+        }
     }
 
     [DllImport("dwmapi.dll", ExactSpelling = true)]

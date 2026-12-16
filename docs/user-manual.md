@@ -23,8 +23,9 @@ Each tab in the app is an independent Modbus session with its own connection, sl
 13. [Workspaces, export and print](#13-workspaces-export-and-print)
 14. [The slave simulator](#14-the-slave-simulator)
 15. [Keyboard shortcuts](#15-keyboard-shortcuts)
-16. [Menu reference](#16-menu-reference)
-17. [Troubleshooting](#17-troubleshooting)
+16. [Appearance](#16-appearance)
+17. [Menu reference](#17-menu-reference)
+18. [Troubleshooting](#18-troubleshooting)
 
 ---
 
@@ -151,7 +152,7 @@ Double-click a **Name** cell and type a name, or use **Cell properties** (F2). N
 
 ### Display formats
 
-Select a register (its Value or Name cell), then choose a format from **Display → 16-bit / 32-bit / 64-bit**:
+Select a register (its Value or Name cell), then choose a format from **Display → 16-bit / 32-bit / 64-bit**, or right-click the cell and use **Format**:
 
 ![Display menu](images/06-display-menu.png)
 
@@ -397,7 +398,23 @@ The **Graph** tab plots a range of registers so you can see the patterns over ti
 
 ---
 
-## 16. Menu reference
+## 16. Appearance
+
+**View → Appearance…** changes how the app looks. The choice is saved for the current user (`%AppData%\ModbusMonitor\appearance.json` on Windows) and is applied the next time the app starts. It is not stored in the workspace file, so every workspace opens with the same look.
+
+Changes apply as you make them. **OK** keeps them, including themes you created or recolored. **Cancel** (or closing the window) restores the look from when the window opened and discards theme edits made in that visit. **Reset** returns the built-in steel classic look and leaves your saved themes in the list.
+
+| Setting | What it changes |
+|---------|-----------------|
+| Style | **Classic** keeps square corners. **Modern** rounds windows, buttons, tabs and menus. |
+| Color theme | Steel (default), Paper, Forest, High contrast, or Midnight. Midnight uses dark window chrome. **Edit colors…** saves a copy you can recolor and name. **Delete theme** removes one of those copies. |
+| Interface font and size | Menus, labels and dialogs. Size is 10–22. |
+| Register font and size | The register grid. Size is 10–22. |
+| Register row density | Compact, Normal or Comfortable row height. |
+
+---
+
+## 17. Menu reference
 
 | Menu | Commands |
 |------|----------|
@@ -406,13 +423,13 @@ The **Graph** tab plots a range of registers so you can see the patterns over ti
 | **Setup** | Advanced poll options… · Read once |
 | **Display** | 16-bit / 32-bit / 64-bit formats · Cell properties… · Line color · Value names & colors… |
 | **Functions** | Write selected value… · Address scan… · Slave scan… · Real-time chart… · Advanced functions… · Slave simulator… |
-| **View** | Show traffic · Start / Stop traffic recording · Save traffic snapshot · Start data logging / Start Excel logging / Stop data logging · Review recordings… |
+| **View** | Show traffic · Start / Stop traffic recording · Save traffic snapshot · Start data logging / Start Excel logging / Stop data logging · Review recordings… · Appearance… |
 | **Window** | New poll tab · Undock to floating window · Redock floating window |
 | **Help** | Contents… · About ModbusMonitor… |
 
 ---
 
-## 17. Troubleshooting
+## 18. Troubleshooting
 
 | Symptom | Things to check |
 |---------|-----------------|

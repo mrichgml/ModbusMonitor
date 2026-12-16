@@ -10,6 +10,7 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using ModbusMonitor.App.Converters;
 using ModbusMonitor.App.ViewModels;
+using ModbusMonitor.Core.Enums;
 using ModbusMonitor.Core.Formatting;
 
 namespace ModbusMonitor.App.Views;
@@ -591,6 +592,37 @@ public partial class PollDocumentView : UserControl
     }
 
     private Window? GetOwner() => TopLevel.GetTopLevel(this) as Window;
+
+    private void OnRegisterGridPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_document is null || !e.GetCurrentPoint(RegisterGrid).Properties.IsRightButtonPressed)
+        {
+            return;
+        }
+
+        if (e.Source is not Visual visual ||
+            !TryGetCellFromVisual(visual, out _, out var row, out var group) ||
+            group < 0 ||
+            group >= row.Slots.Count ||
+            row.Slots[group].Cell is not { } cell)
+        {
+            return;
+        }
+
+        _document.SelectCellCommand.Execute(cell);
+    }
+
+    private void OnFormatFromContext(object? sender, RoutedEventArgs e)
+    {
+        if (_document is null ||
+            sender is not MenuItem { Tag: string tag } ||
+            !Enum.TryParse<DisplayFormat>(tag, out var format))
+        {
+            return;
+        }
+
+        _document.SetCellFormat(format);
+    }
 
     private void OnColorSelectedLines(object? sender, RoutedEventArgs e)
     {

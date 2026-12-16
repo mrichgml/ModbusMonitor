@@ -213,9 +213,42 @@
                 BorderThickness="1"
                 MinHeight="140"
                 CurrentCellChanged="OnRegisterCurrentCellChanged"
-                LayoutUpdated="OnRegisterGridLayoutUpdated">
+                LayoutUpdated="OnRegisterGridLayoutUpdated"
+                PointerPressed="OnRegisterGridPointerPressed">
         <DataGrid.ContextMenu>
           <ContextMenu>
+            <MenuItem Header="Format">
+              <MenuItem Header="16-bit">
+                <MenuItem Header="Unsigned 16" Tag="Unsigned16" Click="OnFormatFromContext" />
+                <MenuItem Header="Signed 16" Tag="Signed16" Click="OnFormatFromContext" />
+                <MenuItem Header="Hex 16" Tag="Hex16" Click="OnFormatFromContext" />
+                <MenuItem Header="Binary 16" Tag="Binary16" Click="OnFormatFromContext" />
+                <MenuItem Header="ASCII / Hex" Tag="AsciiHex" Click="OnFormatFromContext" />
+              </MenuItem>
+              <MenuItem Header="32-bit">
+                <MenuItem Header="Int32 BE" Tag="Int32BigEndian" Click="OnFormatFromContext" />
+                <MenuItem Header="Int32 LE" Tag="Int32LittleEndian" Click="OnFormatFromContext" />
+                <MenuItem Header="Int32 BE↔" Tag="Int32BigEndianByteSwap" Click="OnFormatFromContext" />
+                <MenuItem Header="Int32 LE↔" Tag="Int32LittleEndianByteSwap" Click="OnFormatFromContext" />
+                <MenuItem Header="UInt32 BE" Tag="UInt32BigEndian" Click="OnFormatFromContext" />
+                <MenuItem Header="UInt32 LE" Tag="UInt32LittleEndian" Click="OnFormatFromContext" />
+                <MenuItem Header="UInt32 BE↔" Tag="UInt32BigEndianByteSwap" Click="OnFormatFromContext" />
+                <MenuItem Header="UInt32 LE↔" Tag="UInt32LittleEndianByteSwap" Click="OnFormatFromContext" />
+                <MenuItem Header="Float32 BE" Tag="Float32BigEndian" Click="OnFormatFromContext" />
+                <MenuItem Header="Float32 LE" Tag="Float32LittleEndian" Click="OnFormatFromContext" />
+                <MenuItem Header="Float32 BE↔" Tag="Float32BigEndianByteSwap" Click="OnFormatFromContext" />
+                <MenuItem Header="Float32 LE↔" Tag="Float32LittleEndianByteSwap" Click="OnFormatFromContext" />
+              </MenuItem>
+              <MenuItem Header="64-bit">
+                <MenuItem Header="Int64 BE" Tag="Int64BigEndian" Click="OnFormatFromContext" />
+                <MenuItem Header="Int64 LE" Tag="Int64LittleEndian" Click="OnFormatFromContext" />
+                <MenuItem Header="UInt64 BE" Tag="UInt64BigEndian" Click="OnFormatFromContext" />
+                <MenuItem Header="UInt64 LE" Tag="UInt64LittleEndian" Click="OnFormatFromContext" />
+                <MenuItem Header="Double BE" Tag="Double64BigEndian" Click="OnFormatFromContext" />
+                <MenuItem Header="Double LE" Tag="Double64LittleEndian" Click="OnFormatFromContext" />
+              </MenuItem>
+            </MenuItem>
+            <Separator />
             <MenuItem Header="Color selected line(s)">
               <MenuItem Header="Yellow" Tag="#FFF3B0" Click="OnColorSelectedLines" />
               <MenuItem Header="Green" Tag="#C8E6C9" Click="OnColorSelectedLines" />

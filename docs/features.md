@@ -17,13 +17,14 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Scan rate / periodic poll | ✅ | |
 | Read/write once | ✅ | |
 | Disable on error | ✅ | |
-| Display formats 16/32/64 | ✅ | Display menu + F2; 32-bit uses 2 registers and 64-bit uses 4 as one value |
+| Display formats 16/32/64 | ✅ | Display menu, F2, or grid right-click → Format; 32-bit uses 2 registers and 64-bit uses 4 as one value |
 | Enron/Daniel 32-bit mode | ✅ | Setup → Advanced poll options |
 | Scaling | ✅ | Cell properties (F2): scale + offset; persisted in workspace |
 | Name cells | ✅ | Name column + Cell properties (F2); persisted in workspace |
 | Write from value cell | ✅ | Write dialog; Excel-style fill handle copies Name / Value / Fmt |
 | Traffic monitoring | ✅ | Live pane + optional logfile recording; View → Review recordings |
 | Workspace save/open | ✅ | `.mmws` JSON; restores docked vs floating tabs |
+| Appearance | ✅ | View → Appearance: color theme, editable custom themes, classic/modern style, fonts, row density. Per user, not in the workspace |
 | Context help / export / print | ✅ | F1 help; CSV export; printable HTML grid |
 | Address scan | ✅ | Functions → Address scan (Alt+A) |
 | Slave scan | ✅ | Functions → Slave scan (Alt+S) |

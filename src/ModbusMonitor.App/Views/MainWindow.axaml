@@ -115,6 +115,8 @@
         <MenuItem Header="Stop data logging" Command="{Binding StopDataLoggingCommand}" />
         <Separator />
         <MenuItem Header="_Review recordings…" Click="OnReviewRecordings" />
+        <Separator />
+        <MenuItem Header="_Appearance…" Click="OnAppearance" />
       </MenuItem>
       <MenuItem Header="_Window">
         <MenuItem Header="_New poll tab" Command="{Binding AddDocumentCommand}" />
