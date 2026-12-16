@@ -160,6 +160,10 @@
       <Setter Property="Foreground" Value="White" />
     </Style>
 
+    <Style Selector="Button.dim">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
     <Style Selector="DataGrid">
       <Setter Property="Background" Value="{DynamicResource AppBg1}" />
       <Setter Property="RowBackground" Value="{DynamicResource AppBg1}" />

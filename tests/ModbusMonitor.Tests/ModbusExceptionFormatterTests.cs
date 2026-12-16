@@ -14,6 +14,16 @@ public sealed class ModbusExceptionFormatterTests
     }
 
     [TestMethod]
+    public void Explains_A_Stale_Transaction_Id()
+    {
+        var text = ModbusExceptionFormatter.Format(
+            new IOException("Response was not of expected transaction ID. Expected 112, received 107."));
+
+        StringAssert.Contains(text, "Expected 112, received 107");
+        StringAssert.Contains(text, "paused");
+    }
+
+    [TestMethod]
     public void Passes_Through_Ordinary_Messages()
     {
         Assert.AreEqual("timeout", ModbusExceptionFormatter.Format(new TimeoutException("timeout")));

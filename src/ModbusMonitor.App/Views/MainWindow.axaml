@@ -83,6 +83,8 @@
         </MenuItem>
         <Separator />
         <MenuItem Header="Cell _properties…" Click="OnCellProperties" InputGesture="F2" HotKey="F2" />
+        <MenuItem Header="_Watch value…" Click="OnWatchValue" />
+        <MenuItem Header="Clear _watch" Click="OnClearWatch" />
         <MenuItem Header="_Line color">
           <MenuItem Header="Yellow" Tag="#FFF3B0" Click="OnLineColorFromTag" />
           <MenuItem Header="Green" Tag="#C8E6C9" Click="OnLineColorFromTag" />

@@ -29,8 +29,16 @@
                     ToolTip.Tip="Connect timeout, delay between polls"
                     Command="{Binding OpenAdvancedConnectionCommand}"
                     IsEnabled="{Binding CanEditConnection}" />
-            <Button Content="Connect" Command="{Binding ConnectCommand}" Classes="accent" />
-            <Button Content="Disconnect" Command="{Binding DisconnectCommand}" />
+            <Button Content="Connect"
+                    Command="{Binding ConnectCommand}"
+                    Classes.accent="{Binding !IsConnected}"
+                    Classes.dim="{Binding IsConnected}"
+                    ToolTip.Tip="Open this tab's connection. Shown in blue while the tab is disconnected." />
+            <Button Content="Disconnect"
+                    Command="{Binding DisconnectCommand}"
+                    Classes.accent="{Binding IsConnected}"
+                    Classes.dim="{Binding !IsConnected}"
+                    ToolTip.Tip="Close this tab's connection. Shown in blue while the tab is connected." />
           </StackPanel>
         </Grid>
 
@@ -189,7 +197,8 @@
                    Text="{Binding StatsText}"
                    Opacity="0.75"
                    FontFamily="Consolas, Courier New, monospace"
-                   VerticalAlignment="Center" />
+                   VerticalAlignment="Center"
+                   ToolTip.Tip="Conn: time this connection has been open. Run: time polling has been active. Tx: requests sent. Err: errors. Last number: last response time." />
       </Grid>
     </Border>
 
@@ -269,6 +278,9 @@
               <Separator />
               <MenuItem Header="Clear" Tag="" Click="OnColorThisRegister" />
             </MenuItem>
+            <Separator />
+            <MenuItem Header="Watch value…" Click="OnWatchValue" />
+            <MenuItem Header="Clear watch" Click="OnClearWatch" />
           </ContextMenu>
         </DataGrid.ContextMenu>
       </DataGrid>

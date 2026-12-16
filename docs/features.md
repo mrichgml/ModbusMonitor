@@ -14,7 +14,7 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | FC 01–04 read | ✅ | |
 | FC 05, 06, 15, 16 write | ✅ | |
 | FC 08, 16 (22), 17 (23), 43 | ✅ | Functions → Advanced functions (NModbus capability dependent) |
-| Scan rate / periodic poll | ✅ | |
+| Scan rate / periodic poll | ✅ | Toolbar shows connection time, run time, Tx, errors and last response. Late replies after a paused server are skipped; polling stays connected |
 | Read/write once | ✅ | |
 | Disable on error | ✅ | |
 | Display formats 16/32/64 | ✅ | Display menu, F2, or grid right-click → Format; 32-bit uses 2 registers and 64-bit uses 4 as one value |
@@ -30,6 +30,7 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Slave scan | ✅ | Functions → Slave scan (Alt+S) |
 | Real-time charting | ✅ | Up to 12 series; Functions → Real-time chart (F12) |
 | Conditional colors | ✅ | Display → Value names & colors (by value); per-register/line highlight via grid context menu |
+| Watch value | ✅ | Display, cell properties, or grid right-click. A matching read pauses polling and notifies; the watch stays set and is saved in the workspace |
 | Value names | ✅ | Display → Value names & colors |
 | CSV data logging | ✅ | View → Start/Stop data logging; review in the same viewer |
 | Excel logging | ✅ | View → Start Excel logging (`.xlsx` via ClosedXML) |

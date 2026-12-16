@@ -11,15 +11,21 @@ namespace ModbusMonitor.Core.Polling;
 public sealed class PollEngine : IAsyncDisposable
 {
     private readonly IModbusSessionFactory _sessionFactory;
+    private readonly Func<DateTimeOffset> _clock;
     private readonly object _sync = new();
     private CancellationTokenSource? _cts;
     private Task? _loop;
     private IModbusSession? _session;
     private ushort[] _lastRegisters = [];
+    private DateTimeOffset? _connectedAt;
+    private DateTimeOffset? _runStartedAt;
+    private TimeSpan _connectionAccumulated;
+    private TimeSpan _runAccumulated;
 
-    public PollEngine(IModbusSessionFactory sessionFactory)
+    public PollEngine(IModbusSessionFactory sessionFactory, Func<DateTimeOffset>? clock = null)
     {
         _sessionFactory = sessionFactory;
+        _clock = clock ?? (() => DateTimeOffset.UtcNow);
     }
 
     public ConnectionSettings Connection { get; private set; } = new();
@@ -43,9 +49,33 @@ public sealed class PollEngine : IAsyncDisposable
 
     public TimeSpan LastDuration { get; private set; }
 
+    /// <summary>How long the current connection has been open. Frozen after disconnect until the next connect.</summary>
+    public TimeSpan ConnectionTime => Elapsed(_connectedAt, _connectionAccumulated);
+
+    /// <summary>How long polling has been active during the current connection. Paused while polling is stopped.</summary>
+    public TimeSpan RunTime => Elapsed(_runStartedAt, _runAccumulated);
+
+    /// <summary>Formats a duration as hours:minutes:seconds, with hours allowed to pass 24.</summary>
+    public static string FormatElapsed(TimeSpan value)
+    {
+        if (value < TimeSpan.Zero)
+        {
+            value = TimeSpan.Zero;
+        }
+
+        var seconds = (long)value.TotalSeconds;
+        var hours = seconds / 3600;
+        var minutes = (seconds % 3600) / 60;
+        var secs = seconds % 60;
+        return $"{hours:00}:{minutes:00}:{secs:00}";
+    }
+
     public event EventHandler? StateChanged;
 
     public event EventHandler? CellsUpdated;
+
+    /// <summary>Raised after a successful read when one or more cell watches match.</summary>
+    public event EventHandler<RegisterWatchHit>? WatchHit;
 
     /// <summary>
     /// Applies connection/definition. Rebuilds the cell list only when layout identity changes
@@ -85,12 +115,14 @@ public sealed class PollEngine : IAsyncDisposable
 
         _session = _sessionFactory.Create(Connection);
         await _session.ConnectAsync(cancellationToken).ConfigureAwait(false);
+        BeginConnection();
         RaiseState();
     }
 
     public async Task DisconnectAsync()
     {
         await StopPollingAsync().ConfigureAwait(false);
+        FreezeConnection();
         if (_session is not null)
         {
             await _session.DisposeAsync().ConfigureAwait(false);
@@ -107,31 +139,42 @@ public sealed class PollEngine : IAsyncDisposable
             return;
         }
 
-        if (_loop is not null)
+        if (_loop is { IsCompleted: false })
         {
             return;
         }
 
+        if (_cts is not null)
+        {
+            _cts.Dispose();
+            _cts = null;
+            _loop = null;
+        }
+
         _cts = new CancellationTokenSource();
         IsPolling = true;
+        BeginRun();
         RaiseState();
         _loop = Task.Run(() => RunLoopAsync(_cts.Token));
     }
 
     public async Task StopPollingAsync()
     {
-        if (_cts is null)
+        var cts = _cts;
+        var loop = _loop;
+        if (cts is null)
         {
+            EndRun();
             IsPolling = false;
             return;
         }
 
-        _cts.Cancel();
+        cts.Cancel();
         try
         {
-            if (_loop is not null)
+            if (loop is not null)
             {
-                await _loop.ConfigureAwait(false);
+                await loop.ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException)
@@ -140,10 +183,15 @@ public sealed class PollEngine : IAsyncDisposable
         }
         finally
         {
-            _cts.Dispose();
-            _cts = null;
-            _loop = null;
-            IsPolling = false;
+            if (ReferenceEquals(_cts, cts))
+            {
+                cts.Dispose();
+                _cts = null;
+                _loop = null;
+                EndRun();
+                IsPolling = false;
+            }
+
             RaiseState();
         }
     }
@@ -156,7 +204,7 @@ public sealed class PollEngine : IAsyncDisposable
         }
 
         var result = await _session.ReadAsync(Definition, cancellationToken).ConfigureAwait(false);
-        ApplyResult(result);
+        PublishWatch(ApplyResult(result), stoppedPolling: false);
     }
 
     public async Task WriteAsync(ushort address, ushort[] values, bool coils, CancellationToken cancellationToken = default)
@@ -209,12 +257,18 @@ public sealed class PollEngine : IAsyncDisposable
                 }
 
                 var result = await _session.ReadAsync(Definition, cancellationToken).ConfigureAwait(false);
-                ApplyResult(result);
+                var matches = ApplyResult(result);
 
                 if (!result.Success && Definition.DisableOnError)
                 {
                     IsPolling = false;
                     RaiseState();
+                    break;
+                }
+
+                if (matches.Count > 0)
+                {
+                    PublishWatch(matches, stoppedPolling: true);
                     break;
                 }
             }
@@ -251,11 +305,53 @@ public sealed class PollEngine : IAsyncDisposable
             }
         }
 
+        EndRun();
         IsPolling = false;
         RaiseState();
     }
 
-    private void ApplyResult(PollResult result)
+    private TimeSpan Elapsed(DateTimeOffset? startedAt, TimeSpan accumulated) =>
+        startedAt is { } start ? accumulated + (_clock() - start) : accumulated;
+
+    private void BeginConnection()
+    {
+        _connectionAccumulated = TimeSpan.Zero;
+        _runAccumulated = TimeSpan.Zero;
+        _runStartedAt = null;
+        _connectedAt = _clock();
+    }
+
+    private void FreezeConnection()
+    {
+        if (_connectedAt is { } start)
+        {
+            _connectionAccumulated += _clock() - start;
+            _connectedAt = null;
+        }
+
+        EndRun();
+    }
+
+    private void BeginRun()
+    {
+        if (_runStartedAt is null)
+        {
+            _runStartedAt = _clock();
+        }
+    }
+
+    private void EndRun()
+    {
+        if (_runStartedAt is null)
+        {
+            return;
+        }
+
+        _runAccumulated += _clock() - _runStartedAt.Value;
+        _runStartedAt = null;
+    }
+
+    private IReadOnlyList<RegisterWatchMatch> ApplyResult(PollResult result)
     {
         TxCount++;
         LastDuration = result.Duration;
@@ -271,7 +367,7 @@ public sealed class PollEngine : IAsyncDisposable
 
             RaiseState();
             CellsUpdated?.Invoke(this, EventArgs.Empty);
-            return;
+            return [];
         }
 
         LastError = null;
@@ -305,6 +401,21 @@ public sealed class PollEngine : IAsyncDisposable
 
         RaiseState();
         CellsUpdated?.Invoke(this, EventArgs.Empty);
+        return RegisterWatch.Find(Cells);
+    }
+
+    private void PublishWatch(IReadOnlyList<RegisterWatchMatch> matches, bool stoppedPolling)
+    {
+        if (matches.Count == 0)
+        {
+            return;
+        }
+
+        WatchHit?.Invoke(this, new RegisterWatchHit
+        {
+            Matches = matches,
+            StoppedPolling = stoppedPolling
+        });
     }
 
     /// <summary>Re-apply display formats to the last polled words (after a format change).</summary>
@@ -345,7 +456,8 @@ public sealed class PollEngine : IAsyncDisposable
                 Offset = prior?.Offset ?? 0,
                 DisplayValue = "—",
                 FormattedValue = "—",
-                BackgroundHex = prior?.BackgroundHex ?? string.Empty
+                BackgroundHex = prior?.BackgroundHex ?? string.Empty,
+                WatchValue = prior?.WatchValue ?? string.Empty
             });
         }
 

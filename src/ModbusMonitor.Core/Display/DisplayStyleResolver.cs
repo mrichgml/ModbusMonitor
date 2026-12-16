@@ -4,7 +4,15 @@ namespace ModbusMonitor.Core.Display;
 
 public static class DisplayStyleResolver
 {
-    public const string DefaultForeground = "#1A1A1A";
+    /// <summary>Empty means the grid uses the current theme text color.</summary>
+    public const string DefaultForeground = "";
+
+    /// <summary>Previous built-in text color. Still means "use the theme" so dark themes stay readable.</summary>
+    public const string LegacyDefaultForeground = "#1A1A1A";
+
+    public static bool UsesThemeForeground(string? hex) =>
+        string.IsNullOrWhiteSpace(hex) ||
+        hex.Equals(LegacyDefaultForeground, StringComparison.OrdinalIgnoreCase);
 
     public static string ResolveLabel(
         double numericValue,

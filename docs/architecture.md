@@ -21,8 +21,8 @@ ModbusMonitor.Tests ──► Core + Simulator.Core
 | Component | Responsibility |
 |-----------|----------------|
 | `ConnectionSettings` / `PollDefinition` | Per-window config models |
-| `NModbusSession` | Transport (TCP/UDP/serial/framed) via NModbus |
-| `PollEngine` | Periodic read loop, counters, cell updates |
+| `NModbusSession` | Transport (TCP/UDP/serial/framed) via NModbus. Modbus TCP ignores a reply whose transaction id is older than the request, so a server resumed from a debugger does not desynchronise the session |
+| `PollEngine` | Periodic read loop, counters, cell updates. Tracks connection time and polling run time for the toolbar. A cell watch (`RegisterWatch`) stops the loop after a matching read and raises `WatchHit`; the session stays connected |
 | `RegisterFormatter` | Display / parse 16–64 bit formats + scaling |
 | `TrafficLog` | Shared TX/RX/ERR ring buffer + optional append-to-file recording |
 | `RecordFileLoader` | Parse traffic `.log` / data CSV / Excel for the review window |
@@ -62,6 +62,8 @@ UI timer / StartPolling
 ```
 
 Writes are on-demand from the selected cell (FC05/06/0F/10).
+
+Each cell can store a watch string. After a successful read, `RegisterWatch` compares it with the displayed value (and the formatted number, so `1` and `1.0` match). A hit breaks the poll loop before the next delay. The watch is kept and written to the workspace with the other per-cell fields.
 
 ## Design decisions
 

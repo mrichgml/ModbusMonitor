@@ -11,6 +11,7 @@ using Avalonia.VisualTree;
 using ModbusMonitor.App.Converters;
 using ModbusMonitor.App.ViewModels;
 using ModbusMonitor.Core.Enums;
+using ModbusMonitor.Core.Polling;
 using ModbusMonitor.Core.Formatting;
 
 namespace ModbusMonitor.App.Views;
@@ -72,6 +73,7 @@ public partial class PollDocumentView : UserControl
 
         _document.AdvancedConnectionRequested += OnAdvancedConnection;
         _document.AdvancedDefinitionRequested += OnAdvancedDefinition;
+        _document.WatchMatched += OnWatchMatched;
         _document.PropertyChanged += OnDocumentPropertyChanged;
         RebuildGridColumns();
     }
@@ -85,6 +87,7 @@ public partial class PollDocumentView : UserControl
 
         _document.AdvancedConnectionRequested -= OnAdvancedConnection;
         _document.AdvancedDefinitionRequested -= OnAdvancedDefinition;
+        _document.WatchMatched -= OnWatchMatched;
         _document.PropertyChanged -= OnDocumentPropertyChanged;
         _document = null;
     }
@@ -592,6 +595,44 @@ public partial class PollDocumentView : UserControl
     }
 
     private Window? GetOwner() => TopLevel.GetTopLevel(this) as Window;
+
+    private bool _watchDialogOpen;
+
+    private async void OnWatchMatched(object? sender, RegisterWatchHit hit)
+    {
+        if (_watchDialogOpen || GetOwner() is not { } owner)
+        {
+            return;
+        }
+
+        _watchDialogOpen = true;
+        try
+        {
+            var window = new WatchHitWindow(hit);
+            await window.ShowDialog(owner);
+        }
+        finally
+        {
+            _watchDialogOpen = false;
+        }
+    }
+
+    private async void OnWatchValue(object? sender, RoutedEventArgs e)
+    {
+        if (_document is null || GetOwner() is not { } owner || _document.SelectedCell is not { } selected)
+        {
+            return;
+        }
+
+        var address = (_document.GroupHead(selected) ?? selected).Address;
+        var window = new WatchValueWindow(address, _document.CurrentWatchText());
+        if (await window.ShowDialog<bool>(owner))
+        {
+            _document.SetWatchValue(window.Result);
+        }
+    }
+
+    private void OnClearWatch(object? sender, RoutedEventArgs e) => _document?.SetWatchValue(string.Empty);
 
     private void OnRegisterGridPointerPressed(object? sender, PointerPressedEventArgs e)
     {
