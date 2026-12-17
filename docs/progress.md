@@ -2,6 +2,16 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-12-17 — User manual in Help
+
+### Delivered
+
+- **Help → Contents…** and **F1** open the user manual inside the app
+- Chapter list with a filter, plus the full manual, rendered from the embedded `docs/user-manual.md` and its screenshots
+
+---
+
+
 ## 2026-12-16 — Connect and Disconnect show the session state
 
 ### Delivered
