@@ -25,7 +25,7 @@ Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Aval
 | Watch a value and pause polling | Done |
 | Modbus/TCP Security (TLS) | Done |
 | Enron/Daniel 32-bit mode | Done |
-| Help / grid export & print | Done |
+| Help / grid export & print | Done (F1 opens the user manual) |
 | Appearance (theme, custom colors, fonts, classic/modern) | Done |
 | Single-file publish (win/linux) | Done |
 
