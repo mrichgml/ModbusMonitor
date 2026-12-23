@@ -47,6 +47,10 @@ You can also copy the self-contained `ModbusMonitor.App.exe` to any folder you c
 
 The app checks the latest GitHub release when it starts. If a newer version is published, the status bar shows a link such as **Version 1.1.0 is available**. Click it to open the installer download, or the release page when that release has no installer. **Help → Check for updates…** runs the same check and shows the result. A failed check stays quiet at startup.
 
+### In-app help
+
+Press **F1** (or **Help → Contents…**) to open this manual inside the app. The help window lists every chapter on the left. Type in the filter box to jump to a chapter. The same markdown and screenshots in `docs/` are embedded in the build.
+
 If Windows SmartScreen says the app is unrecognized, choose **More info**, then **Run anyway**, when you trust the copy you were given.
 
 ### First launch
@@ -400,7 +404,7 @@ The **Graph** tab plots a range of registers so you can see the patterns over ti
 
 | Key | Action |
 |-----|--------|
-| **F1** | Help |
+| **F1** | Help (this manual) |
 | **F2** | Cell properties |
 | **F3** | Advanced connection |
 | **F6** | Read once |
