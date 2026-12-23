@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ModbusMonitor.App.Services;
 using ModbusMonitor.Core.Logging;
+using ModbusMonitor.Core.Updates;
 using ModbusMonitor.Core.Workspace;
 
 namespace ModbusMonitor.App.ViewModels;
@@ -50,6 +51,28 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     [ObservableProperty] private PollDocumentViewModel? _selectedDockedDocument;
 
     [ObservableProperty] private string _statusMessage = string.Empty;
+
+    [ObservableProperty] private bool _updateAvailable;
+
+    [ObservableProperty] private string _updateLinkText = string.Empty;
+
+    [ObservableProperty] private string? _updateUrl;
+
+    /// <summary>Shows the status-bar link only when a newer published release was found.</summary>
+    public void ApplyUpdateCheck(UpdateCheckResult result)
+    {
+        if (result.UpdateAvailable && result.Release is not null && ReleaseCatalog.IsAllowedLink(result.Release.LinkUrl))
+        {
+            UpdateAvailable = true;
+            UpdateLinkText = $"Version {result.Release.Version} is available";
+            UpdateUrl = result.Release.LinkUrl.AbsoluteUri;
+            return;
+        }
+
+        UpdateAvailable = false;
+        UpdateLinkText = string.Empty;
+        UpdateUrl = null;
+    }
 
     [ObservableProperty] private bool _showTraffic = true;
 

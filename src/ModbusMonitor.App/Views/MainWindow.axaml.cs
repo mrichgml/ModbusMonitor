@@ -11,9 +11,11 @@ using Avalonia.VisualTree;
 using ModbusMonitor.App.Simulator.ViewModels;
 using ModbusMonitor.App.Simulator.Views;
 using ModbusMonitor.App.ViewModels;
+using ModbusMonitor.App.Services;
 using ModbusMonitor.Core.Appearance;
 using ModbusMonitor.Core.Enums;
 using ModbusMonitor.Core.Export;
+using ModbusMonitor.Core.Updates;
 
 namespace ModbusMonitor.App.Views;
 
@@ -45,6 +47,7 @@ public partial class MainWindow : Window
         {
             ApplyTrafficPaneVisibility();
             ClampTrafficPaneToAvailableSpace();
+            _ = CheckForUpdatesAsync(showDialog: false);
         };
         MainContentGrid.SizeChanged += (_, _) => ClampTrafficPaneToAvailableSpace();
     }
@@ -804,6 +807,104 @@ public partial class MainWindow : Window
     {
         var window = new HelpWindow();
         await window.ShowDialog(this);
+    }
+
+    private async void OnCheckForUpdates(object? sender, RoutedEventArgs e) =>
+        await CheckForUpdatesAsync(showDialog: true);
+
+    private void OnOpenUpdate(object? sender, RoutedEventArgs e) => OpenUpdateLink(Vm?.UpdateUrl);
+
+    private async Task CheckForUpdatesAsync(bool showDialog)
+    {
+        if (Vm is null)
+        {
+            return;
+        }
+
+        var result = await new ReleaseUpdateChecker().CheckAsync();
+        Vm.ApplyUpdateCheck(result);
+        if (!showDialog)
+        {
+            return;
+        }
+
+        await ShowUpdateResultAsync(result);
+    }
+
+    private async Task ShowUpdateResultAsync(UpdateCheckResult result)
+    {
+        var panel = new StackPanel
+        {
+            Margin = new Avalonia.Thickness(20),
+            Spacing = 10
+        };
+
+        if (!result.Succeeded)
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Text = result.Error ?? "The update check failed.",
+                TextWrapping = Avalonia.Media.TextWrapping.Wrap
+            });
+        }
+        else if (result.UpdateAvailable && result.Release is not null)
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Text = $"Version {result.Release.Version} is available. This copy is {result.InstalledVersion}.",
+                TextWrapping = Avalonia.Media.TextWrapping.Wrap
+            });
+            var link = new Button
+            {
+                Content = result.Release.LinkLabel,
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left
+            };
+            var url = result.Release.LinkUrl;
+            link.Click += (_, _) => OpenUpdateLink(url.AbsoluteUri);
+            panel.Children.Add(link);
+        }
+        else
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Text = $"This copy is up to date ({result.InstalledVersion}).",
+                TextWrapping = Avalonia.Media.TextWrapping.Wrap
+            });
+        }
+
+        var close = new Button
+        {
+            Content = "Close",
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
+            MinWidth = 88
+        };
+        panel.Children.Add(close);
+
+        var window = new Window
+        {
+            Title = "Check for updates",
+            Width = 420,
+            SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            CanResize = false,
+            Content = panel
+        };
+        close.Click += (_, _) => window.Close();
+        await window.ShowDialog(this);
+    }
+
+    private static void OpenUpdateLink(string? url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || !ReleaseCatalog.IsAllowedLink(uri))
+        {
+            return;
+        }
+
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = uri.AbsoluteUri,
+            UseShellExecute = true
+        });
     }
 
     private async void OnAbout(object? sender, RoutedEventArgs e)

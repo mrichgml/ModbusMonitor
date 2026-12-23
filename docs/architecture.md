@@ -29,6 +29,7 @@ ModbusMonitor.Tests ──► Core + Simulator.Core
 | `ModbusScanner` | Address range + slave ID probing over a live session |
 | `WorkspaceService` | JSON `.mmws` persistence |
 | `AppearanceSettings` / `AppearanceStore` | Per-user theme, custom palettes, fonts and density in `%AppData%/ModbusMonitor/appearance.json` (not the workspace). Built-in palettes stay fixed; **Edit colors** stores a `CustomTheme` copy |
+| `ReleaseCatalog` | Reads the latest GitHub release and accepts only links on this project's release pages and installer downloads |
 
 ### App (UI)
 

@@ -1,6 +1,6 @@
 # Modbus Monitor — User Manual
 
-Modbus Monitor is a Windows desktop Modbus **master** (client). It is distributed as one self-contained file, `ModbusMonitor.App.exe`: copy that file and run it. It polls slaves over serial, TCP or UDP, shows their registers in a live grid, and logs and charts what it sees. A built-in **slave simulator** lets you try everything without real hardware.
+Modbus Monitor is a Windows desktop Modbus **master** (client). On Windows, install it with `ModbusMonitor-Setup-<version>.exe`. A self-contained `ModbusMonitor.App.exe` is also published for a copy-and-run install, and Linux uses the single-file `ModbusMonitor.App`. It polls slaves over serial, TCP or UDP, shows their registers in a live grid, and logs and charts what it sees. A built-in **slave simulator** lets you try everything without real hardware.
 
 Each tab in the app is an independent Modbus session with its own connection, slave ID and poll settings, so you can watch several devices or links side by side.
 
@@ -33,13 +33,19 @@ Each tab in the app is an independent Modbus session with its own connection, sl
 
 ### Install
 
-The program is a single 64-bit Windows executable, `ModbusMonitor.App.exe`. That file contains the app and the .NET runtime. There is no installer, and the PC does not need a separate .NET install.
+The Windows installer is `ModbusMonitor-Setup-<version>.exe`. It does not need a separate .NET install. It installs for the current user, under `%LocalAppData%\Programs\ModbusMonitor` unless you choose another folder, and adds a Start menu shortcut.
 
-1. Copy `ModbusMonitor.App.exe` to any folder you can write to, such as the Desktop or `C:\Tools\ModbusMonitor`.
-2. Double-click it to start. You can pin it to the taskbar or Start menu like any other program.
-3. The first start unpacks native libraries into a temporary cache and can take a few seconds. Later starts are faster. No other files are installed beside the executable.
+1. Run the setup program.
+2. Accept the folder, or pick another one.
+3. Finish, and optionally start Modbus Monitor.
 
-To update, replace `ModbusMonitor.App.exe` with the new file. Workspaces, traffic logs and data logs stay where you saved them. The simulator's setup is stored under `%LocalAppData%\ModbusMonitor\Simulator\`, not next to the executable, so replacing the program does not wipe it.
+Running a newer setup on a PC that already has Modbus Monitor installs over that copy. The setup reuses the previous folder, replaces the program files, and leaves workspaces, logs, appearance and the simulator config where they are. Those settings live in the user profile, not in the install folder.
+
+You can also copy the self-contained `ModbusMonitor.App.exe` to any folder you can write to and run it. To update that copy, replace the file. The first start unpacks native libraries into a temporary cache and can take a few seconds.
+
+### Updates
+
+The app checks the latest GitHub release when it starts. If a newer version is published, the status bar shows a link such as **Version 1.1.0 is available**. Click it to open the installer download, or the release page when that release has no installer. **Help → Check for updates…** runs the same check and shows the result. A failed check stays quiet at startup.
 
 If Windows SmartScreen says the app is unrecognized, choose **More info**, then **Run anyway**, when you trust the copy you were given.
 
@@ -438,7 +444,7 @@ Changes apply as you make them. **OK** keeps them, including themes you created 
 | **Functions** | Write selected value… · Address scan… · Slave scan… · Real-time chart… · Advanced functions… · Slave simulator… |
 | **View** | Show traffic · Start / Stop traffic recording · Save traffic snapshot · Start data logging / Start Excel logging / Stop data logging · Review recordings… · Appearance… |
 | **Window** | New poll tab · Undock to floating window · Redock floating window |
-| **Help** | Contents… · About ModbusMonitor… |
+| **Help** | Contents… · Check for updates… · About ModbusMonitor… |
 
 ---
 
