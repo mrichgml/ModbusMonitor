@@ -41,6 +41,10 @@ The program is a single 64-bit Windows executable, `ModbusMonitor.App.exe`. That
 
 To update, replace `ModbusMonitor.App.exe` with the new file. Workspaces, traffic logs and data logs stay where you saved them. The simulator's setup is stored under `%LocalAppData%\ModbusMonitor\Simulator\`, not next to the executable, so replacing the program does not wipe it.
 
+### In-app help
+
+Press **F1** (or **Help → Contents…**) to open this manual inside the app. The help window lists every chapter on the left. Type in the filter box to jump to a chapter. The same markdown and screenshots in `docs/` are embedded in the build.
+
 If Windows SmartScreen says the app is unrecognized, choose **More info**, then **Run anyway**, when you trust the copy you were given.
 
 ### First launch
@@ -394,7 +398,7 @@ The **Graph** tab plots a range of registers so you can see the patterns over ti
 
 | Key | Action |
 |-----|--------|
-| **F1** | Help |
+| **F1** | Help (this manual) |
 | **F2** | Cell properties |
 | **F3** | Advanced connection |
 | **F6** | Read once |
