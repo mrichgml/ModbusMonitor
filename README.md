@@ -1,5 +1,7 @@
 # Modbus Monitor
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/mrichardsons)
+
 Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Avalonia**.  
 **Each MDI window owns its own connection** (serial port, host/port, or slave ID), so you can poll different links and devices side by side.
 
@@ -79,6 +81,7 @@ Open source under the [MIT License](LICENSE).
 - [Manual tests](docs/manual-tests.md) — UI / dogfood cases MSTest cannot cover
 - [Publishing](docs/publishing.md)
 - [Slave simulator](docs/simulator.md)
+- [Threat analysis and risk assessment](docs/tara.md) — assets, threats, and mitigations for the desktop app
 
 ## Solution layout
 
@@ -90,3 +93,6 @@ src/ModbusMonitor.Simulator.Core  Simulator host, config, datastore setup
 tests/ModbusMonitor.Tests         MSTest unit tests
 docs/                             Progress, issues, design notes
 ```
+
+## Support
+If you find this useful, you can [buy me a coffee](https://buymeacoffee.com/mrichardsons) ☕
