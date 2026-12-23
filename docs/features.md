@@ -37,6 +37,8 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | OLE/Automation | ➖ | Out of scope for Avalonia MVP |
 | MIT open source | ✅ | No trial/paywall; see `LICENSE` |
 | Single-file publish | ✅ | `scripts/publish.ps1` → win-x64 / linux-x64 |
+| Windows installer | ✅ | `scripts/build-installer.ps1` → setup that installs over a previous copy |
+| Update check | ✅ | Startup and Help → Check for updates; status-bar link when a newer release exists |
 | Modbus slave simulator | ✅ | Built into App (F11); multi-tab undockable slaves + bind/serial conflict checks; optional standalone; see [simulator.md](simulator.md) |
 | Data trending / chart | ✅ | Functions → Real-time chart (F12); pause + history depth |
 | Loopback integration tests | ✅ | TCP slave in-process; read/write + PollEngine |

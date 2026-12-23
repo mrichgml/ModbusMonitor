@@ -30,6 +30,8 @@ Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Aval
 | Help / grid export & print | Done (F1 opens the user manual) |
 | Appearance (theme, custom colors, fonts, classic/modern) | Done |
 | Single-file publish (win/linux) | Done |
+| Windows installer (upgrades a previous install) | Done |
+| Update check with a link to a newer release | Done |
 
 ## Requirements
 
@@ -59,6 +61,12 @@ Publish single-file self-contained builds (`win-x64` + `linux-x64`):
 
 See [docs/publishing.md](docs/publishing.md).
 
+Windows installer (installs over a previous copy):
+
+```powershell
+./scripts/build-installer.ps1
+```
+
 ## Quick start
 
 1. Launch the app — one poll tab opens with a **CONNECTION** panel at the top.
@@ -79,7 +87,7 @@ Open source under the [MIT License](LICENSE).
 - [Issues / backlog](docs/issues.md)
 - [Features & roadmap](docs/features.md)
 - [Manual tests](docs/manual-tests.md) — UI / dogfood cases MSTest cannot cover
-- [Publishing](docs/publishing.md)
+- [Publishing](docs/publishing.md) — single-file builds and the Windows installer
 - [Slave simulator](docs/simulator.md)
 - [Threat analysis and risk assessment](docs/tara.md) — assets, threats, and mitigations for the desktop app
 

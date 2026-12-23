@@ -2,6 +2,18 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-12-23 — Installer and update check
+
+### Delivered
+
+- Windows installer (`scripts/build-installer.ps1`) installs per user and, when run again, replaces the previous copy in the same folder
+- User data stays in the profile across an upgrade
+- The app checks the latest GitHub release at startup and from **Help → Check for updates…**
+- When a newer version exists, the status bar shows a clickable link to the installer download, or to the release page
+
+---
+
+
 ## 2026-12-17 — User manual in Help
 
 ### Delivered
