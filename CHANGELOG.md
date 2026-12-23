@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-23
+
 ### Added
 
 - Help → Contents and F1 open the shipped user manual inside the app
@@ -15,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Buy Me a Coffee funding link
 - Cybersecurity TARA for the desktop app
 - CI and Release GitHub Actions; Keep a Changelog; `docs/releasing.md`
+
+### Changed
+
+- `docs/tara.md` describes Help → Contents and F1 as opening the embedded user manual
 
 ## [1.0.0] — 2026-12-16
 
@@ -38,5 +44,6 @@ First public open-source release (MIT). Tag `v1.0.0` points at themes, watch, cl
 - MSTest unit and loopback integration tests
 - User manual, architecture, and publishing documentation
 
-[Unreleased]: https://github.com/mrichgml/ModbusMonitor/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/mrichgml/ModbusMonitor/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/mrichgml/ModbusMonitor/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/mrichgml/ModbusMonitor/releases/tag/v1.0.0
