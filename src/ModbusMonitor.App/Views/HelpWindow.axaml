@@ -15,7 +15,7 @@
               MinWidth="88" Click="OnClose" IsDefault="True" IsCancel="True" />
     </DockPanel>
 
-    <Grid ColumnDefinitions="240,12,*">
+    <Grid ColumnDefinitions="260,12,*">
       <DockPanel Grid.Column="0">
         <TextBox x:Name="FilterBox" DockPanel.Dock="Top"
                  PlaceholderText="Filter topics…" Margin="0,0,0,8"

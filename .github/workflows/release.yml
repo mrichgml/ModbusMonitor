@@ -50,12 +50,29 @@ jobs:
           -p:DebugSymbols=false
           -o artifacts/publish/linux-x64
 
+      - name: Install NSIS and PowerShell
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis
+          if ! command -v pwsh >/dev/null 2>&1; then
+            sudo apt-get install -y wget apt-transport-https software-properties-common
+            wget -q "https://packages.microsoft.com/config/ubuntu/$(. /etc/os-release; echo $VERSION_ID)/packages-microsoft-prod.deb" -O /tmp/packages-microsoft-prod.deb
+            sudo dpkg -i /tmp/packages-microsoft-prod.deb
+            sudo apt-get update
+            sudo apt-get install -y powershell
+          fi
+
+      - name: Build Windows installer
+        run: pwsh -NoProfile -File ./scripts/build-installer.ps1
+
       - name: Stage release assets
         run: |
           mkdir -p artifacts/release
           cp artifacts/publish/win-x64/ModbusMonitor.App.exe artifacts/release/ModbusMonitor-win-x64.exe
           cp artifacts/publish/linux-x64/ModbusMonitor.App artifacts/release/ModbusMonitor-linux-x64
           chmod +x artifacts/release/ModbusMonitor-linux-x64
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp "artifacts/installer/ModbusMonitor-Setup-${VERSION}.exe" "artifacts/release/ModbusMonitor-Setup-${VERSION}.exe"
 
       - name: Extract changelog section
         id: changelog
@@ -84,6 +101,7 @@ jobs:
           files: |
             artifacts/release/ModbusMonitor-win-x64.exe
             artifacts/release/ModbusMonitor-linux-x64
+            artifacts/release/ModbusMonitor-Setup-*.exe
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

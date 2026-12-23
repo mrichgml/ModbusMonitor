@@ -15,8 +15,7 @@ public static class HelpManualLoader
 
     public static string LoadRawMarkdown()
     {
-        var uri = new Uri(ManualResourceUri);
-        using var stream = AssetLoader.Open(uri);
+        using var stream = AssetLoader.Open(new Uri(ManualResourceUri));
         using var reader = new StreamReader(stream, Encoding.UTF8);
         return reader.ReadToEnd();
     }

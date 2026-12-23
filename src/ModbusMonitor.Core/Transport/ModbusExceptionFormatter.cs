@@ -28,6 +28,13 @@ public static class ModbusExceptionFormatter
             return Format(inner);
         }
 
+        if (!string.IsNullOrWhiteSpace(ex.Message) &&
+            ex.Message.Contains("expected transaction ID", StringComparison.OrdinalIgnoreCase))
+        {
+            return ex.Message +
+                   " The server answered an older request, which happens when it was paused. Polling skips those replies and waits for the current one.";
+        }
+
         return string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message;
     }
 

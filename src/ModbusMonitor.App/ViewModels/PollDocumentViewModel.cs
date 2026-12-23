@@ -17,6 +17,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     private readonly PollEngine _engine;
     private readonly int _documentNumber;
     private bool _syncingFromModel;
+    private Avalonia.Threading.DispatcherTimer? _statsTimer;
 
     public PollDocumentViewModel(IModbusSessionFactory sessionFactory, int documentNumber)
     {
@@ -34,6 +35,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         _engine.Configure(Connection, Definition);
         _engine.StateChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(RefreshStatus);
         _engine.CellsUpdated += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(RefreshCells);
+        _engine.WatchHit += OnWatchHit;
         RefreshSerialPorts();
         SyncUiFromModels();
         RebuildCellVms();
@@ -131,6 +133,11 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
 
     /// <summary>Raised after register cells refresh from a successful poll cycle.</summary>
     public event EventHandler? SamplesUpdated;
+
+    /// <summary>Raised on the UI thread when a watched value is read.</summary>
+    public event EventHandler<RegisterWatchHit>? WatchMatched;
+
+    private string? _watchPauseNote;
 
     partial void OnConnectionTypeChanged(ConnectionType value)
     {
@@ -236,6 +243,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
             CellScales = Cells.Select(c => c.Cell.Scale).ToList(),
             CellOffsets = Cells.Select(c => c.Cell.Offset).ToList(),
             CellBackgrounds = Cells.Select(c => c.BackgroundHex).ToList(),
+            CellWatches = Cells.Select(c => c.Cell.WatchValue).ToList(),
             IsFloating = IsFloating
         };
     }
@@ -282,6 +290,12 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         for (var i = 0; i < Cells.Count && i < document.CellBackgrounds.Count; i++)
         {
             Cells[i].BackgroundHex = document.CellBackgrounds[i] ?? string.Empty;
+        }
+
+        var watches = document.CellWatches ?? [];
+        for (var i = 0; i < Cells.Count && i < watches.Count; i++)
+        {
+            Cells[i].Cell.WatchValue = watches[i]?.Trim() ?? string.Empty;
         }
 
         foreach (var cell in Cells)
@@ -332,6 +346,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
             await _engine.ConnectAsync();
             if (Definition.PollingEnabled)
             {
+                _watchPauseNote = null;
                 _engine.StartPolling();
             }
         }
@@ -357,6 +372,7 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
     {
         CommitUiToModels();
         ApplyEngineConfiguration();
+        _watchPauseNote = null;
         _engine.StartPolling();
         RefreshStatus();
     }
@@ -413,6 +429,53 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         var formats = Cells.Select(c => c.Cell.Format).ToList();
         var head = RegisterGroupLayout.HeadIndex(formats, cell.Cell.Index, Definition.RegisterStride);
         return head >= 0 && head < Cells.Count ? Cells[head] : cell;
+    }
+
+    private IEnumerable<RegisterCellViewModel> SelectedHeads()
+    {
+        var targets = Cells.Where(c => c.IsSelected).ToList();
+        if (targets.Count == 0 && SelectedCell is not null)
+        {
+            targets.Add(SelectedCell);
+        }
+
+        var seen = new HashSet<int>();
+        foreach (var cell in targets)
+        {
+            var head = GroupHead(cell);
+            if (head is null || !seen.Add(head.Cell.Index))
+            {
+                continue;
+            }
+
+            yield return head;
+        }
+    }
+
+    private void OnWatchHit(object? sender, RegisterWatchHit hit)
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (hit.StoppedPolling)
+            {
+                _watchPauseNote = WatchPauseNote(hit);
+                RefreshStatus();
+            }
+
+            WatchMatched?.Invoke(this, hit);
+        });
+    }
+
+    private static string WatchPauseNote(RegisterWatchHit hit)
+    {
+        if (hit.Matches.Count == 1)
+        {
+            var match = hit.Matches[0];
+            var who = string.IsNullOrWhiteSpace(match.Name) ? $"address {match.Address}" : match.Name;
+            return $"Watch: {who} is {match.DisplayValue}. Polling paused.";
+        }
+
+        return $"Watch: {hit.Matches.Count} registers matched. Polling paused.";
     }
 
     /// <summary>
@@ -516,14 +579,40 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
             out registers);
     }
 
-    public void SetCellFormat(DisplayFormat format)
+    public void SetWatchValue(string? value)
     {
-        var targets = Cells.Where(c => c.IsSelected).ToList();
-        if (targets.Count == 0 && SelectedCell is not null)
+        var watch = value?.Trim() ?? string.Empty;
+        if (watch is "—" or "-")
         {
-            targets.Add(SelectedCell);
+            watch = string.Empty;
         }
 
+        foreach (var head in SelectedHeads())
+        {
+            head.Cell.WatchValue = watch;
+        }
+    }
+
+    public string CurrentWatchText()
+    {
+        var cell = GroupHead(SelectedCell) ?? SelectedCell;
+        if (cell is null)
+        {
+            return string.Empty;
+        }
+
+        if (!string.IsNullOrWhiteSpace(cell.Cell.WatchValue))
+        {
+            return cell.Cell.WatchValue;
+        }
+
+        var shown = cell.DisplayValue;
+        return shown is null or "" or "—" or "-" ? string.Empty : shown;
+    }
+
+    public void SetCellFormat(DisplayFormat format)
+    {
+        var targets = SelectedHeads().ToList();
         if (targets.Count == 0)
         {
             return;
@@ -585,7 +674,40 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
         }
     }
 
-    public async ValueTask DisposeAsync() => await _engine.DisposeAsync();
+    public async ValueTask DisposeAsync()
+    {
+        _statsTimer?.Stop();
+        await _engine.DisposeAsync();
+    }
+
+    private void EnsureStatsTimer()
+    {
+        if (_engine.IsConnected)
+        {
+            if (_statsTimer is null)
+            {
+                _statsTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+                _statsTimer.Tick += (_, _) => UpdateStatsText();
+            }
+
+            if (!_statsTimer.IsEnabled)
+            {
+                _statsTimer.Start();
+            }
+
+            return;
+        }
+
+        _statsTimer?.Stop();
+    }
+
+    private void UpdateStatsText()
+    {
+        StatsText =
+            $"Conn {PollEngine.FormatElapsed(_engine.ConnectionTime)}  " +
+            $"Run {PollEngine.FormatElapsed(_engine.RunTime)}  " +
+            $"Tx {_engine.TxCount}  Err {_engine.ErrorCount}  {_engine.LastDuration.TotalMilliseconds:0} ms";
+    }
 
     private void PushConnectionFromUi()
     {
@@ -809,8 +931,9 @@ public partial class PollDocumentViewModel : ViewModelBase, IAsyncDisposable
             ? "Disconnected"
             : _engine.IsPolling
                 ? "Polling"
-                : "Connected (idle)";
-        StatsText = $"Tx {_engine.TxCount}  Err {_engine.ErrorCount}  {_engine.LastDuration.TotalMilliseconds:0} ms";
+                : _watchPauseNote ?? "Connected (idle)";
+        UpdateStatsText();
+        EnsureStatsTimer();
         ConnectionSummary = Connection.Summarize();
         OnPropertyChanged(nameof(CanEditConnection));
         UpdateTitle();

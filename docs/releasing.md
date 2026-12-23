@@ -6,7 +6,7 @@ How Modbus Monitor versions ship. Prefer a PR into `main`, then tag from `main` 
 
 | Field | Location |
 |-------|----------|
-| `Version` / `AssemblyVersion` / `FileVersion` / `InformationalVersion` | [`Directory.Build.props`](../Directory.Build.props) |
+| `Version` (and `AssemblyVersion` / `FileVersion` / `InformationalVersion` when set) | [`Directory.Build.props`](../Directory.Build.props) |
 | Human-readable notes | [`CHANGELOG.md`](../CHANGELOG.md) |
 | About box | Reads `AssemblyInformationalVersion` (same as `Version`) |
 | In-app Help (F1) | Embeds [`user-manual.md`](user-manual.md) + `images/` via Avalonia resources — edit the docs files, not a separate copy |
@@ -31,6 +31,7 @@ Bump **all** version properties in `Directory.Build.props` together. Use [Semant
 
    ```powershell
    ./scripts/publish.ps1
+   ./scripts/build-installer.ps1
    ```
 6. Open a PR into `main` (ready for review). Merge after CI is green.
 7. After merge, create an annotated tag on `main` and push it:
@@ -42,7 +43,7 @@ Bump **all** version properties in `Directory.Build.props` together. Use [Semant
    git push origin vX.Y.Z
    ```
 
-Pushing `v*` triggers [`.github/workflows/release.yml`](../.github/workflows/release.yml), which builds Release, runs MSTest, publishes `win-x64` / `linux-x64` single-file binaries, and creates a GitHub Release with those artifacts.
+Pushing `v*` triggers [`.github/workflows/release.yml`](../.github/workflows/release.yml), which builds Release, runs MSTest, publishes `win-x64` / `linux-x64` single-file binaries, builds the Windows installer, and creates a GitHub Release with those artifacts.
 
 ## Manual GitHub Release (fallback)
 
@@ -50,9 +51,14 @@ If Actions cannot run, publish locally and attach binaries:
 
 ```powershell
 ./scripts/publish.ps1
+./scripts/build-installer.ps1
 ```
 
-Upload `artifacts/publish/win-x64/ModbusMonitor.App.exe` and `artifacts/publish/linux-x64/ModbusMonitor.App` to a GitHub Release named `vX.Y.Z`, pasting the matching `CHANGELOG.md` section as the release body.
+Upload these assets to a GitHub Release named `vX.Y.Z`, pasting the matching `CHANGELOG.md` section as the release body:
+
+- `ModbusMonitor-win-x64.exe` (from `artifacts/publish/win-x64/ModbusMonitor.App.exe`)
+- `ModbusMonitor-linux-x64` (from `artifacts/publish/linux-x64/ModbusMonitor.App`)
+- `ModbusMonitor-Setup-<version>.exe` (from `artifacts/installer/`)
 
 ## Signing
 

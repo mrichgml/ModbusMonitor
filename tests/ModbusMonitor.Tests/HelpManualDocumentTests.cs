@@ -39,6 +39,7 @@ public sealed class HelpManualDocumentTests
         StringAssert.Contains(prepared, "](avares://ModbusMonitor.App/Assets/Help/images/01-first-launch.png)");
         StringAssert.Contains(prepared, "See publishing.md for details.");
         Assert.IsFalse(prepared.Contains("](publishing.md)", StringComparison.Ordinal));
+        StringAssert.Contains(prepared, "[Getting started](#1-getting-started)");
     }
 
     [TestMethod]
@@ -71,10 +72,13 @@ public sealed class HelpManualDocumentTests
 
         Assert.IsTrue(topics.Count >= 10, $"Expected many topics, got {topics.Count}");
         Assert.IsTrue(topics.Any(t => t.Title.Contains("Getting started", StringComparison.Ordinal)));
+        Assert.IsTrue(topics.Any(t => t.Title.Contains("Keyboard shortcuts", StringComparison.Ordinal)));
         Assert.IsTrue(topics.Any(t => t.Markdown.Contains("avares://ModbusMonitor.App/Assets/Help/images/", StringComparison.Ordinal)));
+        StringAssert.Contains(raw, "Help → Contents");
 
         var full = HelpManualDocument.BuildFullManual(topics);
         Assert.IsTrue(full.Length > 1000);
+        StringAssert.Contains(full, "MIT License");
     }
 
     private static string FindRepoRoot()
@@ -83,7 +87,10 @@ public sealed class HelpManualDocumentTests
         while (dir is not null)
         {
             if (File.Exists(Path.Combine(dir.FullName, "ModbusMonitor.slnx")))
+            {
                 return dir.FullName;
+            }
+
             dir = dir.Parent;
         }
 

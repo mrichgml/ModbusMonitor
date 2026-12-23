@@ -28,11 +28,15 @@ public partial class HelpWindow : Window
             _allTopics.Clear();
             _allTopics.Add(new TopicItem("Full manual", HelpManualDocument.BuildFullManual(topics)));
             foreach (var topic in topics)
+            {
                 _allTopics.Add(new TopicItem(topic.Title, topic.Markdown));
+            }
 
             ApplyFilter(string.Empty);
             if (TopicList.ItemCount > 0)
+            {
                 TopicList.SelectedIndex = 0;
+            }
 
             var version = HelpManualLoader.TryGetInformationalVersion();
             VersionText.Text = string.IsNullOrWhiteSpace(version)
@@ -81,13 +85,17 @@ public partial class HelpWindow : Window
         }
 
         if (TopicList.ItemCount > 0)
+        {
             TopicList.SelectedIndex = 0;
+        }
     }
 
     private void OnTopicSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (TopicList.SelectedItem is TopicItem item)
+        {
             Viewer.Markdown = item.Markdown;
+        }
     }
 
     private void OnClose(object? sender, RoutedEventArgs e) => Close();

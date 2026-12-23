@@ -16,6 +16,7 @@ public partial class CellPropertiesViewModel : ViewModelBase
         Scale = (decimal)cell.Cell.Scale;
         Offset = (decimal)cell.Cell.Offset;
         LineColor = LineColorNameFromHex(cell.BackgroundHex);
+        WatchValue = cell.Cell.WatchValue;
     }
 
     public IReadOnlyList<DisplayFormat> Formats { get; } = DisplayFormatNames.AllNonBoolean;
@@ -30,6 +31,7 @@ public partial class CellPropertiesViewModel : ViewModelBase
     [ObservableProperty] private decimal _scale = 1;
     [ObservableProperty] private decimal _offset;
     [ObservableProperty] private string _lineColor = "Default";
+    [ObservableProperty] private string _watchValue = string.Empty;
 
     public event EventHandler<bool>? CloseRequested;
 
@@ -50,6 +52,8 @@ public partial class CellPropertiesViewModel : ViewModelBase
         cell.Scale = cell.Cell.Scale;
         cell.Offset = cell.Cell.Offset;
         cell.BackgroundHex = LineColorHexFromName(LineColor);
+        var watch = WatchValue?.Trim() ?? string.Empty;
+        cell.Cell.WatchValue = watch is "—" or "-" ? string.Empty : watch;
         cell.SyncFromModel();
     }
 

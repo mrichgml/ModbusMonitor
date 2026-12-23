@@ -1,0 +1,66 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusMonitor.App.ViewModels"
+        x:Class="ModbusMonitor.App.Views.AppearanceWindow"
+        x:DataType="vm:AppearanceViewModel"
+        Title="Appearance"
+        Width="560"
+        Height="640"
+        WindowStartupLocation="CenterOwner">
+  <Grid Margin="16" RowDefinitions="*,Auto">
+    <ScrollViewer>
+      <StackPanel Spacing="10">
+        <TextBlock TextWrapping="Wrap" Opacity="0.75"
+                   Text="Changes show immediately and are remembered the next time you start the app. Cancel restores the look from when this window opened. The choice is saved for this user, not inside the workspace file." />
+
+        <TextBlock Text="Style" Opacity="0.7" />
+        <ComboBox ItemsSource="{Binding StyleOptions}" SelectedItem="{Binding SelectedStyle}" HorizontalAlignment="Stretch" />
+
+        <TextBlock Text="Color theme" Opacity="0.7" />
+        <ComboBox ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}" HorizontalAlignment="Stretch" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="Edit colors…" Command="{Binding EditThemeCommand}" />
+          <Button Content="Delete theme" Command="{Binding DeleteThemeCommand}" />
+        </StackPanel>
+        <TextBlock TextWrapping="Wrap" Opacity="0.7"
+                   Text="Edit colors on a built-in theme saves a copy you can change. Delete removes one of your themes. OK keeps those edits; Cancel discards them." />
+
+        <Grid ColumnDefinitions="*,16,*">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Interface font" Opacity="0.7" />
+            <ComboBox ItemsSource="{Binding UiFonts}" SelectedItem="{Binding UiFont}" HorizontalAlignment="Stretch" />
+            <TextBlock Text="Interface size" Opacity="0.7" />
+            <NumericUpDown Value="{Binding UiFontSize}" Minimum="10" Maximum="22" Increment="1" FormatString="0" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="6">
+            <TextBlock Text="Register font" Opacity="0.7" />
+            <ComboBox ItemsSource="{Binding GridFonts}" SelectedItem="{Binding GridFont}" HorizontalAlignment="Stretch" />
+            <TextBlock Text="Register size" Opacity="0.7" />
+            <NumericUpDown Value="{Binding GridFontSize}" Minimum="10" Maximum="22" Increment="1" FormatString="0" />
+          </StackPanel>
+        </Grid>
+
+        <TextBlock Text="Register row density" Opacity="0.7" />
+        <ComboBox ItemsSource="{Binding DensityOptions}" SelectedItem="{Binding SelectedDensity}" HorizontalAlignment="Stretch" />
+
+        <Border Classes="card" Padding="12" Margin="0,8,0,0">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Preview" FontWeight="SemiBold" />
+            <TextBlock Text="Interface sample — The quick brown fox"
+                       FontFamily="{Binding UiFont}" FontSize="{Binding UiFontSize}" />
+            <TextBlock Text="40001    17653    F32 BE"
+                       FontFamily="{Binding GridFont}" FontSize="{Binding GridFontSize}" />
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="{Binding Feedback}" Foreground="#B00020" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="Reset" Command="{Binding ResetCommand}" Width="100" />
+      <Button Content="Cancel" Command="{Binding CancelCommand}" Width="100" />
+      <Button Content="OK" Command="{Binding AcceptCommand}" Classes="accent" Width="100" />
+    </StackPanel>
+  </Grid>
+</Window>

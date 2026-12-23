@@ -1,14 +1,17 @@
+using System.Text.RegularExpressions;
+
 namespace ModbusMonitor.Core.Help;
 
 /// <summary>
 /// Parses the shipped user-manual markdown into help topics for the in-app viewer.
 /// </summary>
-public static class HelpManualDocument
+public static partial class HelpManualDocument
 {
     public sealed record Topic(string Id, string Title, string Markdown);
 
     /// <summary>
-    /// Rewrites relative image links so Markdown.Avalonia can load Avalonia resources.
+    /// Rewrites relative image links so the help viewer can load Avalonia resources,
+    /// and drops repository-relative links that do not resolve inside the app.
     /// </summary>
     public static string PrepareForDisplay(string markdown, string assetPathRoot)
     {
@@ -16,19 +19,11 @@ public static class HelpManualDocument
         ArgumentException.ThrowIfNullOrWhiteSpace(assetPathRoot);
 
         var root = assetPathRoot.TrimEnd('/') + "/";
-        // ![alt](images/foo.png) → ![alt](avares://.../Assets/Help/images/foo.png)
-        var withImages = System.Text.RegularExpressions.Regex.Replace(
+        var withImages = ImageLink().Replace(
             markdown,
-            @"!\[([^\]]*)\]\((images/[^)\s]+)\)",
             m => $"![{m.Groups[1].Value}]({root}{m.Groups[2].Value})");
 
-        // Drop repo-only relative doc links; keep the visible label.
-        withImages = System.Text.RegularExpressions.Regex.Replace(
-            withImages,
-            @"\[([^\]]+)\]\((?!https?:|avares:|#)([^)]+)\)",
-            m => m.Groups[1].Value);
-
-        return withImages;
+        return RepoLink().Replace(withImages, m => m.Groups[1].Value);
     }
 
     public static IReadOnlyList<Topic> ParseTopics(string markdown)
@@ -43,12 +38,16 @@ public static class HelpManualDocument
         void Flush()
         {
             if (currentTitle is null && buffer.Count == 0)
+            {
                 return;
+            }
 
             var title = currentTitle ?? "Introduction";
             var body = string.Join('\n', buffer).Trim();
             if (string.IsNullOrWhiteSpace(body) && currentTitle is null)
+            {
                 return;
+            }
 
             var markdownBody = currentTitle is null
                 ? body
@@ -67,9 +66,10 @@ public static class HelpManualDocument
                 continue;
             }
 
-            // Skip the top-level H1 from the topic bodies; the window title covers it.
             if (currentTitle is null && line.StartsWith("# ", StringComparison.Ordinal))
+            {
                 continue;
+            }
 
             buffer.Add(line);
         }
@@ -77,7 +77,9 @@ public static class HelpManualDocument
         Flush();
 
         if (topics.Count == 0)
+        {
             topics.Add(new Topic("manual", "User manual", markdown.Trim()));
+        }
 
         return topics;
     }
@@ -95,7 +97,16 @@ public static class HelpManualDocument
             .ToArray();
         var slug = new string(chars);
         while (slug.Contains("--", StringComparison.Ordinal))
+        {
             slug = slug.Replace("--", "-", StringComparison.Ordinal);
+        }
+
         return slug.Trim('-');
     }
+
+    [GeneratedRegex(@"!\[([^\]]*)\]\((images/[^)\s]+)\)")]
+    private static partial Regex ImageLink();
+
+    [GeneratedRegex(@"\[([^\]]+)\]\((?!https?:|avares:|#)([^)]+)\)")]
+    private static partial Regex RepoLink();
 }

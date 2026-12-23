@@ -10,6 +10,6 @@ public sealed class ConditionalColorRule
 
     public double? Max { get; set; }
 
-    /// <summary>CSS-like hex color, e.g. #B00020.</summary>
-    public string Foreground { get; set; } = "#1A1A1A";
+    /// <summary>CSS-like hex color, e.g. #B00020. Empty uses the theme text color.</summary>
+    public string Foreground { get; set; } = string.Empty;
 }

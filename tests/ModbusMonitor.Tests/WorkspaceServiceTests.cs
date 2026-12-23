@@ -41,6 +41,7 @@ public sealed class WorkspaceServiceTests
                         CellScales = [0.1, 1],
                         CellOffsets = [0, 5],
                         CellBackgrounds = ["#FFF3B0", ""],
+                        CellWatches = ["42", ""],
                         IsFloating = true
                     }
                 ]
@@ -57,6 +58,8 @@ public sealed class WorkspaceServiceTests
             Assert.AreEqual(0.1, loaded.Documents[0].CellScales[0]);
             Assert.AreEqual(5, loaded.Documents[0].CellOffsets[1]);
             Assert.AreEqual("#FFF3B0", loaded.Documents[0].CellBackgrounds[0]);
+            Assert.AreEqual("42", loaded.Documents[0].CellWatches[0]);
+            Assert.AreEqual(string.Empty, loaded.Documents[0].CellWatches[1]);
             Assert.IsTrue(loaded.Documents[0].IsFloating);
         }
         finally
@@ -91,6 +94,7 @@ public sealed class WorkspaceServiceTests
             Assert.AreEqual(1, loaded.Documents.Count);
             Assert.IsFalse(loaded.Documents[0].IsFloating);
             Assert.AreEqual(0, loaded.Documents[0].CellBackgrounds.Count);
+            Assert.AreEqual(0, loaded.Documents[0].CellWatches.Count);
         }
         finally
         {

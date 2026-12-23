@@ -1,5 +1,7 @@
 # Modbus Monitor
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/mrichardsons)
+
 Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Avalonia**.  
 **Each MDI window owns its own connection** (serial port, host/port, or slave ID), so you can poll different links and devices side by side.
 
@@ -12,7 +14,7 @@ Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Aval
 | Per-window Modbus connection | Done |
 | TCP / UDP / Serial RTU & ASCII | Done |
 | RTU/ASCII over TCP/UDP | Done |
-| Periodic polling (scan rate) | Done |
+| Periodic polling (scan rate, connection time, run time) | Done |
 | FC 01–04 read, 05/06/15/16 write | Done |
 | Display formats (U16/S16/Hex/Float32/Int32/…) | Done |
 | Multi-column register groups (1–8) | Done |
@@ -22,10 +24,14 @@ Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Aval
 | Real-time charting | Done |
 | CSV data logging | Done |
 | Conditional colors / value names | Done |
+| Watch a value and pause polling | Done |
 | Modbus/TCP Security (TLS) | Done |
 | Enron/Daniel 32-bit mode | Done |
-| Help / grid export & print | Done (F1 embeds user manual) |
+| Help / grid export & print | Done (F1 opens the user manual) |
+| Appearance (theme, custom colors, fonts, classic/modern) | Done |
 | Single-file publish (win/linux) | Done |
+| Windows installer (upgrades a previous install) | Done |
+| Update check with a link to a newer release | Done |
 
 ## Requirements
 
@@ -53,7 +59,13 @@ Publish single-file self-contained builds (`win-x64` + `linux-x64`):
 ./scripts/publish.ps1
 ```
 
-See [docs/publishing.md](docs/publishing.md) and [docs/releasing.md](docs/releasing.md).
+See [docs/publishing.md](docs/publishing.md).
+
+Windows installer (installs over a previous copy):
+
+```powershell
+./scripts/build-installer.ps1
+```
 
 ## Quick start
 
@@ -75,10 +87,11 @@ Open source under the [MIT License](LICENSE).
 - [Issues / backlog](docs/issues.md)
 - [Features & roadmap](docs/features.md)
 - [Manual tests](docs/manual-tests.md) — UI / dogfood cases MSTest cannot cover
-- [Publishing](docs/publishing.md)
+- [Publishing](docs/publishing.md) — single-file builds and the Windows installer
 - [Releasing](docs/releasing.md)
 - [Changelog](CHANGELOG.md)
 - [Slave simulator](docs/simulator.md)
+- [Threat analysis and risk assessment](docs/tara.md) — assets, threats, and mitigations for the desktop app
 
 ## Solution layout
 
@@ -90,3 +103,6 @@ src/ModbusMonitor.Simulator.Core  Simulator host, config, datastore setup
 tests/ModbusMonitor.Tests         MSTest unit tests
 docs/                             Progress, issues, design notes
 ```
+
+## Support
+If you find this useful, you can [buy me a coffee](https://buymeacoffee.com/mrichardsons) ☕

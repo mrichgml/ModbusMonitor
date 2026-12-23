@@ -37,14 +37,20 @@ public sealed class RegisterCell
     /// </summary>
     public string FormattedValue { get; set; } = "—";
 
-    /// <summary>Resolved foreground hex for conditional colors.</summary>
-    public string ForegroundHex { get; set; } = "#1A1A1A";
+    /// <summary>Resolved foreground hex for conditional colors. Empty uses the theme text color.</summary>
+    public string ForegroundHex { get; set; } = string.Empty;
 
     /// <summary>
     /// Optional row/register highlight (empty = default grid background).
     /// Independent of value-based <see cref="ForegroundHex"/> rules.
     /// </summary>
     public string BackgroundHex { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Value to watch for, compared with the displayed reading. Empty means no watch.
+    /// A match pauses polling; the watch stays set.
+    /// </summary>
+    public string WatchValue { get; set; } = string.Empty;
 
     public bool HasError { get; set; }
 

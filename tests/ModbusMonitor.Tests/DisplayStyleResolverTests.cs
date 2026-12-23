@@ -26,4 +26,15 @@ public sealed class DisplayStyleResolverTests
         ]);
         Assert.AreEqual("#B00020", color);
     }
+
+    [TestMethod]
+    public void No_Color_Rule_Uses_Theme_Foreground()
+    {
+        Assert.AreEqual(string.Empty, DisplayStyleResolver.ResolveForeground(0, null));
+        Assert.AreEqual(string.Empty, DisplayStyleResolver.ResolveForeground(0, []));
+        Assert.IsTrue(DisplayStyleResolver.UsesThemeForeground(null));
+        Assert.IsTrue(DisplayStyleResolver.UsesThemeForeground(""));
+        Assert.IsTrue(DisplayStyleResolver.UsesThemeForeground("#1A1A1A"));
+        Assert.IsFalse(DisplayStyleResolver.UsesThemeForeground("#B00020"));
+    }
 }

@@ -7,21 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.1.0] — 2026-12-08
-
 ### Added
 
-- In-app help system (F1 / Help → Contents…) embeds `docs/user-manual.md` with chapter list, filter, screenshots, and selectable markdown rendering
-- MSTest coverage for help-manual parsing and image-path rewriting
+- Help → Contents and F1 open the shipped user manual inside the app
+- Windows installer that upgrades a previous install
+- In-app check for a newer GitHub release, with a status-bar link
+- Buy Me a Coffee funding link
+- Cybersecurity TARA for the desktop app
 - CI and Release GitHub Actions; Keep a Changelog; `docs/releasing.md`
 
-### Changed
+## [1.0.0] — 2026-12-16
 
-- Help window upgraded from a short shortcut sheet to the full user manual
-
-## [1.0.0] — 2026-12-08
-
-First public open-source release (MIT).
+First public open-source release (MIT). Tag `v1.0.0` points at themes, watch, clocks, and stale-reply skip.
 
 ### Added
 
@@ -34,10 +31,12 @@ First public open-source release (MIT).
 - Workspace save/load (`.mmws`) with docked vs floating restoration
 - Address scan, slave scan, real-time charting
 - Built-in multi-tab Modbus slave simulator (patterns, bind conflict checks)
+- Appearance themes, custom colors, fonts, classic/modern style
+- Watch a register value and pause polling
+- Connection time and run time on the poll toolbar
 - Single-file self-contained publish for `win-x64` and `linux-x64`
 - MSTest unit and loopback integration tests
-- User manual, architecture, publishing, and release documentation
+- User manual, architecture, and publishing documentation
 
-[Unreleased]: https://github.com/mrichgml/ModbusMonitor/compare/v1.1.0...HEAD
-[1.1.0]: https://github.com/mrichgml/ModbusMonitor/releases/tag/v1.1.0
+[Unreleased]: https://github.com/mrichgml/ModbusMonitor/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/mrichgml/ModbusMonitor/releases/tag/v1.0.0

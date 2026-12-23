@@ -9,7 +9,7 @@
   <ItemGroup>
     <Folder Include="Models\" />
     <AvaloniaResource Include="Assets\**" />
-    <!-- Single source of truth: docs/user-manual.md (+ screenshots) embedded for F1 Help. -->
+    <!-- Single source of truth: docs/user-manual.md and its screenshots, embedded for Help → Contents. -->
     <AvaloniaResource Include="..\..\docs\user-manual.md" Link="Assets\Help\user-manual.md" />
     <AvaloniaResource Include="..\..\docs\images\*" Link="Assets\Help\images\%(Filename)%(Extension)" />
   </ItemGroup>
