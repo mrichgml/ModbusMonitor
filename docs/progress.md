@@ -2,6 +2,17 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-12-23 — Release 1.1.0
+
+### Delivered
+
+- Product version is `1.1.0` in `Directory.Build.props`
+- Changelog section for the merged help, installer, update check, funding link, TARA, and ship workflows
+- GitHub Release assets: Windows installer plus `win-x64` and `linux-x64` single-file builds
+
+---
+
+
 ## 2026-12-23 — TARA help description
 
 ### Delivered
