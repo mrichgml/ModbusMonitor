@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-12-23
+
 ### Fixed
 
 - Help headings and contents links use the active theme colors, including Midnight and other dark themes
@@ -49,6 +51,7 @@ First public open-source release (MIT). Tag `v1.0.0` points at themes, watch, cl
 - MSTest unit and loopback integration tests
 - User manual, architecture, and publishing documentation
 
-[Unreleased]: https://github.com/mrichgml/ModbusMonitor/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/mrichgml/ModbusMonitor/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/mrichgml/ModbusMonitor/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/mrichgml/ModbusMonitor/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/mrichgml/ModbusMonitor/releases/tag/v1.0.0

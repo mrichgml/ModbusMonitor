@@ -2,6 +2,17 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-12-23 — Release 1.1.1
+
+### Delivered
+
+- Product version is `1.1.1` in `Directory.Build.props`
+- Changelog section for the help heading colors and contents-link crash fix
+- GitHub Release assets: Windows installer plus `win-x64` and `linux-x64` single-file builds
+
+---
+
+
 ## 2026-12-23 — Help headings follow the theme
 
 ### Delivered

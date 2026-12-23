@@ -8,7 +8,7 @@ SetCompressor /SOLID lzma
 !include "LogicLib.nsh"
 
 !ifndef PRODUCT_VERSION
-  !define PRODUCT_VERSION "1.1.0"
+  !define PRODUCT_VERSION "1.1.1"
 !endif
 
 !define PRODUCT_NAME "Modbus Monitor"
