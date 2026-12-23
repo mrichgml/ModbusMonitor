@@ -30,6 +30,7 @@ ModbusMonitor.Tests ──► Core + Simulator.Core
 | `WorkspaceService` | JSON `.mmws` persistence |
 | `AppearanceSettings` / `AppearanceStore` | Per-user theme, custom palettes, fonts and density in `%AppData%/ModbusMonitor/appearance.json` (not the workspace). Built-in palettes stay fixed; **Edit colors** stores a `CustomTheme` copy |
 | `ReleaseCatalog` | Reads the latest GitHub release and accepts only links on this project's release pages and installer downloads |
+| `HelpManualDocument` / `HelpLink` | Splits the embedded user manual into help topics, maps `#heading` links to those topics, and classifies help hyperlinks so fragments stay in the app |
 
 ### App (UI)
 

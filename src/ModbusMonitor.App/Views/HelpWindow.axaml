@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:md="https://github.com/whistyun/Markdown.Avalonia.Tight"
+        xmlns:ctxt="clr-namespace:ColorTextBlock.Avalonia;assembly=ColorTextBlock.Avalonia"
         x:Class="ModbusMonitor.App.Views.HelpWindow"
         Title="ModbusMonitor Help"
         Width="960" Height="640"
@@ -27,7 +28,45 @@
       <md:MarkdownScrollViewer x:Name="Viewer"
                                Grid.Column="2"
                                AssetPathRoot="avares://ModbusMonitor.App/Assets/Help"
-                               SelectionEnabled="True" />
+                               SelectionEnabled="True">
+        <!-- Viewer styles override Markdown.Avalonia defaults, which keep headings
+             and links on dark colours that disappear on Midnight and other dark themes. -->
+        <md:MarkdownScrollViewer.Styles>
+          <Style Selector="ctxt|CTextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AppText}" />
+          </Style>
+          <Style Selector="ctxt|CTextBlock.Heading1">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+          </Style>
+          <Style Selector="ctxt|CTextBlock.Heading2">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+          </Style>
+          <Style Selector="ctxt|CTextBlock.Heading3">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+          </Style>
+          <Style Selector="ctxt|CTextBlock.Heading4">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+          </Style>
+          <Style Selector="ctxt|CTextBlock.Heading5">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+          </Style>
+          <Style Selector="ctxt|CTextBlock.Heading6">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+          </Style>
+          <Style Selector="ctxt|CHyperlink">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccent}" />
+          </Style>
+          <Style Selector="ctxt|CHyperlink:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentMuted}" />
+          </Style>
+        </md:MarkdownScrollViewer.Styles>
+      </md:MarkdownScrollViewer>
     </Grid>
   </DockPanel>
 </Window>

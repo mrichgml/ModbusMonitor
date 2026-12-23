@@ -1,5 +1,10 @@
+using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using ColorTextBlock.Avalonia;
+using Markdown.Avalonia;
 using ModbusMonitor.App.Help;
 using ModbusMonitor.Core.Help;
 
@@ -13,10 +18,24 @@ public partial class HelpWindow : Window
     }
 
     private readonly List<TopicItem> _allTopics = [];
+    private IReadOnlyList<HelpManualDocument.Topic> _manualTopics = [];
+    private readonly HelpHyperlinkCommand _linkCommand;
 
     public HelpWindow()
     {
         InitializeComponent();
+        _linkCommand = new HelpHyperlinkCommand(OnHelpLink);
+        if (Viewer.Engine is Markdown.Avalonia.Markdown engine)
+        {
+            engine.HyperlinkCommand = _linkCommand;
+        }
+        else
+        {
+            Viewer.Engine.GetType()
+                .GetProperty("HyperlinkCommand")
+                ?.SetValue(Viewer.Engine, _linkCommand);
+        }
+
         LoadManual();
     }
 
@@ -25,6 +44,7 @@ public partial class HelpWindow : Window
         try
         {
             var (_, topics) = HelpManualLoader.Load();
+            _manualTopics = topics;
             _allTopics.Clear();
             _allTopics.Add(new TopicItem("Full manual", HelpManualDocument.BuildFullManual(topics)));
             foreach (var topic in topics)
@@ -95,6 +115,127 @@ public partial class HelpWindow : Window
         if (TopicList.SelectedItem is TopicItem item)
         {
             Viewer.Markdown = item.Markdown;
+        }
+    }
+
+    private void OnHelpLink(string url)
+    {
+        var target = HelpLink.Parse(url);
+        switch (target.Kind)
+        {
+            case HelpLink.TargetKind.Fragment:
+                NavigateToFragment(target.Value);
+                break;
+            case HelpLink.TargetKind.ExternalHttp:
+                OpenExternal(target.Value);
+                break;
+        }
+    }
+
+    private void NavigateToFragment(string fragment)
+    {
+        var current = (TopicList.SelectedItem as TopicItem)?.Markdown ?? Viewer.Markdown ?? string.Empty;
+        if (HelpManualDocument.ContainsHeading(current, fragment))
+        {
+            ScrollToHeading(fragment);
+            return;
+        }
+
+        var topic = HelpManualDocument.FindTopicByFragment(_manualTopics, fragment)
+                    ?? HelpManualDocument.FindTopicContainingHeading(_manualTopics, fragment);
+        if (topic is null)
+        {
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(FilterBox.Text))
+        {
+            FilterBox.Text = string.Empty;
+        }
+
+        var item = _allTopics.FirstOrDefault(t => t.Title == topic.Title);
+        if (item is null)
+        {
+            return;
+        }
+
+        if (!ReferenceEquals(TopicList.SelectedItem, item))
+        {
+            TopicList.SelectedItem = item;
+        }
+        else
+        {
+            Viewer.Markdown = item.Markdown;
+        }
+
+        ScrollToHeading(fragment);
+    }
+
+    private void ScrollToHeading(string fragment)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            var heading = FindHeading(fragment);
+            heading?.BringIntoView();
+        }, DispatcherPriority.Loaded);
+    }
+
+    private CTextBlock? FindHeading(string fragment)
+    {
+        var slug = HelpManualDocument.Slugify(fragment.TrimStart('#'));
+        foreach (var block in Viewer.GetVisualDescendants().OfType<CTextBlock>())
+        {
+            if (!IsHeading(block))
+            {
+                continue;
+            }
+
+            var text = block.Text ?? string.Empty;
+            if (string.Equals(HelpManualDocument.Slugify(text), slug, StringComparison.OrdinalIgnoreCase))
+            {
+                return block;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsHeading(CTextBlock block) =>
+        block.Classes.Contains("Heading1") ||
+        block.Classes.Contains("Heading2") ||
+        block.Classes.Contains("Heading3") ||
+        block.Classes.Contains("Heading4") ||
+        block.Classes.Contains("Heading5") ||
+        block.Classes.Contains("Heading6");
+
+    private static void OpenExternal(string url)
+    {
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = url,
+                    UseShellExecute = true
+                });
+                return;
+            }
+
+            if (OperatingSystem.IsLinux())
+            {
+                Process.Start("xdg-open", url);
+                return;
+            }
+
+            if (OperatingSystem.IsMacOS())
+            {
+                Process.Start("open", url);
+            }
+        }
+        catch (Exception)
+        {
+            // Ignore a missing browser or handler; help stays open.
         }
     }
 
