@@ -11,6 +11,7 @@ using Avalonia.VisualTree;
 using ModbusMonitor.App.Simulator.ViewModels;
 using ModbusMonitor.App.Simulator.Views;
 using ModbusMonitor.App.ViewModels;
+using ModbusMonitor.Core.Appearance;
 using ModbusMonitor.Core.Enums;
 using ModbusMonitor.Core.Export;
 
@@ -729,6 +730,13 @@ public partial class MainWindow : Window
 
     private void OnExit(object? sender, RoutedEventArgs e) => Close();
 
+    private async void OnAppearance(object? sender, RoutedEventArgs e)
+    {
+        var editor = new AppearanceViewModel(AppearanceStore.Load());
+        var window = new AppearanceWindow(editor);
+        await window.ShowDialog<bool>(this);
+    }
+
     private async void OnDisplayStyles(object? sender, RoutedEventArgs e)
     {
         if (Vm?.ActiveDocument is null)
@@ -883,4 +891,22 @@ public partial class MainWindow : Window
             Vm.ActiveDocument.RefreshSelectedCell();
         }
     }
+
+    private async void OnWatchValue(object? sender, RoutedEventArgs e)
+    {
+        if (Vm?.ActiveDocument is not { } document || document.SelectedCell is not { } selected)
+        {
+            return;
+        }
+
+        var address = (document.GroupHead(selected) ?? selected).Address;
+        var window = new WatchValueWindow(address, document.CurrentWatchText());
+        if (await window.ShowDialog<bool>(this))
+        {
+            document.SetWatchValue(window.Result);
+        }
+    }
+
+    private void OnClearWatch(object? sender, RoutedEventArgs e) =>
+        Vm?.ActiveDocument?.SetWatchValue(string.Empty);
 }

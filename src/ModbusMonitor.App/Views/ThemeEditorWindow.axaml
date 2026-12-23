@@ -1,0 +1,52 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusMonitor.App.ViewModels"
+        x:Class="ModbusMonitor.App.Views.ThemeEditorWindow"
+        x:DataType="vm:ThemeEditorViewModel"
+        Title="{Binding Title}"
+        Width="520"
+        Height="680"
+        WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <Style Selector="TextBox.error">
+      <Setter Property="BorderBrush" Value="#B00020" />
+    </Style>
+  </Window.Styles>
+  <Grid Margin="16" RowDefinitions="Auto,Auto,*,Auto,Auto">
+    <StackPanel Spacing="6">
+      <TextBlock TextWrapping="Wrap" Opacity="0.75"
+                 Text="Colors update the app as you type. Saving adds the theme to the Appearance list. Appearance OK keeps it; Appearance Cancel discards it with the other changes from that window." />
+      <TextBlock Text="Name" Opacity="0.7" />
+      <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+      <CheckBox Content="Dark window chrome" IsChecked="{Binding IsDark}" Margin="0,4,0,0" />
+      <TextBlock Text="Colors use #RGB or #RRGGBB." Opacity="0.7" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="2" Margin="0,12,0,0">
+      <ItemsControl ItemsSource="{Binding Colors}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ThemeColorRowViewModel">
+            <StackPanel Spacing="4" Margin="0,0,0,6">
+              <TextBlock Text="{Binding GroupHeader}" FontWeight="SemiBold" Margin="0,8,0,2"
+                         IsVisible="{Binding HasGroupHeader}" />
+              <Grid ColumnDefinitions="*,120,32" ColumnSpacing="8">
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                <TextBox Grid.Column="1" Text="{Binding Hex, UpdateSourceTrigger=PropertyChanged}" Classes.error="{Binding HasError}"
+                         FontFamily="Consolas, Courier New, monospace" />
+                <Border Grid.Column="2" Width="28" Height="28" Background="{Binding Swatch}"
+                        BorderBrush="{DynamicResource AppBorder}" BorderThickness="1" VerticalAlignment="Center" />
+              </Grid>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <TextBlock Grid.Row="3" Text="{Binding Feedback}" Foreground="#B00020" TextWrapping="Wrap" Margin="0,8,0,0" />
+
+    <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" Width="140" />
+      <Button Content="{Binding SaveLabel}" Command="{Binding SaveCommand}" Classes="accent" MinWidth="160" />
+    </StackPanel>
+  </Grid>
+</Window>

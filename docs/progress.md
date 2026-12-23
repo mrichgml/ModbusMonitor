@@ -2,6 +2,94 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-12-16 — Connect and Disconnect show the session state
+
+### Delivered
+
+- **Connect** is blue while the tab is disconnected, and **Disconnect** is faded
+- After the session is up, **Disconnect** is blue and **Connect** fades
+- Both buttons stay clickable
+
+---
+
+
+## 2026-12-16 — Connection time and run time
+
+### Delivered
+
+- The poll toolbar shows **Conn** (time since connect) and **Run** (time polling has been active) next to Tx, errors and the last response time
+- Both clocks advance once a second while the tab is connected. Run pauses when polling stops and continues when it starts again
+- Disconnect freezes the times. The next connect starts them from zero
+
+---
+
+
+## 2026-12-16 — Late replies from a paused server
+
+### Delivered
+
+- Modbus TCP skips a response whose transaction id is older than the request and keeps reading until the current reply arrives or the read times out
+- Pausing the server in a debugger no longer leaves polling stuck on "expected transaction ID" errors. The connection stays open
+- A transaction-id error that still surfaces says the server answered an older request
+
+---
+
+
+## 2026-12-16 — Watch a register value
+
+### Delivered
+
+- **Display → Watch value…**, cell properties (F2), or the grid right-click menu sets a value to watch
+- When a successful read matches, polling pauses, the connection stays open, and a message names the address and value
+- The watch stays armed and is saved in the workspace. **Read once** reports a match without starting the poll loop
+- The watch is stored on the group head for 32-bit and 64-bit values
+
+---
+
+
+## 2026-12-16 — Midnight value text contrast
+
+### Delivered
+
+- Register values with no color rule use the theme text color
+- The old default `#1A1A1A` no longer forces near-black digits on Midnight
+
+---
+
+
+## 2026-12-16 — Editable color themes
+
+### Delivered
+
+- **View → Appearance → Edit colors…** copies a built-in theme or updates one you already saved
+- Each color is a hex value and the app repaints while the editor is open
+- Custom themes are stored in `appearance.json` with the other appearance settings. Built-in themes stay unchanged
+- **Delete theme** removes a saved theme. Appearance **Cancel** discards theme edits from that visit
+
+---
+
+
+## 2026-12-16 — Appearance: themes, fonts, classic and modern
+
+### Delivered
+
+- **View → Appearance…** sets color theme (Steel, Paper, Forest, High contrast, Midnight), classic or modern corners, interface and register fonts, and row density
+- Choices apply immediately, persist in `%AppData%\ModbusMonitor\appearance.json`, and are not part of the workspace
+- Cancel restores the look from when the dialog opened; Reset returns the steel classic defaults
+
+---
+
+
+## 2026-12-16 — Register format on the grid context menu
+
+### Delivered
+
+- Right-click a register cell → **Format** (same 16/32/64 choices as the Display menu)
+- The click selects that cell first, so the format applies to the register under the pointer
+
+---
+
+
 ## 2026-11-29 — Multi-word formats act as one register group
 
 ### Delivered

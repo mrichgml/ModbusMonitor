@@ -83,6 +83,8 @@
         </MenuItem>
         <Separator />
         <MenuItem Header="Cell _properties…" Click="OnCellProperties" InputGesture="F2" HotKey="F2" />
+        <MenuItem Header="_Watch value…" Click="OnWatchValue" />
+        <MenuItem Header="Clear _watch" Click="OnClearWatch" />
         <MenuItem Header="_Line color">
           <MenuItem Header="Yellow" Tag="#FFF3B0" Click="OnLineColorFromTag" />
           <MenuItem Header="Green" Tag="#C8E6C9" Click="OnLineColorFromTag" />
@@ -115,6 +117,8 @@
         <MenuItem Header="Stop data logging" Command="{Binding StopDataLoggingCommand}" />
         <Separator />
         <MenuItem Header="_Review recordings…" Click="OnReviewRecordings" />
+        <Separator />
+        <MenuItem Header="_Appearance…" Click="OnAppearance" />
       </MenuItem>
       <MenuItem Header="_Window">
         <MenuItem Header="_New poll tab" Command="{Binding AddDocumentCommand}" />

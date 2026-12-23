@@ -22,6 +22,9 @@ public sealed class WorkspaceDocument
     /// <summary>Per-cell highlight backgrounds (empty string = default).</summary>
     public List<string> CellBackgrounds { get; set; } = [];
 
+    /// <summary>Per-cell watch values (empty string = no watch). A match pauses polling.</summary>
+    public List<string> CellWatches { get; set; } = [];
+
     /// <summary>True when this document was an undocked floating window.</summary>
     public bool IsFloating { get; set; }
 }

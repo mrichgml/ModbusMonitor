@@ -8,8 +8,7 @@
     <local:ViewLocator />
   </Application.DataTemplates>
 
-  <!-- Classic industrial light: steel-blue chrome, spreadsheet grid, square corners.
-       Intentionally not Fluent purple / dark / pill UI. -->
+  <!-- Default look is steel-blue classic. View → Appearance replaces these resources at runtime. -->
   <Application.Resources>
     <SolidColorBrush x:Key="AppBg0">#E4EBF3</SolidColorBrush>
     <SolidColorBrush x:Key="AppBg1">#FBFCF8</SolidColorBrush>
@@ -31,6 +30,15 @@
     <SolidColorBrush x:Key="AppAltRow">#EAF2F8</SolidColorBrush>
     <SolidColorBrush x:Key="AppSplitter">#7E97AE</SolidColorBrush>
     <SolidColorBrush x:Key="AppSuccess">#2E6B4F</SolidColorBrush>
+    <SolidColorBrush x:Key="AppAccentBorder">#134866</SolidColorBrush>
+    <SolidColorBrush x:Key="AppStatusText">#1C2833</SolidColorBrush>
+    <SolidColorBrush x:Key="AppTrafficBg">#F7FAFC</SolidColorBrush>
+    <FontFamily x:Key="AppUiFont">Segoe UI, Tahoma, sans-serif</FontFamily>
+    <FontFamily x:Key="AppGridFont">Consolas, Courier New, monospace</FontFamily>
+    <x:Double x:Key="AppUiFontSize">12</x:Double>
+    <x:Double x:Key="AppGridFontSize">12</x:Double>
+    <x:Double x:Key="AppRowHeight">22</x:Double>
+    <CornerRadius x:Key="AppCorner">0</CornerRadius>
   </Application.Resources>
 
   <Application.Styles>
@@ -38,41 +46,45 @@
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
 
     <Style Selector="Window">
-      <Setter Property="Background" Value="{StaticResource AppBg0}" />
-      <Setter Property="Foreground" Value="{StaticResource AppText}" />
-      <Setter Property="FontFamily" Value="Segoe UI, Tahoma, sans-serif" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Background" Value="{DynamicResource AppBg0}" />
+      <Setter Property="Foreground" Value="{DynamicResource AppText}" />
+      <Setter Property="FontFamily" Value="{DynamicResource AppUiFont}" />
+      <Setter Property="FontSize" Value="{DynamicResource AppUiFontSize}" />
     </Style>
 
     <Style Selector="Menu">
-      <Setter Property="Background" Value="{StaticResource AppMenuBg}" />
+      <Setter Property="Background" Value="{DynamicResource AppMenuBg}" />
     </Style>
 
     <Style Selector="TextBlock.h2">
       <Setter Property="FontSize" Value="14" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Margin" Value="0,0,0,6" />
-      <Setter Property="Foreground" Value="{StaticResource AppAccent}" />
+      <Setter Property="Foreground" Value="{DynamicResource AppAccent}" />
     </Style>
 
     <Style Selector="Border.card">
-      <Setter Property="Background" Value="{StaticResource AppBg1}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+      <Setter Property="Background" Value="{DynamicResource AppBg1}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AppBorder}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
 
     <Style Selector="Border.toolbar">
-      <Setter Property="Background" Value="{StaticResource AppBg2}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+      <Setter Property="Background" Value="{DynamicResource AppBg2}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AppBorder}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
 
     <Style Selector="Border.statusbar">
-      <Setter Property="Background" Value="{StaticResource AppStatusBg}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+      <Setter Property="Background" Value="{DynamicResource AppStatusBg}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AppBorder}" />
       <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+
+    <Style Selector="Border.statusbar TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AppStatusText}" />
     </Style>
 
     <Style Selector="NumericUpDown">
@@ -81,95 +93,99 @@
       <Setter Property="Width" Value="120" />
       <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="Padding" Value="6,2" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
 
     <Style Selector="TextBox">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
 
     <Style Selector="ComboBox">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
 
     <Style Selector="AutoCompleteBox">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
 
     <Style Selector="Button">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
 
     <!-- Flyout / popup chrome (Fluent2 templates keep their own radii otherwise).
          Top-level MenuItem popups use PopupRoot, not MenuFlyoutPresenter alone. -->
     <Style Selector="MenuFlyoutPresenter">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
     <Style Selector="FlyoutPresenter">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
     <Style Selector="PopupRoot">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
     <Style Selector="PopupRoot Border">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
     <Style Selector="MenuItem /template/ Border">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
     <Style Selector="ComboBox /template/ Border#PopupBorder">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
     <Style Selector="ComboBox /template/ Popup Border">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
     <Style Selector="TextBox /template/ DataValidationErrors /template/ Border">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
     <Style Selector="NumericUpDown /template/ TextBox">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
     <Style Selector="ComboBoxItem">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
     <Style Selector="MenuItem">
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
 
     <Style Selector="Button.accent">
-      <Setter Property="Background" Value="{StaticResource AppAccent}" />
+      <Setter Property="Background" Value="{DynamicResource AppAccent}" />
       <Setter Property="Foreground" Value="White" />
-      <Setter Property="BorderBrush" Value="#134866" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBorder}" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
 
     <Style Selector="Button.accent:pointerover">
-      <Setter Property="Background" Value="{StaticResource AppAccentMuted}" />
+      <Setter Property="Background" Value="{DynamicResource AppAccentMuted}" />
       <Setter Property="Foreground" Value="White" />
     </Style>
 
+    <Style Selector="Button.dim">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
     <Style Selector="DataGrid">
-      <Setter Property="Background" Value="{StaticResource AppBg1}" />
-      <Setter Property="RowBackground" Value="{StaticResource AppBg1}" />
+      <Setter Property="Background" Value="{DynamicResource AppBg1}" />
+      <Setter Property="RowBackground" Value="{DynamicResource AppBg1}" />
       <Setter Property="GridLinesVisibility" Value="All" />
-      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AppBorder}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="FontFamily" Value="Consolas, Courier New, monospace" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="RowHeight" Value="22" />
+      <Setter Property="FontFamily" Value="{DynamicResource AppGridFont}" />
+      <Setter Property="FontSize" Value="{DynamicResource AppGridFontSize}" />
+      <Setter Property="RowHeight" Value="{DynamicResource AppRowHeight}" />
     </Style>
 
     <Style Selector="DataGridRow:nth-child(even)">
-      <Setter Property="Background" Value="{StaticResource AppAltRow}" />
+      <Setter Property="Background" Value="{DynamicResource AppAltRow}" />
     </Style>
 
     <Style Selector="DataGridColumnHeader">
-      <Setter Property="Background" Value="{StaticResource AppHeaderBg}" />
-      <Setter Property="Foreground" Value="{StaticResource AppHeaderText}" />
+      <Setter Property="Background" Value="{DynamicResource AppHeaderBg}" />
+      <Setter Property="Foreground" Value="{DynamicResource AppHeaderText}" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="FontFamily" Value="Segoe UI, Tahoma, sans-serif" />
+      <Setter Property="FontFamily" Value="{DynamicResource AppUiFont}" />
       <Setter Property="Padding" Value="6,2,6,2" />
-      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AppBorder}" />
     </Style>
 
     <!-- Sorting is disabled; the reserved glyph still ate the last letter of "Fmt". -->
@@ -180,25 +196,25 @@
     </Style>
 
     <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
-      <Setter Property="Fill" Value="{StaticResource AppAccentSoft}" />
+      <Setter Property="Fill" Value="{DynamicResource AppAccentSoft}" />
     </Style>
 
     <Style Selector="Border.document-host">
-      <Setter Property="Background" Value="{StaticResource AppBg1}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+      <Setter Property="Background" Value="{DynamicResource AppBg1}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AppBorder}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
     </Style>
 
     <Style Selector="Border.document-tabs">
-      <Setter Property="Background" Value="{StaticResource AppBg2}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+      <Setter Property="Background" Value="{DynamicResource AppBg2}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AppBorder}" />
       <Setter Property="BorderThickness" Value="0,0,0,1" />
       <Setter Property="MinHeight" Value="36" />
     </Style>
 
     <Style Selector="Border.document-body">
-      <Setter Property="Background" Value="{StaticResource AppBg0}" />
+      <Setter Property="Background" Value="{DynamicResource AppBg0}" />
     </Style>
 
     <Style Selector="ListBox.doc-tab-list">
@@ -212,22 +228,22 @@
     </Style>
 
     <Style Selector="ListBox.doc-tab-list ListBoxItem:selected Border.doc-tab">
-      <Setter Property="Background" Value="{StaticResource AppTabSelected}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AppAccent}" />
+      <Setter Property="Background" Value="{DynamicResource AppTabSelected}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AppAccent}" />
       <Setter Property="BorderThickness" Value="1,1,1,0" />
     </Style>
 
     <Style Selector="Border.doc-tab">
-      <Setter Property="Background" Value="{StaticResource AppTabIdle}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AppBorder}" />
+      <Setter Property="Background" Value="{DynamicResource AppTabIdle}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AppBorder}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource AppCorner}" />
       <Setter Property="Padding" Value="8,4" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
 
     <Style Selector="Border.doc-tab:pointerover">
-      <Setter Property="Background" Value="{StaticResource AppTabHover}" />
+      <Setter Property="Background" Value="{DynamicResource AppTabHover}" />
     </Style>
 
     <Style Selector="Button.tab-icon">
@@ -238,15 +254,15 @@
     </Style>
 
     <Style Selector="Button.tab-icon:pointerover">
-      <Setter Property="Background" Value="{StaticResource AppAccentSoft}" />
+      <Setter Property="Background" Value="{DynamicResource AppAccentSoft}" />
     </Style>
 
     <Style Selector="GridSplitter">
-      <Setter Property="Background" Value="{StaticResource AppSplitter}" />
+      <Setter Property="Background" Value="{DynamicResource AppSplitter}" />
     </Style>
 
     <Style Selector="ListBox.traffic-log">
-      <Setter Property="Background" Value="#F7FAFC" />
+      <Setter Property="Background" Value="{DynamicResource AppTrafficBg}" />
     </Style>
   </Application.Styles>
 </Application>

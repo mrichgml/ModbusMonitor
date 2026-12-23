@@ -4,6 +4,7 @@ using Avalonia.Markup.Xaml;
 using ModbusMonitor.App.Services;
 using ModbusMonitor.App.ViewModels;
 using ModbusMonitor.App.Views;
+using ModbusMonitor.Core.Appearance;
 
 namespace ModbusMonitor.App;
 
@@ -12,6 +13,7 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        AppearanceApplicator.Apply(AppearanceStore.Load());
         Win32SquareCorners.Install();
     }
 

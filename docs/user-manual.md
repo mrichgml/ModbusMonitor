@@ -23,8 +23,9 @@ Each tab in the app is an independent Modbus session with its own connection, sl
 13. [Workspaces, export and print](#13-workspaces-export-and-print)
 14. [The slave simulator](#14-the-slave-simulator)
 15. [Keyboard shortcuts](#15-keyboard-shortcuts)
-16. [Menu reference](#16-menu-reference)
-17. [Troubleshooting](#17-troubleshooting)
+16. [Appearance](#16-appearance)
+17. [Menu reference](#17-menu-reference)
+18. [Troubleshooting](#18-troubleshooting)
 
 ---
 
@@ -69,7 +70,7 @@ From top to bottom:
 | **Documents strip** | One entry per tab, showing its name, connection and slave ID. Use ⧉ to undock, ✕ to close, **+** for a new tab. |
 | **Connection card** | Tab name, transport, address/port or serial settings, **Connect** / **Disconnect**, and the connection state (Disconnected, Polling, Connected (idle)). |
 | **Poll definition card** | Slave ID, function, start address, quantity, display columns, scan rate and **Auto poll**. |
-| **Poll toolbar** | **Start polling**, **Stop**, **Read once**, plus counters: Tx (requests sent), Err (errors) and the last response time. |
+| **Poll toolbar** | **Start polling**, **Stop**, **Read once**, plus statistics: **Conn** (how long this connection has been open), **Run** (how long polling has been active), Tx (requests sent), Err (errors) and the last response time. |
 | **Register grid** | Address, Name, Value and Fmt (format) for each register, split into 1–8 column groups. |
 | **Communication traffic** | Live TX/RX log with recording, snapshot, review and clear buttons. Drag the bar above it to make it taller or shorter. |
 | **Status bar** | Hints and status messages. |
@@ -112,6 +113,8 @@ Click **Advanced…** on the connection card (or **Connection → Advanced conne
 
 Click **Connect**. With **Auto poll** ticked, polling starts as soon as the connection is up. The connection fields are greyed out while connected — click **Disconnect** to change them.
 
+**Connect** is blue and **Disconnect** is faded while the tab is disconnected. Once the session is up, **Disconnect** turns blue and **Connect** fades. Both buttons stay clickable.
+
 ---
 
 ## 4. Setting up a poll
@@ -128,7 +131,7 @@ The **Poll definition** card controls what each poll reads:
 | **Scan rate (ms)** | Time between polls. |
 | **Auto poll** | Start polling automatically on Connect. |
 
-**Start polling** and **Stop** control continuous polling. **Read once** (**F6**, or **Setup → Read once**) sends a single request.
+**Start polling** and **Stop** control continuous polling. **Read once** (**F6**, or **Setup → Read once**) sends a single request. The toolbar counts **Conn** from the moment the tab connects, and **Run** only while polling is active. Run pauses when you stop, and continues from that time when you start again. Disconnect leaves both times on screen; the next connect starts them over. A watch pauses polling when the watched value is read; the connection stays open. See [Watching a value](#watching-a-value).
 
 ### Advanced poll options
 
@@ -151,7 +154,7 @@ Double-click a **Name** cell and type a name, or use **Cell properties** (F2). N
 
 ### Display formats
 
-Select a register (its Value or Name cell), then choose a format from **Display → 16-bit / 32-bit / 64-bit**:
+Select a register (its Value or Name cell), then choose a format from **Display → 16-bit / 32-bit / 64-bit**, or right-click the cell and use **Format**:
 
 ![Display menu](images/06-display-menu.png)
 
@@ -172,6 +175,17 @@ Select a register and press **F2** (or **Display → Cell properties…**):
 - **Name** and **Display format**.
 - **Scale** and **Offset** — the value shown is *raw × scale + offset*. For example, scale `0.01` turns a raw `17653` into `176.53`.
 - **Line color** — highlight the register's line (see below).
+- **Watch value** — see below.
+
+### Watching a value
+
+Set a watch when you want polling to stop on a particular reading (a debug code, a fault value, a coil turning on).
+
+1. Select the register.
+2. Choose **Display → Watch value…**, right-click the cell and choose **Watch value…**, or type the value in **Cell properties** (F2).
+3. Enter the value the way it appears in the **Value** column. `1`, `1.0` and `1.00` match the same number. Hex `2A` matches `002A`. For a coil, `1`, `0`, `true` and `false` all work. Leave the box empty, or choose **Clear watch**, to remove it.
+
+On the next successful read that matches, polling pauses and a message names the address and the value. The connection stays open, and the watch stays set, so **Start polling** will pause again if the value is still there. **Read once** reports a match and does not start the poll loop. Watches are saved in the workspace. On a 32-bit or 64-bit group the watch belongs to the first address, the one that shows the value.
 
 ### Copying with the fill handle
 
@@ -325,7 +339,7 @@ The section headings use hexadecimal function codes. Support depends on the devi
 
 ### Workspaces
 
-**File → Save workspace…** saves every tab to a `.mmws` file: connection, poll definition, cell names, formats, scale/offset, value names and colours, line colours, and whether each tab was docked or floating. **File → Open workspace…** restores it.
+**File → Save workspace…** saves every tab to a `.mmws` file: connection, poll definition, cell names, formats, scale/offset, watches, value names and colours, line colours, and whether each tab was docked or floating. **File → Open workspace…** restores it.
 
 ### Export and print
 
@@ -397,27 +411,44 @@ The **Graph** tab plots a range of registers so you can see the patterns over ti
 
 ---
 
-## 16. Menu reference
+## 16. Appearance
+
+**View → Appearance…** changes how the app looks. The choice is saved for the current user (`%AppData%\ModbusMonitor\appearance.json` on Windows) and is applied the next time the app starts. It is not stored in the workspace file, so every workspace opens with the same look.
+
+Changes apply as you make them. **OK** keeps them, including themes you created or recolored. **Cancel** (or closing the window) restores the look from when the window opened and discards theme edits made in that visit. **Reset** returns the built-in steel classic look and leaves your saved themes in the list.
+
+| Setting | What it changes |
+|---------|-----------------|
+| Style | **Classic** keeps square corners. **Modern** rounds windows, buttons, tabs and menus. |
+| Color theme | Steel (default), Paper, Forest, High contrast, or Midnight. Midnight uses dark window chrome. **Edit colors…** saves a copy you can recolor and name. **Delete theme** removes one of those copies. |
+| Interface font and size | Menus, labels and dialogs. Size is 10–22. |
+| Register font and size | The register grid. Size is 10–22. |
+| Register row density | Compact, Normal or Comfortable row height. |
+
+---
+
+## 17. Menu reference
 
 | Menu | Commands |
 |------|----------|
 | **File** | New poll tab · Undock / Redock active document · Close document · Save / Open workspace · Export register grid · Print register grid · Exit |
 | **Connection** | Advanced connection… · Connect · Disconnect |
 | **Setup** | Advanced poll options… · Read once |
-| **Display** | 16-bit / 32-bit / 64-bit formats · Cell properties… · Line color · Value names & colors… |
+| **Display** | 16-bit / 32-bit / 64-bit formats · Cell properties… · Watch value… · Clear watch · Line color · Value names & colors… |
 | **Functions** | Write selected value… · Address scan… · Slave scan… · Real-time chart… · Advanced functions… · Slave simulator… |
-| **View** | Show traffic · Start / Stop traffic recording · Save traffic snapshot · Start data logging / Start Excel logging / Stop data logging · Review recordings… |
+| **View** | Show traffic · Start / Stop traffic recording · Save traffic snapshot · Start data logging / Start Excel logging / Stop data logging · Review recordings… · Appearance… |
 | **Window** | New poll tab · Undock to floating window · Redock floating window |
 | **Help** | Contents… · About ModbusMonitor… |
 
 ---
 
-## 17. Troubleshooting
+## 18. Troubleshooting
 
 | Symptom | Things to check |
 |---------|-----------------|
 | Grid stays on "—" | Is the tab connected and polling (Tx count rising)? Check the traffic pane for errors. |
-| Every request times out | Wrong IP/port or COM settings, wrong **Slave ID**, or the device is off. For serial, check baud, parity and wiring. Try **Slave scan**. |
+| Every request times out | Wrong IP/port or COM settings, wrong **Slave ID**, or the device is off. For serial, check baud, parity and wiring. Try **Slave scan**. A paused debugger on the server also times out until you continue it. |
+| *Response was not of expected transaction ID* | The server answered an older request, usually after it was paused in a debugger and then continued. Polling skips those late replies and uses the current one. The connection stays open. |
 | *Illegal data address* | The device doesn't have that register, or the read runs past the end of its map. Check **Address** + **Quantity**, and whether the device documents 1-based (PLC) addresses — tick **Show PLC addresses** or subtract 1. |
 | *Illegal function* | The device doesn't support that function code — e.g. try input registers (FC04) instead of holding registers (FC03). |
 | 32-bit values look wrong | Try the other byte/word orders (BE/LE, ↔), or **Enron/Daniel** mode if the device uses one address per 32-bit value. |

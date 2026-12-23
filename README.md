@@ -14,7 +14,7 @@ Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Aval
 | Per-window Modbus connection | Done |
 | TCP / UDP / Serial RTU & ASCII | Done |
 | RTU/ASCII over TCP/UDP | Done |
-| Periodic polling (scan rate) | Done |
+| Periodic polling (scan rate, connection time, run time) | Done |
 | FC 01–04 read, 05/06/15/16 write | Done |
 | Display formats (U16/S16/Hex/Float32/Int32/…) | Done |
 | Multi-column register groups (1–8) | Done |
@@ -24,9 +24,11 @@ Cross-platform Modbus master / monitoring tool built with **.NET 10** and **Aval
 | Real-time charting | Done |
 | CSV data logging | Done |
 | Conditional colors / value names | Done |
+| Watch a value and pause polling | Done |
 | Modbus/TCP Security (TLS) | Done |
 | Enron/Daniel 32-bit mode | Done |
 | Help / grid export & print | Done |
+| Appearance (theme, custom colors, fonts, classic/modern) | Done |
 | Single-file publish (win/linux) | Done |
 
 ## Requirements

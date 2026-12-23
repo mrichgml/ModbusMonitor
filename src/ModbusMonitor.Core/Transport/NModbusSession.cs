@@ -86,6 +86,11 @@ public sealed class NModbusSession : IModbusSession
             {
                 _master.Transport.ReadTimeout = Settings.ResponseTimeoutMs;
                 _master.Transport.WriteTimeout = Settings.ResponseTimeoutMs;
+                // A debugger pause on the server leaves its replies in the socket.
+                // When it resumes they arrive with older transaction ids. Skip every
+                // older id and keep reading until the request we just sent is answered,
+                // or the read times out. A newer id is still an error.
+                _master.Transport.RetryOnOldResponseThreshold = ushort.MaxValue;
             }
 
             Log("SYS", $"Connected ({Settings.Summarize()})", false);
