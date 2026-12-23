@@ -88,6 +88,8 @@ Open source under the [MIT License](LICENSE).
 - [Features & roadmap](docs/features.md)
 - [Manual tests](docs/manual-tests.md) — UI / dogfood cases MSTest cannot cover
 - [Publishing](docs/publishing.md) — single-file builds and the Windows installer
+- [Releasing](docs/releasing.md)
+- [Changelog](CHANGELOG.md)
 - [Slave simulator](docs/simulator.md)
 - [Threat analysis and risk assessment](docs/tara.md) — assets, threats, and mitigations for the desktop app
 

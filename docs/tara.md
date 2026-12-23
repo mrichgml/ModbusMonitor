@@ -22,7 +22,7 @@ Reviewed as behaviour, not as a line-by-line audit of every view:
 - Address scan and slave scan over an already open session.
 - Slave simulator in `ModbusSimulatorHost`: TCP, UDP, or serial RTU. Default listen address `0.0.0.0`, default port 502. Start is a separate action. The listener has no Modbus authentication.
 - Workspace files (`.mmws` JSON), simulator config, appearance settings, traffic logs, CSV and Excel data logs, CSV grid export, and printable HTML opened in the default browser.
-- Help, which in this revision is static text inside the application window.
+- Help → Contents and F1 open the user manual inside the application window. The help window lists chapters from the embedded `docs/user-manual.md`, with a filter, and shows the manual screenshots from the same embedded resources.
 - Single-file publish (`scripts/publish.ps1`) for `win-x64` and `linux-x64`. The script does not sign the output. The tree contains no signing keys, license secrets, or other credentials.
 
 Dependencies declared for this revision include NModbus 3.0.83, NModbus.Serial 3.0.83, Avalonia 12.2.0, ClosedXML 0.105.0, and System.IO.Ports 11.0.0. `AvaloniaUI.DiagnosticsSupport` is referenced only for Debug builds.
@@ -47,7 +47,7 @@ If the PC never leaves an isolated bench, the simulator stays on loopback, and T
 - No binary inspection of a published single-file build, and no check of Authenticode or Linux package signatures on a release artifact. The publish script in this revision was read; produced binaries were not.
 - No site survey: firewalls, VLANs, jump hosts, and the safety ratings of the equipment being polled are outside this document. Those controls dominate real risk and are called out where they are the right mitigation.
 - No full code review of every Avalonia view. UI behaviour cited here was checked in the view models and windows that implement connection, write, scan, simulator listen, logging, export, print, and help.
-- Project notes outside this repository describe a later help window that renders the user manual. That renderer is not in commit `7f6f77a` and was not assessed. Help in this revision is local static text.
+- Help → Contents and F1 open the shipped user manual inside the app. That help window renders the embedded `docs/user-manual.md` and its screenshots. It does not load remote content and does not embed a browser.
 - `docs/progress.md` describes an older signed-license experiment. This revision has no license validator and no signing secret. That history was not re-tested.
 
 ## 4. Method and scales
@@ -140,7 +140,7 @@ These reduce risk and are assumed in the ratings:
 - The simulator does not listen until Start. A second slave tab is offered the next free port. Start is refused when another slave tab in this process, or a monitor serial session, already holds that endpoint or COM port. That check does not see other programs.
 - One COM port is held by one session inside the process.
 - Modbus TCP skips a reply whose transaction id is older than the request, so a delayed reply is not applied as the answer to a later request. UDP and serial do not have that binding.
-- Help does not load remote content and does not embed a browser.
+- Help → Contents and F1 open the embedded user manual. Help does not load remote content and does not embed a browser.
 - Publish strips PDBs (`DebugType=None`) and does not embed a signing key. The Windows manifest does not request administrator.
 - Traffic for reads and writes is appended to an in-memory ring (capacity 500) and, when the operator turns recording on, to a file. That record is not tamper-evident.
 
@@ -231,7 +231,7 @@ Help content, typed JSON parsing, and the absence of a telemetry client were rev
 
 **Likelihood.** Unlikely. It takes write access to the file (same user, malware as that user, or a workspace dropped on a shared drive).
 
-**Existing control.** No auto-connect. No polymorphic JSON. Help text is compiled into the window in this revision, so a workspace cannot redirect help.
+**Existing control.** No auto-connect. No polymorphic JSON. Help → Contents and F1 open the embedded user manual, so a workspace cannot redirect help.
 
 **Recommendation.** On open, show the list of endpoints, slave ids, and any scale or offset before the operator connects. Store a hash of the last accepted workspace and warn when it changes. Keep workspaces off world-readable shares. Treat them as operational data in backups.
 

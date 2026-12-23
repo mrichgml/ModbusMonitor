@@ -62,3 +62,4 @@ python scripts/export-user-manual-pdf.py
 - `artifacts/` is gitignored — publish locally or in CI, then attach release binaries.
 - User data (workspaces, simulator config) lives under the application data folder, not beside the exe.
 - A later installer reads the previous install folder from `HKCU\Software\ModbusMonitor` and overwrites the program there.
+- Version numbers for published builds come from [`Directory.Build.props`](../Directory.Build.props). Full ship process (changelog, tag, GitHub Release): [`releasing.md`](releasing.md).

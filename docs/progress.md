@@ -2,6 +2,15 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-12-23 — TARA help description
+
+### Delivered
+
+- `docs/tara.md` now says Help → Contents and F1 open the embedded user manual
+
+---
+
+
 ## 2026-12-23 — Installer and update check
 
 ### Delivered
