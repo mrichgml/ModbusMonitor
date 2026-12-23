@@ -2,6 +2,16 @@
 
 Living log of what landed. Newest entries at the top.
 
+## 2026-12-23 — Help headings follow the theme
+
+### Delivered
+
+- Help markdown headings and contents links use the active appearance colors, including Midnight and custom dark themes
+- Clicking a contents heading or in-manual link jumps to that chapter and does not close the app
+
+---
+
+
 ## 2026-12-23 — Release 1.1.0
 
 ### Delivered

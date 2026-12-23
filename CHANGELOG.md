@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Help headings and contents links use the active theme colors, including Midnight and other dark themes
+- Clicking a help heading or contents link stays in the help window instead of closing the app
+
 ## [1.1.0] — 2026-12-23
 
 ### Added

@@ -90,8 +90,89 @@ public static partial class HelpManualDocument
         return string.Join("\n\n---\n\n", topics.Select(t => t.Markdown.Trim()));
     }
 
-    internal static string Slugify(string title)
+    /// <summary>
+    /// Finds the chapter whose id matches an in-document fragment, such as
+    /// <c>11-scanning-for-addresses-and-slaves</c>.
+    /// </summary>
+    public static Topic? FindTopicByFragment(IReadOnlyList<Topic> topics, string? fragment)
     {
+        ArgumentNullException.ThrowIfNull(topics);
+        var slug = NormalizeFragment(fragment);
+        if (slug.Length == 0)
+        {
+            return null;
+        }
+
+        return topics.FirstOrDefault(topic =>
+            string.Equals(topic.Id, slug, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(Slugify(topic.Title), slug, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Finds the chapter that contains a heading matching <paramref name="fragment"/>,
+    /// including subsection headings such as <c>watching-a-value</c>.
+    /// </summary>
+    public static Topic? FindTopicContainingHeading(IReadOnlyList<Topic> topics, string? fragment)
+    {
+        ArgumentNullException.ThrowIfNull(topics);
+        var slug = NormalizeFragment(fragment);
+        if (slug.Length == 0)
+        {
+            return null;
+        }
+
+        return topics.FirstOrDefault(topic => ContainsHeading(topic.Markdown, slug));
+    }
+
+    public static bool ContainsHeading(string markdown, string? fragment)
+    {
+        ArgumentNullException.ThrowIfNull(markdown);
+        var slug = NormalizeFragment(fragment);
+        if (slug.Length == 0)
+        {
+            return false;
+        }
+
+        return HeadingSlugs(markdown).Any(heading =>
+            string.Equals(heading, slug, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public static IEnumerable<string> HeadingSlugs(string markdown)
+    {
+        ArgumentNullException.ThrowIfNull(markdown);
+
+        foreach (var raw in markdown.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n'))
+        {
+            var line = raw.TrimEnd();
+            if (!line.StartsWith('#'))
+            {
+                continue;
+            }
+
+            var hashes = 0;
+            while (hashes < line.Length && line[hashes] == '#')
+            {
+                hashes++;
+            }
+
+            if (hashes is < 1 or > 6 || hashes >= line.Length || line[hashes] != ' ')
+            {
+                continue;
+            }
+
+            var title = line[(hashes + 1)..].Trim().TrimEnd('#').Trim();
+            if (title.Length == 0)
+            {
+                continue;
+            }
+
+            yield return Slugify(title);
+        }
+    }
+
+    public static string Slugify(string title)
+    {
+        ArgumentNullException.ThrowIfNull(title);
         var chars = title.Trim().ToLowerInvariant()
             .Select(c => char.IsLetterOrDigit(c) ? c : '-')
             .ToArray();
@@ -102,6 +183,31 @@ public static partial class HelpManualDocument
         }
 
         return slug.Trim('-');
+    }
+
+    private static string NormalizeFragment(string? fragment)
+    {
+        if (string.IsNullOrWhiteSpace(fragment))
+        {
+            return string.Empty;
+        }
+
+        var value = fragment.Trim();
+        if (value.StartsWith('#'))
+        {
+            value = value[1..];
+        }
+
+        try
+        {
+            value = Uri.UnescapeDataString(value);
+        }
+        catch (UriFormatException)
+        {
+            // Keep the raw fragment when it is not valid percent-encoding.
+        }
+
+        return Slugify(value);
     }
 
     [GeneratedRegex(@"!\[([^\]]*)\]\((images/[^)\s]+)\)")]

@@ -12,6 +12,7 @@ Track known gaps and follow-ups. Prefer linking PRs when closing items.
 
 | ID | Resolved | Notes |
 |----|----------|-------|
+| I-035 | 2026-12-23 | Help headings follow the active theme, including Midnight; clicking a contents heading stays in help instead of crashing |
 | I-034 | 2026-11-29 | Review grids: wider Time/Direction/Connection columns, sort off (glyph was clipping “Dir”→“Di”), window ≥960px |
 | I-033 | 2026-11-29 | Win11 popup rounding: `OverlayPopups=true` + `DwmSetWindowAttribute(DWMWCP_DONOTROUND)` / `Win32Properties.DoNotRound` on windows and PopupRoot |
 | I-032 | 2026-11-29 | Address-scan columns widened; slave exceptions show “Illegal data address”; review columns/min widths + filtered row count; Display→format selects Name cell on focus and reformats Value immediately |

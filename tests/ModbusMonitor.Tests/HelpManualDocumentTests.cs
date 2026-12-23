@@ -81,6 +81,105 @@ public sealed class HelpManualDocumentTests
         StringAssert.Contains(full, "MIT License");
     }
 
+    [TestMethod]
+    public void FindTopicByFragment_Resolves_Shipped_Contents_Heading()
+    {
+        var topics = LoadShippedTopics();
+        var topic = HelpManualDocument.FindTopicByFragment(
+            topics,
+            "#11-scanning-for-addresses-and-slaves");
+
+        Assert.IsNotNull(topic);
+        StringAssert.Contains(topic.Title, "Scanning for addresses and slaves");
+        Assert.AreEqual("11-scanning-for-addresses-and-slaves", topic.Id);
+    }
+
+    [TestMethod]
+    public void Shipped_Contents_Links_Match_Chapter_Topics()
+    {
+        var repoRoot = FindRepoRoot();
+        var raw = File.ReadAllText(Path.Combine(repoRoot, "docs", "user-manual.md"));
+        var prepared = HelpManualDocument.PrepareForDisplay(
+            raw,
+            "avares://ModbusMonitor.App/Assets/Help");
+        var topics = HelpManualDocument.ParseTopics(prepared);
+
+        var fragments = ContentsSectionFragments(raw).ToList();
+        Assert.IsTrue(fragments.Count >= 18, $"Expected contents links, got {fragments.Count}");
+
+        foreach (var fragment in fragments)
+        {
+            var topic = HelpManualDocument.FindTopicByFragment(topics, fragment);
+            Assert.IsNotNull(topic, fragment);
+        }
+    }
+
+    [TestMethod]
+    public void FindTopicContainingHeading_Finds_Subsection()
+    {
+        var topics = LoadShippedTopics();
+        var topic = HelpManualDocument.FindTopicContainingHeading(topics, "#watching-a-value");
+
+        Assert.IsNotNull(topic);
+        StringAssert.Contains(topic.Title, "register grid");
+        Assert.IsTrue(HelpManualDocument.ContainsHeading(topic.Markdown, "watching-a-value"));
+    }
+
+    [TestMethod]
+    public void FindTopicByFragment_Unknown_Returns_Null()
+    {
+        var topics = LoadShippedTopics();
+        Assert.IsNull(HelpManualDocument.FindTopicByFragment(topics, "#16-menu-reference"));
+        Assert.IsNull(HelpManualDocument.FindTopicByFragment(topics, "#does-not-exist"));
+    }
+
+    private static IReadOnlyList<HelpManualDocument.Topic> LoadShippedTopics()
+    {
+        var repoRoot = FindRepoRoot();
+        var raw = File.ReadAllText(Path.Combine(repoRoot, "docs", "user-manual.md"));
+        var prepared = HelpManualDocument.PrepareForDisplay(
+            raw,
+            "avares://ModbusMonitor.App/Assets/Help");
+        return HelpManualDocument.ParseTopics(prepared);
+    }
+
+    private static IEnumerable<string> ContentsSectionFragments(string markdown)
+    {
+        var inContents = false;
+        foreach (var line in markdown.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n'))
+        {
+            if (line.StartsWith("## ", StringComparison.Ordinal))
+            {
+                if (inContents)
+                {
+                    yield break;
+                }
+
+                inContents = line.Equals("## Contents", StringComparison.Ordinal);
+                continue;
+            }
+
+            if (!inContents)
+            {
+                continue;
+            }
+
+            var start = line.IndexOf("](#", StringComparison.Ordinal);
+            if (start < 0)
+            {
+                continue;
+            }
+
+            var end = line.IndexOf(')', start);
+            if (end < 0)
+            {
+                continue;
+            }
+
+            yield return line[(start + 2)..end];
+        }
+    }
+
     private static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

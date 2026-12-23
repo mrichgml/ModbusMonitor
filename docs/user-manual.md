@@ -49,7 +49,7 @@ The app checks the latest GitHub release when it starts. If a newer version is p
 
 ### In-app help
 
-Press **F1** (or **Help → Contents…**) to open this manual inside the app. The help window lists every chapter on the left. Type in the filter box to jump to a chapter. The same markdown and screenshots in `docs/` are embedded in the build.
+Press **F1** (or **Help → Contents…**) to open this manual inside the app. The help window lists every chapter on the left. Type in the filter box to jump to a chapter. Contents entries and other in-manual links open that chapter. Heading and link colors follow the appearance theme, including Midnight. The same markdown and screenshots in `docs/` are embedded in the build.
 
 If Windows SmartScreen says the app is unrecognized, choose **More info**, then **Run anyway**, when you trust the copy you were given.
 

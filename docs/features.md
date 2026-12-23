@@ -25,7 +25,7 @@ Legend: ✅ done · 🟡 partial · ❌ planned · ➖ out of scope for MVP
 | Traffic monitoring | ✅ | Live pane + optional logfile recording; View → Review recordings |
 | Workspace save/open | ✅ | `.mmws` JSON; restores docked vs floating tabs |
 | Appearance | ✅ | View → Appearance: color theme, editable custom themes, classic/modern style, fonts, row density. Per user, not in the workspace |
-| Context help / export / print | ✅ | F1 / Help → Contents opens the embedded user manual; CSV export; printable HTML grid |
+| Context help / export / print | ✅ | F1 / Help → Contents opens the embedded user manual; heading colors follow the theme; contents links jump inside help; CSV export; printable HTML grid |
 | Address scan | ✅ | Functions → Address scan (Alt+A) |
 | Slave scan | ✅ | Functions → Slave scan (Alt+S) |
 | Real-time charting | ✅ | Up to 12 series; Functions → Real-time chart (F12) |
